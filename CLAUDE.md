@@ -123,6 +123,17 @@ gain-map or position-dependent efficiency study.
 - To say which surface is displaced, use the M3 track height per gap class with estimators that do not use
   the amplitude ratio of two pads (stage 45). Stage 35's tilt and bow numbers are void (corner-touching pads
   were counted as neighbours).
+- Two independent absolute drift times now agree for the det2 nominal zone at 430/730 V: 118 ns from the pad
+  pairs with wet diffusion (stage 48) and 118 ns from the scaling of the time spread over the scan waveforms
+  (stage 51). The cross-fit of mean pulses between scan points (stage 51 profile) does NOT fix the absolute
+  scale with 30 min per point (it trades against a delay of the lowest-field pulse); do not quote its 153 ns.
+- Time spread = 0.16 x drift time (single pad, includes the trigger), constant to 4 % over 20 drift fields;
+  use it to scale a time resolution to another gap or field, with the drift velocity measured in the chamber.
+- For a drift-gap choice use stage 52 (two-component miss model fitted on the long run and all scan points):
+  +1 mm of gap removes 40-50 % of the lost muons and costs ~5 ns. Its absolute losses are det2's (pillar
+  layout, threshold, day state); only the gap and angle scaling transfers.
+- The thin centre of det2 has the least certain depth (0.85-0.97 of the nominal drift time, audit section 14);
+  quote it as a range.
 - Do not re-read `decoded_root` for a pulse-shape question: stage 43 writes every hit and track-near
   waveform of a run once (`43_deformation/wf_table.pkl`, `wf.npy`); `p2_deform.load(run_key)` returns it
   with the shape features.

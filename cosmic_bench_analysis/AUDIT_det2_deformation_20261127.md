@@ -3,8 +3,9 @@
 Question asked: the board is deformed in two ways (drift gap, amplification gap) that the hit-level data
 could not separate. Can the waveforms isolate the drift gap, and what exactly is the deformation and what
 does it do to the signal? Data: `det2_long_repos` (25 Nov, 430/730 V, 7.6 h, waveforms) and the 24 Nov
-alignment / drift-scan / mesh-scan series (hits only). New stages 43-49, all outputs in `43_...`-`49_...`
-folders of the run. Rules distilled from this audit are in `P2_basket_analysis/CLAUDE.md` section 7.
+alignment / drift-scan / mesh-scan series (hits only). New stages 43-52, all outputs in `43_...`-`52_...`
+folders of the run (51 in the 24 Nov scan folder). Stages 51-52 and the thin-centre check were added on 28 Nov
+(sections 12-14). Rules distilled from this audit are in `P2_basket_analysis/CLAUDE.md` section 7.
 
 ## 1. The findings in one page
 
@@ -48,6 +49,14 @@ folders of the run. Rules distilled from this audit are in `P2_basket_analysis/C
    given gap the loss follows the intrinsic gain (4.7 / 3.2 / 2.1 % for low / mid / high gain).
 7. **Static.** Same pattern on 24 and 25 Nov (r = 0.97, the chamber was moved in between) and constant
    over the 7.6 h of the long run. No electronics delay is involved (zero-drift-field offsets 4.6 ns rms).
+8. **Scan waveforms (stage 51, 28 Nov).** A second, independent absolute drift time: the pulse-to-pulse time
+   spread scales with the drift time down to 62 V/cm, and it closes only for a nominal-zone drift time of
+   **118 ns (115-120)** at the operating point, the same as the pad pairs (118 +- 3 ns). So 0.6 % water and
+   4.4 mm stand. The time spread is 0.160 x the drift time, constant to 4 % over 20 drift fields. The mesh
+   scan shows the -16 ns per e-fold of section 5 is not a generic "more gain, shorter pulse" effect (section 12).
+9. **Time resolution against lost muons (stage 52).** At 750 V/cm and det2's median gain, each extra mm of
+   drift gap removes 40-50 % of the lost muons at every angle and costs about 5 ns (25 %) of time spread;
+   at 4 mm and vertical incidence 4.9 of the 5.3 % lost are the pillar shadow (section 13).
 
 ## 2. Why the hit-level data were ambiguous, and what the waveforms add
 
@@ -117,6 +126,11 @@ of the wet gas they are 12 % lower (102 / 118 / 166 ns). In the
 ridge the three time estimates differ by +-4 % (174 / 186 / 189 ns), i.e. +-0.3 mm. Lowering the amplitude
 cut of the timing sample from 300 to 150 ADC moves the regional drift times by < 0.5 ns (mean-pulse fit)
 and <= 3 ns (spread).
+
+**Depth of the thin centre (added 28 Nov, section 14).** The thin centre is real in every method, but its
+depth is the least certain number of the map: its drift time relative to the nominal zone is 0.85 in the
+stage-49 map, 0.92 from the long-run spreads and 0.96-0.98 from the scan-day spreads, i.e. -0.6 to -0.1 mm
+(dry scale) rather than a firm -0.6 mm. The nominal zone and the ridge agree between methods to a few %.
 
 ## 4. Shape and surfaces
 
@@ -323,7 +337,9 @@ They are a check that the method tells the two components apart, not a finished 
    across the left side at mid-length on both faces (expected: window +1.5 mm, back -1.8 mm relative to the
    centre, over a 100 mm wide strip); the same with the gas flow off and at a higher bubbler level (a
    pressure effect would change the ridge; the drift-time map of a 1 h run is enough to see 0.2 mm).
-2. In the thin centre the window-or-board question is open (-0.6 mm of gap, +0.07 +- 0.25 mm of mid-height).
+2. The thin centre: its depth (-0.1 to -0.6 mm, section 14) and whether the window or the board moved
+   (+0.07 +- 0.25 mm of mid-height). A 2 h run at a low drift field (dV = 100-125 V, where the spread is 2x
+   larger and the pad pairs have a longer lever arm) would fix the depth.
 3. The last 23 mm before the left edge (connector 10) and connector 1 are not read out.
 4. Gain contrast 1.5 x larger in November than in the July Fe55 map; the July neighbour-pad signal.
 5. The smooth +-6 ns fitted-delay map (trigger light path?).
@@ -336,8 +352,17 @@ They are a check that the method tells the two components apart, not a finished 
    directly); the capacitance between window and mesh (about 250 pF, proportional to the mean of 1/gap: a
    10 % scale change is 25 pF); Fe55 at the voltages and electronics settings of the cosmic run (number of
    primary electrons of a muon, proportional to the gap); a long drift scan with waveforms (20x the pair
-   statistics at low field would let stage 50 fit the dilution factor instead of assuming it).
+   statistics at low field would let stage 50 fit the dilution factor instead of assuming it). The scan
+   waveforms of 24 Nov (30 min per point, stage 51) already give a second absolute drift time (118 ns, from
+   the spread scaling), which removes the dependence on the dilution model but assumes s68 / T_d does not
+   change with the field.
 8. The amplitude loss at low drift field (not attachment, section 8).
+9. The ion crossing time of the amplification gap (section 12): the mesh scan points to I < ~40-100 ns,
+   textbook Ar+ / iC4H10+ mobilities give 240-350 ns for 150 um at 430 V. Either the mobility in the
+   amplification field is much higher than the low-field value, or the pulse width is set by the shaper
+   (228 ns setting) and the ion box is hidden in it. Garfield++ ion transport would decide.
+10. The trade-off of section 13 is for det2 as built (0.8 mm pillars on a 3 mm lattice, its threshold and
+   gain); for another pillar layout only the threshold part and the gap scaling of the shadow transfer.
 
 ## 11. Code and products
 
@@ -352,9 +377,104 @@ They are a check that the method tells the two components apart, not a finished 
 | `47_deform_pulse_maps.py` | drift time per pad: mean-pulse fit, spread, variance | 6 min |
 | `48_deform_microtpc.py` | pad-pair time difference vs slope, with the model | 2 min |
 | `49_deform_decomposition.py` | gap, ion tail, intrinsic gain, amplification gap, surfaces, effects; needs `--scan-dir <44 output>` for the measured v_d and the collection curve | 1 min |
+| `48_deform_microtpc.py --dt-scale=0.85 [--ser I,tau,f]` | pad pairs with the wet-gas diffusion; `--ser` swaps the single-electron response (228 ns shaper variants: `_ser40_228_0.3`, `_ser100_228_0.3`) | 2 min |
+| `50_deform_scan_microtpc.py` | pad pairs at every point of the 24 Nov drift scan (hits only) -> water and gap | 2 min |
+| `51_deform_scan_waveforms.py` | waveforms of the 24 Nov scan sub-runs (from rays, LaCie): drift time per field, spread scaling, cross-fit profile, mesh-scan pulse shape | 1-2 h first time (extraction), then minutes |
+| `52_deform_tradeoff.py [--gap-scale 1.11]` | two-component miss model on all tracks of the long run + scans, timing by gap and angle, trade-off tables | 5 min (cached tracks) |
 | `gas_studies/water_scan/` | Magboltz with water / air / other isobutane fractions against the drift scan | |
 
-Order: 34 (alignment) -> 43 -> 47 -> 48 -> 45 -> 44 (scan run) -> 49. Outputs: `<run>/4x_.../summary.txt`
+Order: 34 (alignment) -> 43 -> 47 -> 48 -> 45 -> 44 (scan run) -> 49 -> 48 --dt-scale=0.85 -> 50 -> 51 -> 52. Outputs: `<run>/4x_.../summary.txt`
 first; the per-pad table is `49_deform_decomposition/pads.csv` (gap, T_d, S, lnG, dgap_amp_um, f_prim,
 f_field, f_ball, time spread, amplitude), figures `deformation_maps.png`, `consistency.png`, `effects.png`,
 `ridge_profile.png`.
+
+## 12. The scan waveforms (stage 51, 28 Nov)
+
+Data: the waveforms of the 24 Nov alignment, drift-scan (20 points, dV 50-525 V) and mesh-scan (340-430 V)
+sub-runs, copied from rays (32 sub-runs, 13.8 GB, verified against the source; 430_1000, 430_980 and the
+24 Nov long run took no data). Zones = pads of the stage-49 drift-gap classes of the 25 Nov run (thin < 3.6,
+nominal 3.6-4.4, ridge > 5.5 mm). Leading pad per event, amplitude > 150 ADC, not saturated. Output:
+`…/p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26/51_deform_scan_waveforms/summary.txt`.
+
+- **Absolute drift time from the spread scaling.** If s68 = k T_d with k independent of the field, the spreads
+  at dV = 50-125 V relative to 300 V must equal the drift-time ratios, and these ratios depend on the
+  reference drift time (the low-field drift times come from the cross-fit relative to it). Nominal zone:
+  **T(300 V) = 118 ns (115-120)**, chi2 2.3 for 4 points, chi2 89 at 150 ns. Ridge 159 ns (155-165, pad pairs
+  166 +- 5). Thin 115 ns (chi2 6.5 / 4; pad pairs 102 +- 7, section 14). Independent of the pad-pair dilution
+  model, so the two timing methods now agree from different effects: **0.6 % water and a nominal-zone gap of
+  4.4 mm (4.1-4.7) stand**, and the dry-scale millimetres stay about 11 % low.
+- **The cross-fit method does not fix the absolute scale on these data.** Fitting box(T_j) (x) M_k =
+  box(T_k) (x) M_j over all points gives 153 +- 5 ns without delays, but the profile is driven by the dV = 50 V
+  point: with a free delay per point the summed residual is flat from 80 to 150 ns, and a +16 ns delay of the
+  50 V pulse alone makes 115 ns fit as well. The method closes on simulated pulses; with 30 min per point it
+  does not. Its gas fit (0.35 % water, 5.4 mm) inherits the 153 ns and is not used.
+- **The time-spread law at other fields** (the open caveat of the trade-off): single-pad s68 / T_d = 0.160 in
+  the nominal zone with an rms of 4 % over the 18 points dV 100-525 V (T_d 104-138 ns), 0.168 / 0.164 at 50 /
+  75 V (up to 334 ns). Thin 0.178 (5 %), ridge 0.153 (8 %; 0.19-0.22 at 50-75 V where the ridge field is
+  below 100 V/cm).
+- **Mesh scan at constant drift field.** At fixed pulse height (250-700 ADC) the centroid moves by -4.8 ns and
+  the FWHM by -16.6 ns per unit ln V: raising the gain by a factor e with the voltage (31 V, 0.073 in ln V)
+  changes the width by about -1.2 ns, against -16 +- 5 ns per e-fold across the board (section 5). A gap
+  change is the 7x stronger lever on the ion transit (T_ion ~ gap^2 / V: +52 % per e-fold through the gap,
+  -7.5 % through the voltage), so the board slope supports the amplification-gap reading.
+- **Ion crossing time (new open point).** An ion box I scaling as 1/V moves the centroid by -I/2 per unit ln V:
+  the measured -10.8 ns (all amplitudes) gives I = 22 ns, < ~44 ns at 2 sigma; the FWHM narrowing gives ~100 ns,
+  the board slope ~60 ns. Textbook mobilities (1.5-2.2 cm2/Vs) give 240-350 ns for 150 um at 430 V and would
+  move the centroid by 27-40 ns over the scan; it moves by < 3 ns.
+- **Response model.** The DAQ config has a 228 ns shaper setting, not the 174 ns of `p2_deform_model.py`. Pad
+  pairs re-run with a 228 ns shaper and a short ion tail (I = 40 or 100 ns, `48 --ser`): nominal zone 114-120 ns
+  over the three estimators (118 with the default), thin 105-113, ridge 164-170. At most 4 ns.
+
+## 13. Time resolution against lost muons, by angle and drift gap (stage 52, 28 Nov)
+
+The question: what a thicker drift gap buys in efficiency and costs in time resolution, by track angle.
+det2 is a natural experiment (gap 3.3-7 mm across the board) and the 24 Nov scans vary the field and the
+gain, which separates the gap from the field (at one voltage a thicker gap is also a lower field). Output:
+`…/long_run_det2_430_730/52_deform_tradeoff/summary.txt`, `tradeoff.csv`, `tradeoff.png`.
+
+- **Miss model** (maximum likelihood, 116,712 tracks: long run 40,513 + alignment, drift scan dV >= 100 V,
+  mesh scan; 4.91 % without hit). P_miss = 1 - (1 - P_thr)(1 - P_sh): signal below threshold, logistic in
+  ln Q = ln G + kV (V_mesh - 430) + ln(gap / 4) and the local field; pillar shadow, logistic in the same
+  variables times exp(-gap tan theta / L0). Fitted: kV = 0.032 +- 0.002 per V (the amplitudes give 0.033, not
+  an input), L0 = 0.82 +- 0.04 mm, c_gap = -1.69 +- 0.15, day offsets -1.0 (threshold) and -0.25 (shadow)
+  between 24 and 25 Nov at identical voltages. 87 validation cells (sample x gap class x angle): chi2 92.
+  A plain logistic model in the same variables is worse by 95 in ln L.
+- **Timing** (long run, leading pad, 20 % edge, tracked muons, includes the trigger): s68 = k(theta) T_d with
+  k = 0.156 / 0.160 / 0.166 / 0.174 / 0.173 for 0-5 / 5-10 / 10-15 / 15-20 / 20-30 deg (single-pad; all
+  events 0.159-0.185), the same in the four gap classes to 0.003-0.005. Checked at 20 fields (section 12).
+- **Trade-off at 750 V/cm** (drift voltage scaled with the gap), det2 median gain, long-run day; lost muons /
+  time spread of the leading pad, all events (gap on the dry scale; x 1.11 for the best-estimate mm, and the
+  field label becomes ~680 V/cm):
+
+| gap (dry) | 0-5 deg | 5-10 | 10-15 | 15-20 | 20-30 |
+|---|---|---|---|---|---|
+| 3.5 mm | 7.2 % / 17.9 ns | 5.1 / 18.4 | 3.6 / 19.2 | 2.6 / 20.7 | 1.6 / 20.2 |
+| 4.0 | 5.3 / 20.4 | 3.6 / 21.0 | 2.4 / 22.0 | 1.7 / 23.7 | 1.0 / 23.1 |
+| 4.5 | 4.0 / 23.0 | 2.6 / 23.6 | 1.7 / 24.7 | 1.2 / 26.6 | 0.7 / 25.9 |
+| 5.0 | 3.1 / 25.5 | 1.9 / 26.3 | 1.2 / 27.5 | 0.8 / 29.6 | 0.5 / 28.8 |
+| 5.5 | 2.5 / 28.1 | 1.5 / 28.9 | 0.9 / 30.2 | 0.6 / 32.5 | 0.4 / 31.7 |
+| 6.0 | 2.0 / 30.6 | 1.1 / 31.5 | 0.7 / 33.0 | 0.4 / 35.5 | 0.3 / 34.6 |
+| 6.5 | 1.7 / 33.2 | 0.9 / 34.1 | 0.5 / 35.7 | 0.3 / 38.4 | 0.2 / 37.5 |
+
+  The fixed-voltage (300 V) table is in the summary. Each extra mm removes 40-50 % of the lost muons at every
+  angle and costs ~5 ns (25 %). Above 15 deg the loss is already ~1 % at 4 mm. At 4 mm, 0-5 deg: 4.9 of the
+  5.3 % are the pillar shadow, 0.4 % the threshold.
+- Assumptions: det2 as built (0.8 mm pillars, 3.0 mm lattice, its threshold, gain, gas); misses = no hit in
+  the event for a track >= 2 mm inside the live area (trimmed alignment); the model is fitted for dV >= 100 V;
+  absolute losses differ by ~25 % between the two days at identical voltages (the day offset), the gap and
+  angle dependence is what transfers. `--gap-scale` only relabels the gap axis.
+
+## 14. Depth of the thin centre (28 Nov)
+
+The 115 ns of the spread scaling against 102 +- 7 ns of the pad pairs (wet diffusion) was left open on 27 Nov.
+
+- The 102 ns is the peak-time estimator of stage 48; the 20 % edge and the centroid give 110 and 111 +- 6.5 ns,
+  the 228 ns shaper variants 105-113 ns. The thin zone has the fewest pairs (430 against 1963 nominal).
+- The spread-scaling value is normalised to the single dV = 300 V point, where the thin / nominal spread ratio
+  is 0.98; over the 15 points dV 175-525 V it is 0.96 (0.89-1.08 point to point), so 113 ns rather than 115.
+  On the long run (stage 52, single-pad, all angles) the ratio is 19.2 / 20.8 = 0.92.
+- So the thin-centre drift time is 102-115 ns, 0.85-0.97 of the nominal zone (best ~0.92, i.e. 3.65 mm dry,
+  4.05 mm on the best-estimate scale). The stage-49 class mean (3.36 mm, ratio 0.85) is at the deep end.
+  Nothing else in the audit depends on it beyond the first row of the section 6 table, whose gap column should
+  be read as 3.4-3.8 mm.
+
