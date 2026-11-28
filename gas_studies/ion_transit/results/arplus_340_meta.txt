@@ -1,0 +1,8 @@
+V 340
+gap_cm 0.015
+E_Vcm 22666.7
+vion_cm_ns 3.14641e-05
+mobility_cm2_Vs 1.38812
+penning_r 0.4
+mobility_file /afs/cern.ch/user/a/akallits/stage54_ion/mobility/IonMobility_Ar+_Ar.txt
+n_aval 20

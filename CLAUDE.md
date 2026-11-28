@@ -132,8 +132,32 @@ gain-map or position-dependent efficiency study.
 - For a drift-gap choice use stage 52 (two-component miss model fitted on the long run and all scan points):
   +1 mm of gap removes 40-50 % of the lost muons and costs ~5 ns. Its absolute losses are det2's (pillar
   layout, threshold, day state); only the gap and angle scaling transfers.
-- The thin centre of det2 has the least certain depth (0.85-0.97 of the nominal drift time, audit section 14);
-  quote it as a range.
+- The thin centre of det2 has the least certain depth (0.87-0.98 of the nominal drift time over 16 estimators,
+  i.e. 0.4 +- 0.2 mm thinner, audit section 14, stage 53); quote it as a range. A drift-time ratio is not a gap
+  ratio: convert with the measured v_d at the LOCAL field.
+- The amplification-gap map is at most half the gain map (stage 54, audit section 18): the pulse shape gives an
+  ion transit of ~130 ns at 430 V (Garfield with textbook mobilities: 296 ns, unresolved), so a pure-gap map
+  would make -35 ns of ion tail per e-fold of gain against -16 +- 5 measured. With d ln G / d gap = -0.033..-0.040
+  per um (Magboltz with Penning r ~ 0.4, stage 57) the gap rms is ~6 um (5-8). Do not quote the 10 um of stage 49
+  as a measurement; it is the all-gap upper limit on the old -0.029 per um. The DREAM shaper is 150-180 ns
+  (5-100 %); the "228 ns" reading of the peaking-time setting is excluded by the pulse shape.
+- The low-field amplitude loss is charge captured at the small pillars (stage 55, audit section 16): the dead
+  area per pillar grows as ~1/E_drift below ~500 V/cm, nothing is lost far from them at 125-250 V/cm. It is not a
+  gain transient, attachment or mesh transparency. Any amplitude or efficiency number below ~500 V/cm depends on
+  the pillar layout; the drift-scan amplitude curve is not a mesh collection curve.
+- The smooth +-6 ns delay map of stage 49 is one third trigger light path (bottom counter, 8.4 ns/m along M3 y;
+  stage 56, audit section 17) and otherwise grows with the trace length. The trigger adds < 0.5 ns to the time
+  spread: quote stage 52 as is. A per-event slope test (P2 and M3 times vs track slope) separates trigger from
+  board; a map regression alone cannot (trace length and position correlate at r = 0.84 on det2).
+- Do not compare pulse SHAPES of the July Fe55 runs with November muons: det2's response changed (July rise
+  181 vs 152 ns predicted, stage 54). The July Fe55 second-pad signal is an acquisition artefact inside each
+  64-channel DREAM chip (stage 57), not charge sharing. Gain maps still compare (r = 0.81), with a 1.30 July
+  muon / Fe55 contrast factor that is not explained.
+- Water is in every drift scan fitted so far (det1 July 0.7 %, SPS 0.85-1.5 % rising over days, det5 Sep
+  ~1.5 %, det2 Nov 0.6 %; stages 57, 58): fit any chamber's drift scan with the wet-gas Magboltz family
+  (`gas_studies/water_scan/`), never with the dry table.
+- det5 (P2_5) has a 6.0-6.75 mm drift gap, not 4 mm (stage 58; no gas hypothesis fits 4 mm), drift time 170 ns
+  at 420/820 V. Use these for any det5 timing or drift-field number until the frame is measured.
 - Do not re-read `decoded_root` for a pulse-shape question: stage 43 writes every hit and track-near
   waveform of a run once (`43_deformation/wf_table.pkl`, `wf.npy`); `p2_deform.load(run_key)` returns it
   with the shape features.

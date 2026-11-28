@@ -1,0 +1,16 @@
+# stage 54: slow end, K(ion in Ar) 1.6, K(in iC4H10) 0.55, Blanc, x0.88 for field dependence at 115 Td and water clustering
+# E/N [Td]  K0 [cm2/(Vs)]
+     0  1.285
+    10  1.285
+    20  1.285
+    40  1.285
+    60  1.285
+    80  1.285
+   100  1.285
+   115  1.285
+   120  1.285
+   150  1.285
+   200  1.285
+   300  1.285
+   500  1.285
+  1000  1.285

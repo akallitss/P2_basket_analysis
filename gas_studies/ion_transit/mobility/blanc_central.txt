@@ -1,0 +1,16 @@
+# stage 54: isobutane-derived ion (C4H9+/C4H10+) in Ar/iC4H10 95/5, Blanc law, K(ion in Ar) 1.79 (CO2+ in Ar 1.9(1), Deisting et al. NIM A 2016, scaled by the reduced mass 44->57), K(ion in iC4H10) 0.65 (Garfield C8Hn+ table), constant in E/N
+# E/N [Td]  K0 [cm2/(Vs)]
+     0  1.646
+    10  1.646
+    20  1.646
+    40  1.646
+    60  1.646
+    80  1.646
+   100  1.646
+   115  1.646
+   120  1.646
+   150  1.646
+   200  1.646
+   300  1.646
+   500  1.646
+  1000  1.646

@@ -5,7 +5,7 @@ could not separate. Can the waveforms isolate the drift gap, and what exactly is
 does it do to the signal? Data: `det2_long_repos` (25 Nov, 430/730 V, 7.6 h, waveforms) and the 24 Nov
 alignment / drift-scan / mesh-scan series (hits only). New stages 43-52, all outputs in `43_...`-`52_...`
 folders of the run (51 in the 24 Nov scan folder). Stages 51-52 and the thin-centre check were added on 28 Nov
-(sections 12-14). Rules distilled from this audit are in `P2_basket_analysis/CLAUDE.md` section 7.
+(sections 12-14), the follow-ups 53-58 on the evening of 28 Nov (sections 14, 16-20). Rules distilled from this audit are in `P2_basket_analysis/CLAUDE.md` section 7.
 
 ## 1. The findings in one page
 
@@ -40,7 +40,11 @@ folders of the run (51 in the 24 Nov scan folder). Stages 51-52 and the thin-cen
    the two lower corners. Where the gain is lower the ion tail is longer (-16 +- 5 ns per e-fold of gain,
    r = -0.5 to -0.6), which is what a larger amplification gap does and what a transparency or electronics
    gain difference would not do. The size is compatible with the mesh-scan sensitivity. If it is all gap: rms
-   10 um, 5-95 % range -21 to +16 um around the nominal 150 um. July Fe55 data show the same gain map (r = 0.81) and the
+   10 um, 5-95 % range -21 to +16 um around the nominal 150 um.
+   **CORRECTION (28 Nov, stages 54 and 57, sections 18-19):** with the ion transit measured from the pulse shape
+   (130 ns) a pure-gap map would give -35 ns per e-fold; the measured -16 is about half of that, and Magboltz with
+   Penning transfer gives d ln G / d gap = -0.033..-0.040 per um. **About half of the gain variance is gap; rms
+   ~6 um (5-8).** The 10 um above is the all-gap upper limit. July Fe55 data show the same gain map (r = 0.81) and the
    same gain-rise relation on other electronics channels (section 5).
 6. **Effects.** Amplitude follows the drift gap (982 / 1104 / 1452 / 1859 ADC for 3.4 / 4.0 / 4.8 / 6.3 mm),
    the time resolution follows the drift time in proportion (19.8 / 21.1 / 24.7 / 32.4 ns), and the lost
@@ -57,6 +61,15 @@ folders of the run (51 in the 24 Nov scan folder). Stages 51-52 and the thin-cen
 9. **Time resolution against lost muons (stage 52).** At 750 V/cm and det2's median gain, each extra mm of
    drift gap removes 40-50 % of the lost muons at every angle and costs about 5 ns (25 %) of time spread;
    at 4 mm and vertical incidence 4.9 of the 5.3 % lost are the pillar shadow (section 13).
+10. **Low drift field (stage 55).** The amplitude loss below ~250 V/cm is charge captured at the small pillars,
+    with a dead area ~1/E_drift below ~500 V/cm; not a gain transient, attachment or transparency (section 16).
+11. **Delay map (stage 56).** One third is the light path in the bottom trigger counter (8.4 ns/m); the rest grows
+    with the readout-trace length. Time spread unaffected (< 0.5 ns), stage 52 stands (section 17).
+12. **Fe55 and water (stage 57).** The July Fe55 second pad is an artefact within each DREAM chip; of the 1.56 x
+    gain contrast, 1.11 is the steeper November gain curve and 1.30 (July muons vs July Fe55) is unexplained.
+    Water at 0.6-1.5 % is in every chamber's drift scan since July, on two gas systems (section 19).
+13. **det5 (stage 58).** Its drift gap is 6.0-6.75 mm (5.0-7.75 over all gas hypotheses; 4.0 mm
+    excluded), its September gas held ~1.5 % water; drift time 170 ns at 420/820 V. All drawings say 4 mm (section 20).
 
 ## 2. Why the hit-level data were ambiguous, and what the waveforms add
 
@@ -129,8 +142,9 @@ and <= 3 ns (spread).
 
 **Depth of the thin centre (added 28 Nov, section 14).** The thin centre is real in every method, but its
 depth is the least certain number of the map: its drift time relative to the nominal zone is 0.85 in the
-stage-49 map, 0.92 from the long-run spreads and 0.96-0.98 from the scan-day spreads, i.e. -0.6 to -0.1 mm
-(dry scale) rather than a firm -0.6 mm. The nominal zone and the ridge agree between methods to a few %.
+stage-49 map and 0.87-0.98 over 16 estimators (mean 0.93); in gap, with the lower drift velocity at its higher
+field, 3.53 +- 0.19 mm dry, i.e. 0.4 +- 0.2 mm thinner than the nominal zone, rather than a firm 0.6 mm. The
+nominal zone and the ridge agree between methods to a few %.
 
 ## 4. Shape and surfaces
 
@@ -178,6 +192,16 @@ vs ln gap was +0.50) and the class means are flat (-0.05 / -0.01 / +0.10 / +0.05
   transit time), i.e. 9-29 ns of peak shift, 18-58 ns of box-equivalent, per e-fold. The measured 16 +- 5 ns
   is at the lower edge of that range. So the intrinsic gain variation is compatible with being mostly
   amplification gap, and the ion tail does not require all of it to be.
+  **Revised by stage 54 (section 18):** with the ion transit measured from the pulse shape (130 ns at 430 V)
+  and the mesh-scan centroid corrected for the creation profile, a pure-gap gain map would give -33 to -39 ns
+  per e-fold (-86 ns with the Garfield low-field transit, 296 ns). The measured -16 +- 5 is 0.4-0.5 (+-0.15) of
+  that: **about half of the intrinsic gain variance is amplification gap, not all of it**. Stage 57 (section 19)
+  also moves d ln G / d gap to -0.033..-0.040 per um (Penning transfer r ~ 0.4 needed to match the measured gain
+  curve), which shortens an e-fold to 25-30 um and raises the share to ~0.6 (0.45-0.75). Together: **amplification-gap
+  rms ~6 um (5-8)** rather than 10 um; the micron numbers below are the all-gap upper limits on the old slope.
+- Caveat (stage 54): det2's pulse response changed between July and November (July Fe55 rise 181 ns where the
+  November response predicts 152 ns; July 9 muons on the same FEU 7 board 173 against 159 ns). Comparisons of
+  July Fe55 and November muon pulse shapes mix two responses; the gain-map correlation is not affected.
 - Fe55 (July, P2_OUT position, FEU 3, other channels; stage 46 + this audit): gain map vs November
   intrinsic gain r = 0.81 (sliding 18 mm, 469 pads of connectors 4-7); Fe55 rise vs Fe55 gain -12 to -15 ns
   per e-fold (point-like charge, no drift box); November muon rise with the drift part removed vs July
@@ -185,14 +209,19 @@ vs ln gap was +0.50) and the class means are flat (-0.05 / -0.01 / +0.10 / +0.05
   the gap, with an independent gain).
   Not understood: the November gain contrast is 1.5 x the July one (slope of ln G vs ln G_Fe55), and in
   July 70-89 % of the photopeak events have one neighbour pad at 44-60 % of the amplitude.
+  **Stage 57 (section 19):** the 1.56 +- 0.15 is real and splits into November vs July muons 1.11 +- 0.06
+  (explained: steeper November gain curve) and July muons vs July Fe55 1.30 +- 0.10 (not explained; the July drift
+  gap is the main suspect). The Fe55 neighbour pad is an acquisition artefact of the July self-trigger runs, confined
+  to each 64-channel DREAM chip, and does not bias the Fe55 map.
 - **Amplification gap 150 um, not 128 um** (Alexandra, 27 Nov). It enters only the conversion of the gain
   spread into microns and the expected ion-tail slope: d ln G / d gap -0.036 -> -0.029 per um, det2 rms
   8 -> 10 um (6.3 -> 6.8 % of the gap), 5-95 % range -16..+12 -> -21..+16 um; det1 12 -> 14 um, det5 5 -> 6.5 um.
   The drift-gap map, the surfaces, the gain map itself (ln G), the ion-tail slope and all efficiency and
   timing numbers do not use it.
 - Electronics-sized terms: per-connector medians of S -5 to +7 ns, of the fitted delay -3 to +3 ns; the
-  fitted delay map is smooth (-6 to +5 ns across the chamber), not connector-shaped (trigger light path is
-  the candidate; not investigated).
+  fitted delay map is smooth (-6 to +5 ns across the chamber), not connector-shaped. **Stage 56 (section 17):**
+  about a third of its variance is the light path in the bottom trigger counter (8.4 ns/m), the rest grows with
+  the readout-trace length within connectors (not fully established); it adds < 0.5 ns to the time spread.
 
 ## 6. What it does to the signal (stage 49, `effects.png`, `classes.csv`)
 
@@ -241,7 +270,10 @@ What the data say (stage 44, hits of the 24 Nov drift scan, mesh 430 V):
   velocity maximum sits near 400-500 V/cm instead of 200. A constant voltage offset does not describe it
   (the implied offset grows from 19 V at dV = 25 V to 54 V at 75 V).
 - The same behaviour was seen on det1 in July and at the SPS in another gas (`RESULTS_gap_timing.md`, part B),
-  so it is not specific to det2 or to this week.
+  so it is not specific to det2 or to this week. **Fitted with the water family (stage 57 C, section 19):** det1
+  19 Jul 0.72 % (0.55-0.75 % with its own drift time), SPS Ar/CO2/iC4H10 93/5/2 0.85-1.0 % (25 Jul) rising to
+  1.15-1.5 % (26-28 Jul), det5 September ~1.5 % (stage 58): water is everywhere it can be measured, on two gas
+  systems.
 
 Consequence for this audit: none on the method, a 7 % smaller ridge than the dry-gas table would give
 (section 3), because stage 49 uses the measured velocity.
@@ -294,6 +326,10 @@ Cause (Magboltz scan, `gas_studies/water_scan/`, Garfield++ / Magboltz 11.19 on 
   at most a quarter of that (about 0.3 % air). The longer pulses account for 0.64 / 0.86 / 0.96; the rest is
   a depth-independent loss, not understood (the low-field points were taken first, right after the mesh
   scan: repeating 62 and 125 V/cm at the end of a scan would test a gain transient).
+  **Resolved by stage 55 (section 16):** it is a real loss of charge (the pulse integral drops too), static (no
+  trend inside any sub-run), and at 125-250 V/cm it sits entirely around the small pillars of the 3.0 mm lattice:
+  the area each pillar captures grows as ~1/E_drift below ~500 V/cm. The measured ballistic factor is 0.75 / 0.90 /
+  0.97 / 1.00 at 62 / 125 / 188 / 250 V/cm (the MC above overestimated it at 62 V/cm).
 - Caveats: Magboltz's water cross-sections are good to 10-20 % (maps one to one onto the fraction); the
   response model has one pad and no track angle; the zero-drift time wants a +6 to +17 ns shift. Not shown:
   where the water comes from. Permeation through the 50 um window gives the right order at low flow; a
@@ -328,7 +364,8 @@ They are a check that the method tells the two components apart, not a finished 
   suggested. The pad-pair time difference saturates at 80-86 ns against 55-59 ns in det2, which is a
   model-light number: a drift time of at least 165 ns, more likely 190-250 ns (the model fit gives 240-255 ns with a poor chi2), against 137 ns for 4 mm at
   1000 V/cm. Either det5's gap is 5-6.5 mm or its gas was different in September. Worth a check against
-  the drawings before any det5 timing or drift-field number is used.
+  the drawings before any det5 timing or drift-field number is used. **Answered by stage 58 (section 20): it is
+  the gap, 6.0-6.75 mm, with ~1.5 % water.**
 
 
 ## 10. Open points
@@ -337,15 +374,22 @@ They are a check that the method tells the two components apart, not a finished 
    across the left side at mid-length on both faces (expected: window +1.5 mm, back -1.8 mm relative to the
    centre, over a 100 mm wide strip); the same with the gas flow off and at a higher bubbler level (a
    pressure effect would change the ridge; the drift-time map of a 1 h run is enough to see 0.2 mm).
-2. The thin centre: its depth (-0.1 to -0.6 mm, section 14) and whether the window or the board moved
+2. The thin centre: its depth (-0.4 +- 0.2 mm, section 14) and whether the window or the board moved
    (+0.07 +- 0.25 mm of mid-height). A 2 h run at a low drift field (dV = 100-125 V, where the spread is 2x
    larger and the pad pairs have a longer lever arm) would fix the depth.
 3. The last 23 mm before the left edge (connector 10) and connector 1 are not read out.
-4. Gain contrast 1.5 x larger in November than in the July Fe55 map; the July neighbour-pad signal.
-5. The smooth +-6 ns fitted-delay map (trigger light path?).
-6. Amplification-gap numbers assume all the intrinsic gain variation is gap; the ion-tail slope supports it
-   within a factor 1.5 but does not prove it. A Garfield++ ion-transit calculation for 150 um at 430 V
-   would turn the 16 ns per e-fold into a number to compare.
+4. Gain contrast: of the 1.56 x, the July muon vs July Fe55 factor 1.30 +- 0.10 is unexplained (section 19).
+   Settles it: a November Fe55 map in raw mode on the muon electronics, a measured July drift-gap map, or a
+   track-matched July muon map. The Fe55 neighbour-pad artefact (same DREAM chip only) needs the raw Fe55 waveforms
+   (not on disk) or a short raw-mode Fe55 run to identify which online processing step makes it.
+5. The smooth +-6 ns fitted-delay map: one third trigger light path (section 17); the trace-length part beyond
+   the ~3 ns of propagation, and the split between trace length and position (r = 0.84 on this board), need the
+   board turned by 90 or 180 deg on the bench, a pulser on pads of different trace length, and the measured z and
+   PMT position of the bottom counter.
+6. Amplification-gap numbers assume all the intrinsic gain variation is gap; with the stage-54 ion transit
+   the ion-tail slope supports about half (0.4-0.5 +- 0.15 of the variance, section 18). What the other half
+   is (mesh tension / transparency, pillar density, electronics gain) is open; an Fe55 map at the November
+   settings and electronics would separate the gap (it changes the ion tail) from the rest.
 7. The millimetre scale of the gap map: best estimate 1.11 x the dry-gas scale used here (1.04-1.19), from
    the joint fit of section 8. It rests on Magboltz's water cross-sections and diffusion and on the micro-TPC
    dilution model. Measurements that would fix it independently: a hygrometer on the exhaust (water
@@ -356,13 +400,21 @@ They are a check that the method tells the two components apart, not a finished 
    waveforms of 24 Nov (30 min per point, stage 51) already give a second absolute drift time (118 ns, from
    the spread scaling), which removes the dependence on the dilution model but assumes s68 / T_d does not
    change with the field.
-8. The amplitude loss at low drift field (not attachment, section 8).
-9. The ion crossing time of the amplification gap (section 12): the mesh scan points to I < ~40-100 ns,
-   textbook Ar+ / iC4H10+ mobilities give 240-350 ns for 150 um at 430 V. Either the mobility in the
-   amplification field is much higher than the low-field value, or the pulse width is set by the shaper
-   (228 ns setting) and the ion box is hidden in it. Garfield++ ion transport would decide.
+8. The amplitude loss at low drift field: charge capture at the pillars, ~1/E_drift (section 16). Open: at
+   62 V/cm the split between pillar capture and a cell-wide loss; what makes the capture (a positive charge of
+   ~1.6e6 e per pillar would give the 1/E law and fade at ~570 V/cm: interpretation only, needs a field
+   simulation with a charged pillar top and a low-field point repeated late in a run or on another day; the
+   24 Nov scan only went upwards).
+9. The ion crossing time of the amplification gap (section 18): the pulse shape gives 130 ns (106-143) at
+   430 V, Garfield++ with the low-field mobility 296 ns (259-379). The shaper cannot hide a 300 ns box and the
+   228 ns peaking-time reading is excluded (150-181 ns, 5-100 %, fits). Open: a spread of transit times of
+   +-50-80 % would allow a 300 ns mean (no known mechanism); no direct mobility measurement for Ar/iC4H10; the
+   DREAM peaking-time register bits are undocumented. Settles it: a broadband-amplifier Fe55 waveform of det2
+   (bare ion current), the DREAM datasheet register 1, or one pulser run (`Feu_Pulser_Enable`).
 10. The trade-off of section 13 is for det2 as built (0.8 mm pillars on a 3 mm lattice, its threshold and
    gain); for another pillar layout only the threshold part and the gap scaling of the shadow transfer.
+11. det5's frame: the cosmic data say a 6.0-6.75 mm drift gap (section 20), every document says 4 mm. Measure it
+   (frame height, feeler gauge or window-mesh capacitance) before any det5 timing or drift-field number is used.
 
 ## 11. Code and products
 
@@ -377,10 +429,17 @@ They are a check that the method tells the two components apart, not a finished 
 | `47_deform_pulse_maps.py` | drift time per pad: mean-pulse fit, spread, variance | 6 min |
 | `48_deform_microtpc.py` | pad-pair time difference vs slope, with the model | 2 min |
 | `49_deform_decomposition.py` | gap, ion tail, intrinsic gain, amplification gap, surfaces, effects; needs `--scan-dir <44 output>` for the measured v_d and the collection curve | 1 min |
-| `48_deform_microtpc.py --dt-scale=0.85 [--ser I,tau,f]` | pad pairs with the wet-gas diffusion; `--ser` swaps the single-electron response (228 ns shaper variants: `_ser40_228_0.3`, `_ser100_228_0.3`) | 2 min |
+| `48_deform_microtpc.py --dt-scale=0.85 [--ser I,tau,f]` | pad pairs with the wet-gas diffusion; `--ser` swaps the single-electron response (228 ns shaper variants: `_ser40_228_0.3`, `_ser100_228_0.3`; the 228 ns reading is excluded by stage 54, kept as a robustness check) | 2 min |
 | `50_deform_scan_microtpc.py` | pad pairs at every point of the 24 Nov drift scan (hits only) -> water and gap | 2 min |
 | `51_deform_scan_waveforms.py` | waveforms of the 24 Nov scan sub-runs (from rays, LaCie): drift time per field, spread scaling, cross-fit profile, mesh-scan pulse shape | 1-2 h first time (extraction), then minutes |
 | `52_deform_tradeoff.py [--gap-scale 1.11]` | two-component miss model on all tracks of the long run + scans, timing by gap and angle, trade-off tables | 5 min (cached tracks) |
+| `53_deform_thin_centre.py [--no-model]` | all thin / nominal drift-time estimators on the same pads, gap conversion with the measured v_d | 1 min |
+| `54_deform_ion_transit.py` | ion transit: Garfield++ physics (`gas_studies/ion_transit/`, lxplus `run_lxplus.sh`), shape fits of the 430 V pulse with free and documented shapers, mesh-scan centroid and cross-convolution, July Fe55 / July 9 muons, expected stage-49 slope | ~5 min (fits cached) |
+| `57_deform_gain_contrast.py` | A: Nov muon vs July muon vs July Fe55 gain maps, Magboltz Townsend (lxplus); B: Fe55 neighbour pad by DREAM chip / connector, SPS and muon controls; C: water family fits of det1 July and SPS drift scans | minutes (cached; Magboltz in `A_townsend/`, `C_water/`) |
+| `55_deform_lowfield_amplitude.py` | 24 Nov scan: charge vs amplitude per drift point, time trends, distance to the pillars, capture-disc fit, transparency / neighbour / selection checks | ~20 min first time (cached tracks) |
+| `56_deform_delay_map.py [key]` | the stage-49 delay map against trigger light path (per-event slope test on P2 and the 8 M3 planes), Gerber trace lengths, zero-field times, det1 / det5 | ~10 min (M3 decode cached in `m3_raw/`, 3.7 GB) |
+| `58_deform_det5_gap.py [--rebuild] [--no-lowiso]` | det5 drift scan: hit timing vs dV, water x gap grid, low-iso / CO2 / N2 / air families (tables in `magboltz_lowiso/`), det2 refit with the low-iso family | minutes (tables cached) |
+| `gas_studies/ion_transit/` | Garfield++ avalanche + ion drift in 150 um (`run_lxplus.sh`, `run_local.sh`) for stage 54 | lxplus |
 | `gas_studies/water_scan/` | Magboltz with water / air / other isobutane fractions against the drift scan | |
 
 Order: 34 (alignment) -> 43 -> 47 -> 48 -> 45 -> 44 (scan run) -> 49 -> 48 --dt-scale=0.85 -> 50 -> 51 -> 52. Outputs: `<run>/4x_.../summary.txt`
@@ -456,6 +515,23 @@ gain, which separates the gap from the field (at one voltage a thicker gap is al
 | 6.0 | 2.0 / 30.6 | 1.1 / 31.5 | 0.7 / 33.0 | 0.4 / 35.5 | 0.3 / 34.6 |
 | 6.5 | 1.7 / 33.2 | 0.9 / 34.1 | 0.5 / 35.7 | 0.3 / 38.4 | 0.2 / 37.5 |
 
+- **The same on the best-estimate millimetre scale** (`52_deform_tradeoff.py --gap-scale 1.11`, output
+  `52_deform_tradeoff_gs1.11/`; true gap and true field 750 V/cm, i.e. dry-scale gap / 1.11 and field x 1.11 inside
+  the model; drift times and time spreads are scale-independent). This is the table to use for a design choice:
+
+| true gap | dV | 0-5 deg | 5-10 | 10-15 | 15-20 | 20-30 |
+|---|---|---|---|---|---|---|
+| 3.5 mm | 262 V | 8.1 % / 16.7 ns | 6.0 / 17.1 | 4.4 / 17.9 | 3.3 / 19.3 | 2.1 / 18.8 |
+| 4.0 | 300 | 6.1 / 19.0 | 4.3 / 19.6 | 3.0 / 20.5 | 2.2 / 22.1 | 1.4 / 21.5 |
+| 4.5 | 338 | 4.6 / 21.4 | 3.1 / 22.0 | 2.1 / 23.1 | 1.5 / 24.8 | 0.9 / 24.2 |
+| 5.0 | 375 | 3.6 / 23.8 | 2.4 / 24.5 | 1.6 / 25.6 | 1.1 / 27.6 | 0.6 / 26.9 |
+| 5.5 | 412 | 2.9 / 26.2 | 1.8 / 26.9 | 1.2 / 28.2 | 0.8 / 30.3 | 0.5 / 29.6 |
+| 6.0 | 450 | 2.3 / 28.6 | 1.4 / 29.4 | 0.9 / 30.8 | 0.6 / 33.1 | 0.4 / 32.3 |
+| 6.5 | 488 | 1.9 / 30.9 | 1.1 / 31.8 | 0.7 / 33.3 | 0.4 / 35.8 | 0.3 / 34.9 |
+
+  A true 4.0 mm gap is 3.6 mm on the dry scale, i.e. thinner than det2's nominal zone, hence 6.1 instead of 5.3 %
+  lost at 0-5 deg; the drift time of a true 4.0 mm gap at 750 V/cm is 120 ns, the nominal-zone value measured twice.
+  The rule of thumb is unchanged.
   The fixed-voltage (300 V) table is in the summary. Each extra mm removes 40-50 % of the lost muons at every
   angle and costs ~5 ns (25 %). Above 15 deg the loss is already ~1 % at 4 mm. At 4 mm, 0-5 deg: 4.9 of the
   5.3 % are the pillar shadow, 0.4 % the threshold.
@@ -464,17 +540,267 @@ gain, which separates the gap from the field (at one voltage a thicker gap is al
   absolute losses differ by ~25 % between the two days at identical voltages (the day offset), the gap and
   angle dependence is what transfers. `--gap-scale` only relabels the gap axis.
 
-## 14. Depth of the thin centre (28 Nov)
+## 14. Depth of the thin centre (stage 53, 28 Nov)
 
 The 115 ns of the spread scaling against 102 +- 7 ns of the pad pairs (wet diffusion) was left open on 27 Nov.
+Stage 53 puts every estimator on the same pads (stage-49 classes: thin < 3.6 mm, 195 pads; nominal 3.6-4.4 mm,
+577 pads) in one table (`…/long_run_det2_430_730/53_deform_thin_centre/`).
 
+| estimators | thin / nominal drift time | ridge / nominal |
+|---|---|---|
+| mean-pulse fit, pad and sliding (stage 47) | 0.880, 0.903 | 1.46, 1.48 |
+| pad pairs, 3 estimators x 3 responses (48, wet diffusion, default and 228 ns shaper) | 0.865-0.964, mean 0.923 | 1.40-1.45 |
+| pulse-to-pulse spread, long run (47, raw s68) | 0.949-0.956 | 1.52-1.55 |
+| spread, scan day: scaling over the drift scan (51) / ratio at dV 175-525 V | 0.975 / 0.956 | 1.35 / 1.43 |
+| all 16 | **0.930, sd 0.032** (0.865-0.975) | 1.43, sd 0.055 |
+
+- **Drift time is not gap.** The thin centre has a higher local field (~850 against 760 V/cm), where the measured
+  drift velocity is lower, so the gap ratio is smaller than the time ratio. Converted self-consistently
+  (gap = T x v_d(dV / gap), measured v_d): **thin centre 3.53 +- 0.19 mm dry** (3.20-3.81 over the estimators),
+  **0.4 +- 0.2 mm thinner** than the nominal zone (3.94 mm), 3.9 mm on the best-estimate scale (x 1.11). The
+  stage-49 class median (3.38 mm) is at the deep end of that range. (The first version of this section, earlier on
+  28 Nov, multiplied the gap by the time ratio and quoted 3.65 mm; that was wrong.)
 - The 102 ns is the peak-time estimator of stage 48; the 20 % edge and the centroid give 110 and 111 +- 6.5 ns,
   the 228 ns shaper variants 105-113 ns. The thin zone has the fewest pairs (430 against 1963 nominal).
 - The spread-scaling value is normalised to the single dV = 300 V point, where the thin / nominal spread ratio
-  is 0.98; over the 15 points dV 175-525 V it is 0.96 (0.89-1.08 point to point), so 113 ns rather than 115.
-  On the long run (stage 52, single-pad, all angles) the ratio is 19.2 / 20.8 = 0.92.
-- So the thin-centre drift time is 102-115 ns, 0.85-0.97 of the nominal zone (best ~0.92, i.e. 3.65 mm dry,
-  4.05 mm on the best-estimate scale). The stage-49 class mean (3.36 mm, ratio 0.85) is at the deep end.
-  Nothing else in the audit depends on it beyond the first row of the section 6 table, whose gap column should
-  be read as 3.4-3.8 mm.
+  is 0.98; over the 15 points dV 175-525 V it is 0.96 (0.89-1.08 point to point).
+- **Why the methods split.** The spreads read the thin centre shallower than the fits. Cluster statistics would
+  do that: with HEED clusters and a fixed drift velocity the model gives s68 / T = 1.077 / 1.042 / 1 / 0.956 /
+  0.892 for 3.3 / 3.6 / 4.0 / 4.8 / 6.3 mm, which would move the spread ratio from 0.958 to 0.890, onto the fits.
+  But the same correction would move the ridge from 1.48 to 1.66, away from the fits (1.47) and the pad pairs
+  (1.42). The data k (s68 / T) is the same in the three zones when the stage-51 absolute drift times are used
+  (0.158 / 0.160 / 0.160). So the model's cluster effect is not borne out and is not applied; the 0.03 spread of
+  the methods is the systematic.
+- Selection on the same run biases a class mean by at most ~0.08 mm (per-pad statistics +-0.1 mm against a
+  0.25 mm spread of true gaps in the zone).
+- Consequence: the first row of the section 6 table is for a 3.4-3.8 mm gap (dry), not 3.36 mm. The thin centre
+  is real in every method; it is the least certain zone of the map.
+- What would settle it: 2 h at dV = 100-125 V (spread 2x larger, pad-pair lever arm 2x longer), or the bench
+  measurement of section 15 at the thin-centre point.
+
+## 15. Bench measurement sheet for the ridge and the thin centre (28 Nov)
+
+What the data predict a mechanical measurement should find, relative to the nominal reference point, on the
+best-estimate scale (dry-scale gap x 1.11), with the window / back-face split of stage 45 (the window takes 0.46
+of the extra gap, the back face 0.54; measured class-wise, assumed the same along the ridge). Coordinates are the
+pad-map (Gerber) frame of the readout board, in mm; the nearest pad is given so the point can be found on the board.
+Expected precision of the prediction: +-0.1 mm per point (statistics), plus the common 4-19 % scale.
+
+| point | pad frame x, y | nearest pad | drift gap dry / best est. | window up / back face down |
+|---|---|---|---|---|
+| nominal reference | 333, 104 | conn 3, ch 214 | 3.94 / 4.37 | 0 / 0 |
+| ridge, -134 mm | 155, 141 | conn 7, ch 218 | 5.15 / 5.72 | +0.6 / +0.7 |
+| ridge, -75 mm | 186, 192 | conn 8, ch 375 | 6.40 / 7.10 | +1.2 / +1.5 |
+| ridge, -14 mm (peak) | 215, 245 | conn 9, ch 398 | 6.87 / 7.63 | +1.5 / +1.8 |
+| ridge, +44 mm | 245, 295 | conn 9, ch 467 | 6.75 / 7.49 | +1.4 / +1.7 |
+| ridge, +105 mm | 274, 348 | conn 9, ch 494 | 5.86 / 6.50 | +1.0 / +1.2 |
+| ridge, +163 mm | 306, 397 | conn 9, ch 485 | 4.47 / 4.96 | +0.3 / +0.3 |
+| ridge end, +228 mm | 342, 452 | conn 9, ch 508 | 3.60 / 4.00 | -0.2 / -0.2 |
+| thin centre | 378, 279 | conn 7, ch 178 | 3.53 +- 0.19 / 3.9 (zone, section 14) | -0.4 +- 0.2 in total, split unknown |
+
+Across the ridge at its middle (axis at 61 deg, perpendicular coordinate, positive towards the edge of the pad
+array): gap 3.9 / 4.7 / 5.4 / 6.3 / 6.8 / 6.7 / 6.5 / 5.8 mm (dry) at -64 / -41 / -29 / -18 / -6 / +5 / +17 / +30 mm.
+
+- How: a straight edge or dial gauge on both faces along the ridge axis and across it at the peak, chamber
+  horizontal, gas flowing as in the run, then with the flow off (a pressure-driven window bulge would change; a
+  board or frame deformation would not). The data say both faces move; a measurement of one face only is half of the
+  test.
+- If the back face is flat to 0.3 mm along the ridge, the M3 height result of section 4 is wrong and the ridge is a
+  window bulge; if the window is flat, it is a board/mesh sag.
+
+## 16. The amplitude loss at low drift field (stage 55, 28 Nov)
+
+Data: the 24 Nov drift scan (mesh 430 V), every M3 track pointing within 5 mm of a pad centre, with or without a
+hit (threshold-free means), charge = integral of the pad sum, amplitude = its peak. Nominal zone, relative to
+750 V/cm (output `p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26/55_deform_lowfield_amplitude/`):
+
+| E_drift [V/cm] | 62 | 125 | 188 | 250 |
+|---|---|---|---|---|
+| mean amplitude | 0.31 | 0.61 | 0.72 | 0.81 |
+| mean charge (integral) | 0.41 | 0.68 | 0.74 | 0.81 |
+| ballistic factor, measured (amplitude / charge) | 0.75 +- 0.06 | 0.90 +- 0.05 | 0.97 | 1.00 |
+| charge near a pillar (< 0.6 mm) / far (> 1.2 mm) | 0.21 / 0.50 | 0.24 / 0.89 | 0.39 / 0.87 | 0.52 / 0.89 |
+| half-capture radius of a pillar (0.44 mm at 750 V/cm) | 1.32 mm | 0.95 | 0.76 | 0.68 |
+
+(+-0.02-0.03 on the means; the hit medians of section 8 differ by the threshold selection, at most 12 %.)
+
+- **Charge is lost, not only peak height.** The pulse integral drops with the amplitude; the ballistic deficit of
+  the longer pulses is measured directly and explains only the difference between the two rows.
+- **It sits at the pillars.** One soft "capture disc" per pillar of the stage-41 3.0 mm lattice, with no loss
+  elsewhere, fits all 21 drift points from 62 to 1312 V/cm (chi2 154 / 147). The extra dead fraction x E is
+  constant (33-44 V/cm) from 62 to 438 V/cm and fades above ~500 V/cm: the captured area grows as ~1/E_drift.
+  A pillar-independent level is excluded at 125-250 V/cm (>= 0.9-1.1 of the 750 V/cm value at dchi2 = 4); at
+  62 V/cm up to ~40 % of the loss could be cell-wide (the fit trades the two). The same profile around the cell
+  centres is inverted (null test). Whole tracks are captured: at 62 V/cm 33 % of far tracks keep < 10 % of the
+  median charge (4 % at 750 V/cm).
+- **Not gain-dependent:** over the mesh scan (gain x 0.05-1) near/far stays 0.47-0.71, flat (chi2 10.3 / 9). So
+  it is a different thing from the gain-dependent no-hit dead radius of stage 42, which it complements: at low
+  drift field the pillars swallow the charge, at low gain the signal falls under threshold near them.
+- **Excluded:** a gain transient after the mesh scan (no slope inside any sub-run, chi2 27.2 / 22; at most 28 % of
+  the deficit can be time-dependent at 2 sigma; gap zones at the same moment line up on the local field, chi2
+  61.7 / 53, better than on the sub-run, 76.6 / 50); attachment (gap exponent at equal field +0.03 +- 0.18 against
+  -0.7 needed; depth slope of the mean pulses +0.30 +- 0.09 against 2.2 / 0.8 / 0.6 needed); mesh transparency
+  (E_drift / E_amp 0.002-0.009, on the plateau; it can only rise at low field and would be cell-wide; it does
+  show where expected, charge 0.96-0.82 at 1000-1312 V/cm); charge spread to neighbours (centre pad = pad sum
+  within 1-2 %); track or hit selection (all tracks kept).
+- **Interpretation, not measured:** a fixed positive charge of ~1.6e6 e on each pillar top would collect the drift
+  field lines over A = q / (eps0 E) and makes ~570 V/cm over the pillar, where the extra capture fades.
+- **Consequence:** the low-field amplitude, and with it the drift-scan amplitude curve, is a pillar effect. Any
+  efficiency or amplitude number below ~500 V/cm depends on the pillar layout (CLAUDE.md section 3); the
+  amplitude-curve collapse of stage 44 must not be read as a collection-efficiency curve of the mesh.
+
+## 17. The fitted-delay map and the trigger (stage 56, 28 Nov)
+
+The smooth stage-49 delay map (955 pads, sd 3.55 ns, 5-95 % -5.1 .. +6.1 ns; output
+`long_run_det2_430_730/56_deform_delay_map/`):
+
+- **It is a real time offset.** The 24 Nov zero-drift-field times follow it (slope 0.75 +- 0.20 once the ion-tail /
+  gain term is regressed out) and it is the same map on 24 and 25 Nov (r = 0.78).
+- **One third is the trigger.** At a fixed place, the P2 and all 8 M3 plane times depend on the track slope as a
+  light path in the bottom counter (the later of the two signals sets the event time), read out at the low-y end of
+  M3 y: 8.4 +- 0.7 ns/m along M3 y (free fit 9.2 +- 1.0), 1.2 +- 0.7 along x, top counter 0.8 / 0.4 ns/m;
+  effective light speed ~12 cm/ns. The M3 position gradient at fixed slope gives the same 8.1 +- 0.7 ns/m. The model
+  predicts the slope term of det1 (July, P2 at z = 709 mm): +6.0 against +5.9 +- 0.7 ns per unit slope; det5 +1.8
+  against +3.5 +- 1.1. The trigger part of the map has sd 1.2 ns (about half of the -2.1 ns / 100 mm gradient);
+  removing it leaves sd 2.81 ns.
+- **The time spread is not affected.** The light path is 1.1 ns rms per event; single-pad s68 21.62 -> 21.50 ns
+  (19.37 -> 19.32 / 21.00 -> 20.92 / 24.78 -> 24.43 / 33.3 -> 32.1 ns by gap class). The time common to P2 and M3 in
+  an event is 3.3 ns rms (< 4.3 at 2 sigma), < 0.45 ns of a 20 ns spread. Stage 52 stands as quoted.
+- **The rest (sd 2.8 ns)** grows with the readout-trace length within connectors: 8.0 +- 0.6 ns/m (6.9 +- 0.6 with
+  drift time and gain held fixed) against 5.9 ns/m expected for a 0.125 mm microstrip on 0.2 mm FR4. The routed
+  lengths from the KiCad Gerbers are 1.04 x the straight line (39-531 mm, median 210), so there is no hidden
+  detour, and the trace term is a pure shift (10 % and trailing-50 % times move together, rise and width by
+  1-2 ns/m). A diagonal band left in the corrected map follows the ion tail S (r = -0.44), i.e. fit leakage
+  (+4.1 ns per e-fold of lnG), not the drift gap (r = 0.10).
+- **Not settled:** the board part beyond ~3 ns of propagation (det1 +2.7 +- 0.7, det5 -3.4 +- 1.0 ns/m, both
+  dominated by leakage); trace length and position correlate at r = 0.84 on this board, so only the per-event
+  slope test separates the trigger. Bottom counter assumed at z = -76 mm from the bench diagram (not measured).
+
+## 18. The ion crossing time of the amplification gap (stage 54, 28 Nov)
+
+Physics: Garfield++ microscopic avalanche (Magboltz, Ar/iC4H10 95/5, Penning 0.40) and ion drift in a 150 um
+parallel-plate gap, 11 runs on lxplus (`gas_studies/ion_transit/`). Data: 24 Nov mesh scan (340-430 V) and
+alignment-run mean pulses of the nominal zone, July Fe55 and July 9 muons. Output:
+`…/p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26/54_deform_ion_transit/summary.txt`.
+
+| quantity | value |
+|---|---|
+| Garfield, Blanc's law (K0 1.65; the drifting ion is an isobutane fragment, Ar+ transfers in ~1 ns) | **296 ns** at 430 V (259-379 over the mobility range) |
+| Garfield, Ar+ in Ar (field-dependent, T ~ V^-0.80) | 395 ns |
+| mobility measured in a 128 um Micromegas (T2K gas, D'Ago et al. JINST 20 (2025) C04006), scaled to 150 um | 188 ns |
+| ion pulse shape (Garfield) | 11 % prompt electrons, ions start 16 um above the pad, mean ion time 0.456 T; the box formula holds to 1 % |
+| **data, single-box ion current, 430 V pulse shape** | **130 +- 20 ns** (106-143), fits to 0.2 % of the peak |
+| same fit with a 300 ns box | chi2 7,500-12,300 against 16-23 (110 dof); with T_d = 0 still 9,670 against 221 |
+| shaper (DREAM = AFTER design, peaking time 5-100 %) | 150-181 ns in every good fit = the 180 ns reading; 228 ns excluded (wider than the pulse with no ions) |
+| mesh-scan centroid | -12.8 +- 4.4 ns per unit ln V; no ion box rejected (chi2 826 against 124) |
+
+- **The shaper does not hide a long ion box.** Documented DREAM, free 3-pole, CR-RC^n and bipolar shapers were all
+  fitted with the ion time free; all fail at 300 ns, also with no drift box. Window (to 1300 ns), baseline,
+  amplitude selection and saturation were checked.
+- **The mesh-scan tension of section 12 was partly a reading error.** "-I/2 per unit ln V" left out that a higher
+  gain starts the ions closer to the pad and lowers the prompt-electron fraction (+0.161 I against -0.406 p I for
+  T ~ V^-p). The voltage dependence alone fixes a combination: p = 0.65 +- 0.09 for I = 125 ns, 0.50 +- 0.04 for
+  296 ns; 300 ns with the Ar+-like p = 0.8 is excluded.
+- **Data and physics disagree by a factor 2.3.** Either the mobility in Ar/iC4H10 at ~29 kV/cm is about twice
+  the Blanc's-law value (no measurement exists; the T2K measurement in another gas is 1.6x faster), or the ion
+  current is not one box: a spread of transit times of +-50-80 % would allow a 300 ns mean (chi2 66-163), but
+  that needs ion species with 3x different mobilities or ions slowing in flight. Water is not in the Garfield runs.
+- **Consequence for the amplification gap (section 5):** expected stage-49 slope for a pure-gap gain map -33 to
+  -39 ns per e-fold (data transit; -86 with the physics transit), for a voltage-like gain change about -2 ns. The
+  measured -16 +- 5 is 0.4-0.5 +- 0.15 of the gap expectation (0.19 with the physics transit): about half of the
+  gain variance is amplification gap. The drift-gap map, the timing and the efficiency numbers do not use this.
+- **det2's pulse response changed between July and November:** July Fe55 rise 181 ns where the November response
+  predicts 152 ns (flat in voltage); July 9 muons on the same FEU 7 board (id 21) 173 against 159 ns, with a shape
+  that gives 190 ns of ions if the July drift time was 107 ns. Cause open (gas state, or the mesh leak noted in the
+  27 Nov handoffs). Stage 46's July-Fe55 against November-muon shape comparisons mix two responses.
+- **Settles it:** a broadband-amplifier Fe55 waveform of det2 (bare ion current); the DREAM datasheet (peaking-time
+  register 1, bits not documented in any source found) or one pulser run with `Feu_Pulser_Enable`; Fe55 at the
+  November settings for the July/November response change.
+
+## 19. Gain contrast, the Fe55 neighbour pad and water elsewhere (stage 57, 28 Nov)
+
+Output: `long_run_det2_430_730/57_deform_gain_contrast/summary.txt` (Magboltz on lxplus: 48 Townsend jobs, 18
+SPS-gas water jobs).
+
+**A. The 1.5 x gain contrast.** Nov ln G on the July Fe55 map: 1.56 +- 0.15 (r 0.83; Fe55 split-half reliability
+0.99, instrumental-variable slope 1.55, so no regression dilution). On the same pads it is two factors:
+
+| factor | measured | expected for a gap-thickness map |
+|---|---|---|
+| Nov muons vs July muons (both drift-gap corrected; 1.21 uncorrected) | 1.11 +- 0.06 | 1.05 (Magboltz) - 1.22 (model-free): the Nov gain curve is steeper, 0.0398 vs 0.0352 per V |
+| July muons vs July Fe55 (same month and gas, 430 vs 420 V) | **1.30 +- 0.10** | 1.00-1.07: **not explained** |
+
+- Excluded for the July factor: a drift-gap term left in ln G (residual |r| < 0.02 against gap, field, ballistic),
+  connector coverage (1.2-1.9 in each), Fe55 saturation (< 0.2 %) and threshold, muon saturation (can only hide
+  contrast), the ion-tail term (+-3 %), the Fe55 neighbour artefact (the clean single-pad map has 0.99 +- 0.09 of the
+  contrast), and any gain-dependent squeeze of the Fe55 signal: Fe55 and July muon gain curves have the same slope
+  (0.0353 vs 0.0352 per V; a 20 % compression would give 0.029). It is a position-dependent factor. Main suspect:
+  the July drift gap (the November map was used; the July result needs a gap-gain correlation ~3 x November's).
+- Magboltz reproduces the measured slope only with Penning transfer r ~ 0.4; then **d ln G / d gap = -0.033 to
+  -0.040 per um** (stage 49 used -0.029, dry gas without Penning): all-gap rms 7.5-9 um instead of 10.2.
+
+**B. The Fe55 second pad is an acquisition artefact of the July Fe55 runs.** P(spatial neighbour fires | lead) is
+0.246 on the same 64-channel DREAM chip, 0.025 on another chip and 0.021 on another connector; never a
+channel-number neighbour. Controls on the same pads and wiring: SPS beam 0.025 / 0.025 / 0.020, muons July and
+November 0.025-0.034 in every class. Not charge sharing (sharing would not stop at chip boundaries, and would need a
+2.5-3 mm footprint), no resistive layer on P2, not a fixed crosstalk coefficient (broad per-pair ratio); same time (+1.8 ns)
+and shape as the lead, and it adds signal (2-pad sum 1.36 x the 1-pad photopeak). The Fe55 runs alone used the
+self-trigger with in-FEU pedestal and common-mode subtraction and zero suppression; which step does it needs the raw
+waveforms (not on disk) or a raw-mode Fe55 run. It does not bias part A.
+
+**C. Water in the other drift scans** (Magboltz water family, gap and response as in `joint_gap_water.py`):
+
+| scan | water |
+|---|---|
+| det1 cosmic bench 19 Jul (4 mm) | 0.72 % (0.75 % free scale); 0.55-0.75 % with its own operating-point drift time |
+| det2 24 Nov (closure) | 0.69-0.73 % at 4 mm; 0.60 % joint |
+| SPS H4, Ar/CO2/iC4H10 93/5/2, det1 (4 mm) | 25 Jul 0.85-1.0 %; 27 Jul 1.15-1.3 %; 26 / 28 Jul 1.15-1.5 % (4 points); 0.35-1.5 % over a 3.5-5 mm gap; dry excluded |
+| det5 Sep (stage 58, section 20) | 1.5 % (1.2-1.85) at 5 % iso |
+
+Water at 0.6-1.5 % is present on two gas systems, in two gases, in three chambers and from July to November, and it
+rises over days at the SPS: a contaminated bottle is unlikely; outgassing / permeation of the chambers (or of both
+lines) at the flow used fits better. det3 (16 Jul) is not a usable scan, det4 shows no muon signal. The SPS values
+rest on 4-6 points per run and on the unknown gap.
+
+## 20. det5: a thicker drift gap, not another gas (stage 58, 28 Nov)
+
+Data: det5 (P2_5, CERN bulk) drift scan of 8-9 Sep 2026 (`det5_driftscan1`, mesh 420 V, dV 0-400 V, 30 min per
+point, hits only), and the 24 h long run 420/820 V. Output: `det5/p2_det5_alignment_mesh_drift_scan_9-8-26/drift_scan/
+58_deform_det5_gap/summary.txt`. Fit conventions as `joint_gap_water.py` (response scale s, time offset, 2 ns per
+point); Magboltz tables on lxplus (LCG_109).
+
+Median peak time of the leading pad minus the zero-field time (418.1 +- 1.4 ns), A >= 150 ADC:
+
+| dV | 150 V | 200 | 250 | 300 | 350 | 400 |
+|---|---|---|---|---|---|---|
+| det5 [ns] | 302 | 190 | 125 | 108 | 96 | 90 |
+| det2 [ns] | 59 | 58 | 61 | 63 | 66 | 67 |
+
+- **Drift time at the operating point, three ways:** pad-pair plateau 80-86 ns -> T >= 166 ns without any model;
+  peak-time offset 90 ns / 0.52 response -> 173 ns; time spread 28.9 ns against det2's 21.0 ns at 118 ns -> 160-175 ns.
+  T(420/820) = 170 ns (160-185); a 4 mm gap in 95/5 gives 137 ns.
+- **Water family (iso 5 %):** dry gas chi2 1747 / 5, det2's gas (0.6 %) >= 165 at any gap 3-10 mm. The scan alone is a
+  valley (2.8 % at 4 mm ... 1.0 % at 8.5 mm); its thin end needs s = 1.9-2.1 where the pulse MC gives 1 (det2
+  0.8-1.0). With T_op: **gap 6.5-6.75 mm (5.75-7.75), water 1.5 % (1.2-1.85)**.
+- **Quencher-poor or contaminated gas cannot rescue 4 mm.** New tables for 0.5-4 % iC4H10, dry and with 0.5-3 %
+  water, plus 95/5 + CO2 / N2 / air. Less isobutane slows the high-field drift (dry, 4 mm, 1000 V/cm: 304 ns at 1 %,
+  177 ns at 3 %) but moves the velocity maximum down to 60-150 V/cm, so the curve rises with dV where det5's falls
+  3.4 x (dry low-iso at 4 mm: chi2 1680-2110). The steep shape needs ~3 % water, which makes the high field fast
+  again: at 4 mm the best scan fit (3.5 % iso, 3 % water, chi2 7.7) needs s = 1.75 (s = 1: chi2 >= 331) and predicts
+  102 ns against 165-180 ns; no 4 mm gas with scan chi2 < 30 exceeds 111 ns. CO2, N2 and air fail outright.
+- **With iso free** det5 alone does not fix it (1-4 %, best 2 %; water 2.0-2.2 %, gap 5.75-6.25 mm); 5 % is worse
+  by delta chi2 7-13, inside the systematics of a gas that was still changing (dV 250 V: 565 ns in the afternoon,
+  542 ns at 23:32; the long run from 9 Sep 10:33 is flat to +-1 ns). **det2's scan does fix it: iso 5 % (4.5-5.0),
+  0.60 % water, 4.4 mm (4.1-4.9): the det2 result is unchanged.**
+- **Final det5 answer: drift gap 6.0-6.75 mm (5.0-7.75 over all gas hypotheses; 4.0 mm excluded), water 1.5 % at
+  5 % iso (1.5-2.8 % if the iso were lower), drift time 170 ns (160-185) at 420/820 V.** Use 170 ns and the gap
+  ~1.6 x design for any det5 timing or drift-field number.
+- **Gain:** Magboltz alpha - eta at 26-30 kV/cm gives 1.1-1.3 x more gain for 1-3 % iso and 0.84 x for 1.5 % water;
+  a quencher-poor gas would not explain det5's low gain either (weak argument: different bulk).
+- **Documents:** every drawing and slide says 4 mm (frame V2.0, window ledge at z = 4.0 mm); CERN made only the bulk,
+  so det5 most likely got a Saclay frame; the bulk slides note its drift-frame HV connection "had to be adapted".
+  Nothing says which frame was mounted. A mechanical check of the frame / gap (or the window-mesh capacitance) is
+  the decisive test.
+- Caveats: ln v interpolated linearly in iso between nodes (up to -11 % at low field for 2 %); the response uses the
+  95/5 longitudinal diffusion; hits only (no waveforms were kept); per-region breakdown not done.
 

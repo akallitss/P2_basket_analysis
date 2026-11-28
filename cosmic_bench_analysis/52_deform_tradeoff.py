@@ -27,7 +27,10 @@ voltage a thicker gap is also a lower field).
            with the gap) and at the median gain of det2: lost muons and time spread per angle.
 
 All gaps are on the dry-gas scale of stage 49 unless --gap-scale is given (best estimate of the true gap =
-scale x dry-scale gap, section 8 of the audit); the scale only relabels the gap axis.
+scale x dry-scale gap, section 8 of the audit). With --gap-scale s != 1 the output goes to 52_deform_tradeoff_gs<s>/
+(the default folder is untouched, its tracks cache is reused) and the trade-off table is built on the TRUE scale:
+gaps 3.5-6.5 mm and fields 500/750/1000 V/cm are true values, i.e. dry-scale gap = gap / s and dry-scale field =
+field x s inside the model (drift times, and so the time spreads, are the same on both scales).
 
 Out (<run>/52_deform_tradeoff/): tracks.pkl (cache), miss_model.csv, timing_by_class_angle.csv,
 tradeoff.csv, validation.csv, tradeoff.png, summary.txt
@@ -89,19 +92,21 @@ def fit_miss(arrs, y, start=P0):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    av = sys.argv[1:]
+    args = [a for i, a in enumerate(av) if not a.startswith('--') and not (i > 0 and av[i - 1] == '--gap-scale')]
     ref_key = args[0] if args else 'det2_long_repos'
     scan_key = args[1] if len(args) > 1 else 'det2_initial2'
     scale = float(sys.argv[sys.argv.index('--gap-scale') + 1]) if '--gap-scale' in sys.argv else 1.0
     cfg = qa.get_config(ref_key); cfs = qa.get_config(scan_key)
-    out = cfg.out_dir('52_deform_tradeoff')
+    out = cfg.out_dir('52_deform_tradeoff' + ('' if scale == 1.0 else f'_gs{scale:g}'))
+    base_out = cfg.out_dir('52_deform_tradeoff')
     P = pd.read_csv(cfg.out_dir('49_deform_decomposition') + '/pads.csv')
     pxy_pad = P[['pad_cx', 'pad_cy']].to_numpy(); ptree = cKDTree(pxy_pad)
     L = [f'{ref_key} + {scan_key}: gap and gain per track from the stage-49 map of {ref_key} (nearest pad, pad frame); '
          f'gap scale applied to the gap axis: x {scale:g}']
 
     # ---- tracks ------------------------------------------------------------------------------
-    cache = f'{out}/tracks.pkl'
+    cache = f'{base_out}/tracks.pkl'
     if os.path.isfile(cache) and '--rebuild' not in sys.argv:
         TR = pd.read_pickle(cache)
     else:
@@ -246,8 +251,9 @@ def main():
     rows = []
     for mode, fields in (('fixed field', [500.0, 750.0, 1000.0]), ('fixed voltage', [300.0])):
         for fv in fields:
-            for gp in GAPS:
-                E = fv if mode == 'fixed field' else fv / (gp / 10.0)
+            for gt in GAPS:
+                gp = gt / scale                                  # dry-scale gap inside the model
+                E = fv * scale if mode == 'fixed field' else fv / (gp / 10.0)   # dry-scale field
                 if E < vt.E_Vcm.min() or E > vt.E_Vcm.max():
                     continue
                 Td = gp / float(vd(E))
@@ -256,7 +262,7 @@ def main():
                     arg = (0.0, 0.0, gp, tn, E, 0.0)
                     pt, psd = miss_parts(b, *arg)
                     pm = 100 * float(pmiss(b, *arg)); pe = 100 * float(np.std([pmiss(bb, *arg) for bb in BS]))
-                    rows.append(dict(mode=mode, value=fv, gap_dry=gp, gap=gp * scale, E=E, dV=E * gp / 10.0, th_lo=lo, th_hi=hi, T_d=Td,
+                    rows.append(dict(mode=mode, value=fv, gap_dry=gp, gap=gt, E=E, dV=E * gp / 10.0, th_lo=lo, th_hi=hi, T_d=Td,
                                      miss=pm, e_miss=pe, miss_thr=100 * float(pt), miss_shadow=100 * float(psd),
                                      miss_day2=100 * float(pmiss(b, 0.0, 0.0, gp, tn, E, 1.0)),
                                      s_single=kang[(lo, hi)][0] * Td, s_all=kang[(lo, hi)][1] * Td))
@@ -281,8 +287,8 @@ def main():
     q = TO[(TO['mode'] == 'fixed field') & (TO.value == 750.0)]
     xa = [0.5 * (lo + hi) for lo, hi in ANG]
     for gp in GAPS:
-        qq = q[q.gap_dry == gp]
-        ax[0].errorbar(xa, qq.miss, qq.e_miss, fmt='o-', color=cg[gp], label=f'{gp * scale:.1f} mm')
+        qq = q[np.isclose(q.gap, gp)]
+        ax[0].errorbar(xa, qq.miss, qq.e_miss, fmt='o-', color=cg[gp], label=f'{gp:.1f} mm')
         ax[1].plot(xa, qq.s_all, 'o-', color=cg[gp]); ax[1].plot(xa, qq.s_single, 's--', color=cg[gp], mfc='none', ms=4)
     ax[0].set(xlabel='track angle from the normal [deg]', ylabel='muons without a hit [%]', title='Lost muons at 750 V/cm, median gain (model)', ylim=(0, None))
     ax[0].legend(frameon=False, title='drift gap', ncol=2, fontsize=8)
@@ -290,7 +296,7 @@ def main():
     for (lo, hi), mk in zip(ANG, ('o', 's', '^', 'D', 'v')):
         qq = q[(q.th_lo == lo)]
         ax[2].plot(qq.s_all, qq.miss, '-', color='#9c9c9c', lw=1)
-        ax[2].scatter(qq.s_all, qq.miss, c=[cg[g_] for g_ in qq.gap_dry], marker=mk, s=45, label=f'{lo}-{hi} deg', zorder=3)
+        ax[2].scatter(qq.s_all, qq.miss, c=[cg[min(GAPS, key=lambda x_: abs(x_ - g_))] for g_ in qq.gap], marker=mk, s=45, label=f'{lo}-{hi} deg', zorder=3)
     ax[2].set(xlabel='time spread s68, all events [ns]', ylabel='muons without a hit [%]', title='Trade-off at 750 V/cm: each line is one angle, colour = gap', ylim=(0, None))
     ax[2].legend(frameon=False, fontsize=8)
     v_ = V[V['sample'] == 'long']

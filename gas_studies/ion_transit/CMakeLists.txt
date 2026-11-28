@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.9 FATAL_ERROR)
+project(ion_transit CXX)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+find_package(Garfield REQUIRED)
+add_executable(ion_transit ion_transit.cpp)
+target_link_libraries(ion_transit Garfield::Garfield)

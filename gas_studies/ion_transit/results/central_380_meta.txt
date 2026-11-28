@@ -1,0 +1,8 @@
+V 380
+gap_cm 0.015
+E_Vcm 25333.3
+vion_cm_ns 4.47518e-05
+mobility_cm2_Vs 1.76652
+penning_r 0.4
+mobility_file /afs/cern.ch/user/a/akallits/stage54_ion/mobility/blanc_central.txt
+n_aval 20
