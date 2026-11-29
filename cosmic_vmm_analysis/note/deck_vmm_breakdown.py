@@ -240,25 +240,32 @@ takeaway(s, 6.15, 'The threshold alone explains 6 of the 13.8 points')
 
 # ------------------------------------------------------------------ 5b. every setting on the curve
 HP = NUM['hist_points']
+KP = NUM['kscan_pooled']
 s = new_slide('Every Setting We Tried, on the Same Curve',
               'Curve: for every stand muon (REF, bad channels excluded) the DREAM probability that its signal is below the '
               'threshold of its channel, all thresholds shifted together; x = median threshold / median recorded muon '
               'signal (REF = 0.140 with the pedestals measured on 29 Nov). Grey diamonds: global scan 3-5 Nov (runs '
-              '181-230), thresholds = REF shifted by (K + 12) x 0.8 mV (no trims then: indicative), clean pads. Teal / '
+              '181-230), thresholds = REF shifted by (K + 12) x 0.8 mV (no trims then: indicative), clean pads (no masked, dead or '
+              'blind pad within the probe radius); K = -4 ... -12 pooled (open diamond, horizontal bar = range of thresholds): '
+              'flat below the noise onset, while live P2_MID pads drop from 372 (K 0) to 358 (K -4) ... 308 (K -12) and 279 (K -16) '
+              '(wk2/summary.txt result 5; K -14 and -16 have < 150 muons and are left out). '
+              'REF: 4 masked MID channels. Teal / '
               'amber: weekend configurations 19-22 Nov, silent share with the six bad channels excluded, x from the median '
               'threshold of each configuration relative to REF. Points sit 1-3 points above the curve: chain, time window '
               'and the unattributed 1.6.')
 pic(s, FIG + 'f13_history.png', 0.4, 1.3, w=7.9, name='Fig history')
 text(s, 8.5, 1.3, 4.4, 4.7, [
     dict(t='How to read it', head=True, size=16),
-    dict(t='Same curve as before, now with every VMM setting of the campaign placed at its real threshold'),
+    dict(t='Same curve as before, with every VMM setting of the campaign at its real threshold'),
     dict(t='What the campaign did', head=True, size=16),
-    dict(t=f'3–5 Nov, one threshold per chip: at the noise onset {HP["K0"][1]:.1f} % silent'),
-    dict(t=f'13 Nov, one threshold per channel: down to 14 % of the signal, {HP["REF"][1]:.1f} % silent'),
-    dict(t='Gain 3 / 6 and more noise: 12–15 %, all near the same point'),
-    dict(t='Gain 9: the threshold goes up, 22–23 % silent'),
+    dict(t=f'3–5 Nov, one threshold per chip: {HP["K0"][1]:.1f} % silent at the noise onset'),
+    dict(t=f'Lower global thresholds: {KP["silent"]:.1f} % on the pads still live, but the noisiest channels must be '
+           f'masked: {KP["masked"][0]}–{KP["masked"][1]} of 384 pads off'),
+    dict(t=f'13 Nov, one threshold per channel: the same low threshold (14 % of the signal) with only 4 pads masked: '
+           f'{HP["REF"][1]:.1f} % silent'),
+    dict(t='19–22 Nov: gain 3 / 6 and more noise stay at 12–15 %; gain 9 raises the threshold: 22–23 %'),
 ], size=14, space=5)
-takeaway(s, 6.15, 'Every setting moved us along the chamber\'s own curve; the noise stops us at ~14 % of the signal')
+takeaway(s, 6.15, 'Per-channel thresholds reach the noise limit (~14 % of the signal) without switching pads off')
 
 # ------------------------------------------------------------------ 6. test 3: pillar shadow
 c0, c1, c2 = NUM['cell_0_0.5'], NUM['cell_0.5_1.0'], NUM['cell_1.0_99']

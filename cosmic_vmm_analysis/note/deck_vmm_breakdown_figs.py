@@ -405,10 +405,29 @@ ax.plot(xs_h, pred_h, color=NAVY, lw=3, label='DREAM data of det2 cut at that th
 ax.plot([0.025], [B['nothing for DREAM either']], 'o', ms=11, color=SLATE)
 ax.annotate('DREAM itself', (0.025, B['nothing for DREAM either']), xytext=(0.035, 1.2), color=SLATE, fontsize=12,
             fontweight='bold')
-ax.errorbar(KS.x, 100 * KS.silent, yerr=100 * KS.err, fmt='D', ms=8, color=GREY, lw=1.5,
+# global scan: K >= 0 one point each; below the noise onset (K -4 ... -16) pooled, the pads still live only
+LIVE_MID = {0: 372, -4: 358, -6: 343, -8: 332, -10: 326, -12: 308, -14: 290, -16: 279}   # wk2/summary.txt result 5
+KW = pd.DataFrame([r for r in R['kscan']])
+KW['x'] = (U_REF + (KW.K + 12) * 0.8 * 1.11 / 4.5) / U_MED
+hi_ = KW[KW.K >= 0]
+ax.errorbar(hi_.x, 100 * hi_.silent, yerr=100 * hi_.err, fmt='D', ms=8, color=GREY, lw=1.5,
             label='3–5 Nov: one threshold per chip (global scan)')
-k0 = KS[KS.K == 0].iloc[0]
-ax.annotate('noise onset\n(K = 0)', (k0.x, 100 * k0.silent), xytext=(k0.x + 0.02, 100 * k0.silent - 7), fontsize=11,
+k0 = hi_[hi_.K == 0].iloc[0]
+lo_ = KW[(KW.K <= -4) & (KW.K >= -16)]
+lo_ = lo_.assign(k=lo_.silent * lo_.n)
+n_lo = lo_.n.sum(); s_lo = lo_.k.sum() / n_lo; e_lo = np.sqrt(s_lo * (1 - s_lo) / n_lo)
+x_lo = (lo_.x * lo_.n).sum() / n_lo
+ax.errorbar([x_lo], [100 * s_lo], xerr=[[x_lo - lo_.x.min()], [lo_.x.max() - x_lo]], yerr=[100 * e_lo], fmt='D', ms=11,
+            mfc='white', mec=GREY, mew=2, color=GREY, lw=1.5, capsize=3)
+m_lo = [384 - 5 - LIVE_MID[int(k)] for k in (lo_.K.max(), lo_.K.min())]
+NUM['kscan_pooled'] = dict(silent=100 * s_lo, err=100 * e_lo, n=int(n_lo), x=float(x_lo), masked=m_lo,
+                           K=[int(lo_.K.max()), int(lo_.K.min())],
+                           k0=100 * float(k0.silent))
+ax.annotate(f'global threshold below the noise onset:\n{100 * s_lo:.1f} % on the pads still live,\n'
+            f'but {m_lo[0]}–{m_lo[1]} of 384 pads masked',
+            (x_lo, 100 * s_lo), xytext=(0.20, 2.0), fontsize=11.5, color=DARK,
+            arrowprops=dict(arrowstyle='->', color=GREY))
+ax.annotate('noise onset\n(K = 0)', (k0.x, 100 * k0.silent), xytext=(0.245, 9.0), fontsize=11,
             color=GREY, arrowprops=dict(arrowstyle='->', color=GREY))
 g36 = [c for c in BC.index if c.startswith('g3') or c.startswith('g6')]
 ax.plot([cfg_x[c] for c in g36], [BC.loc[c, 'silent'] for c in g36], 'o', ms=9, color=TEAL,
