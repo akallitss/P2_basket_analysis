@@ -1,5 +1,17 @@
 # AUDIT — det2 on the VMM cosmic stand, 29 Nov 2026 (night): where the missed muons go, and how much of it is the VMM
 
+> **CORRECTION, 29 Nov afternoon: the pedestal was measured (section 11).** A pulser run on the stand (all chips,
+> neighbour read-out, HV off and at 200 V) gives the pdo pedestal of every channel of VMM 8-13, the chips that read det2:
+> it is 1.1 ADC below the lever value (gains 3 / 4.5 / 6: 0.9 / 1.1 / 0.7), not 4.5. With each channel's measured
+> pedestal (±1.5 ADC) the threshold sits at **x = 0.140** of the median muon signal (0.131-0.150), not 0.166, and the
+> budget becomes: chamber **4.1**, threshold **6.2** (5.8-6.7), pads **1.1**, dead time / chain / window **0.7**,
+> **not attributed 1.6** (1.1-2.1). det5 at the same position, recomputed with the same measured pedestals, is
+> +2.6 ± 0.6 points above its prediction on connector 5 (was +0.4). So "the VMM adds no loss of its own beyond its
+> threshold" is too strong: about 1.6-2.6 points are left on both chambers at P2_MID, uniform in angle, chip and pad.
+> They are smaller than det2's own day-to-day change on the bench (2.5 points between 24 and 25 Nov), so they are not
+> a measured VMM loss either; a common ~2-point excess at P2_MID (position, its iseg HV supply, the chips, or the day)
+> is open. Sections 1-10 are left as written; their numbers use pedestal = lever - 4.5 ADC.
+
 **Question (Alexandra, 28 Nov evening).** det2 is now understood on the DREAM cosmic bench (pillar lattice, drift gap,
 gain map: `cosmic_bench_analysis/AUDIT_det2_pillar_lattice_20261127.md`, `AUDIT_det2_deformation_20261127.md`). Do the
 same missed-muon breakdown for the same chamber on the VMM cosmic stand, where it sat at P2_MID until 23 Nov: is the VMM
@@ -217,8 +229,7 @@ muons.
 
 How to do each of these (configurations, scripts, expected outcome): `HANDOFF_det2_vmm_audit_20261129.md` section 2.
 
-1. **pdo pedestal of chips 8-13** (dominant systematic, 1 point per 3 ADC): a 10-minute run with neighbour read-out
-   and the test pulse on every third channel, as `pulsercheck` did for chips 2-3 on 16 Nov. No HV needed.
+1. ~~pdo pedestal of chips 8-13~~: measured on 29 Nov, section 11.
 2. **State of the chamber**: the bench itself moved by 2.5 points at the VMM threshold between 24 and 25 Nov. A DREAM
    run of det2 with a hygrometer reading, or simply the next bench run, tells which state is the usual one.
 3. **Chip 10 channels 29, 43, 59, 60, 62 (and 11:48)**: look at the hybrid / adaptation card of H5; they followed the
@@ -227,6 +238,55 @@ How to do each of these (configurations, scripts, expected outcome): `HANDOFF_de
 5. det1 and det3 at P2_OUT / P2_IN were not compared quantitatively: their DREAM runs are from July at other voltages
    (det1_long5 415 / 615 V: 5.1 / 6.7 / 8.8 % lost at x = 0.11 / 0.15 / 0.20; the stand has 8.4 % silent at x = 0.22).
 6. The efficiency definition of the stand stays on hold (user); nothing here changes the funnel classes.
+
+## 11. The pedestal run of 29 Nov (open point 1 closed)
+
+Stand, 29 Nov 16:16-16:41, dedippcy245 (`~/trim_work/pedestal_20261129.sh`, `pedestal_retry_20261129.sh`; copies in
+`analysis_local/pedestal_20261129/`). LV on, chips 2-19 configured with the weekend files (REF trimmed_Km18_v1_hvm,
+gain 3 and gain 6 gscan_hvon10_hvm) with thresholds +40 DAC, `sng 1`, test pulse on every third channel (3 phases), two
+amplitudes (sdp10 80, 160), 2 s per capture; noise-triggered captures (no pulse, REF thresholds, 30 s); the gain 4.5 set
+and the noise capture again with all six HV channels at 200 V. HV down, setpoints back to the operating values, LV off.
+The first warm resets after an LV power-up fail ("1 hybrid not ready") for about 1-5 minutes and then pass: 12
+captures were retaken by the retry script.
+
+Layout on 29 Nov: VMM 2-7 = det3 (P2_IN), **VMM 8-13 = det1 (P2_OUT)**, VMM 14-19 = det5 (P2_MID) (read-out swap of
+24 Nov: the cards moved with their cables, connector for connector). VMM 8-13 are the same chips, cards and channels that
+read det2 on 19-22 Nov; the pedestal belongs to them, the detector on their inputs is det1 today.
+
+Method (`det2_audit_pedestal_run.py`, products in `.../vmm_stand_audit_20261129/pedestal/`): the neighbours of the pulsed
+channels are read out at the pulse time; their ADC is pedestal + noise + crosstalk; a straight line in the pulse
+amplitude through the two amplitudes, intercept = the pedestal of the channel. ~22,000 samples per channel and
+amplitude; every pulse seen (10.84 kHz).
+
+| | result |
+|---|---|
+| lever - direct, VMM 8-13 | **+1.1 ADC** at gain 4.5 (chips +1.5 / +1.7 / +1.8 / +0.5 / +1.1 / +0.6), +0.9 at gain 3, +0.7 at gain 6; per-channel rms 5.5 (the lever's own scatter) |
+| all chambers at 200 V | pedestal +0.2 ADC (no effect); noise sigma 2.97 -> 4.45 ADC |
+| stability | VMM 2 / 3 direct pedestal 16 Nov -> 29 Nov: +0.6 / +0.8 ADC; today's threshold edges (noise hits at REF) -0.7 ADC from the weekend e_mode |
+| 16 Nov offsets, same lever | VMM 2 +4.1, VMM 3 -0.6 (the 5.0 / 1.2 of section 2 were against the K-scan lever, 0.8 / 1.8 ADC higher) |
+| noise-triggered neighbours | +12.6 ADC above the pedestal (the October "baseline" method: biased by correlated noise, confirmed) |
+| VMM 6 (det3) | measured 64 ADC against a lever of 39: the chip whose silent share follows the read-out frame (section 8) |
+
+Adopted: every channel its own measured pedestal (same gain), range ±1.5 ADC (stability). `det2_audit_breakdown.py`
+uses `pedestal/pedestal_direct.csv` when present (`--ped-syst 1.5`); `det2_audit_det5_control.py` likewise for det5
+(read by the same VMM 8-13 on 23-24 Nov). Results before the change: `breakdown_lever_before_pedestal_20261129/`.
+
+| term (points of the tested muons) | lever - 4.5 ADC | measured pedestal |
+|---|---|---|
+| x = threshold / median muon | 0.166 | **0.140** (0.131-0.150) |
+| nothing for DREAM either | 4.1 | 4.1 |
+| VMM threshold | 7.2 | **6.2** (5.8-6.7) |
+| pads far above prediction | 1.1 (10 pads) | 1.1 (12 pads) |
+| dead time, chain, HV, window | 0.7 | 0.7 |
+| not attributed | 0.7 | **1.6** (1.1-2.1) |
+| ... with the 24 Nov DREAM spectrum | 3.3 | 4.1 |
+| residual per configuration (gain 3-6) | +0.8 ... +2.4 | +2.1 ... +3.2 |
+| det5, connector 5: silent - predicted | +0.4 | **+2.6 ± 0.6** |
+
+Reading: the threshold is lower than thought, so it explains less, and a uniform ~1.6-point leftover appears on det2,
+with a similar +2.6 on det5 at the same position. It is below det2's own day-to-day change on the bench, so it is not
+assigned to the VMM. What would decide: a DREAM run of det2 (hygrometer reading) to fix the reference state, and the
+MID-OUT HV-channel swap (P2_MID is the only chamber on the iseg NHR) with a chamber of known DREAM spectrum at P2_MID.
 
 ## 10. Code and products
 
