@@ -29,7 +29,7 @@ LINK_BENT = '2026-11-27-how-det2-is-bent-reading-a-detectors-shape-from-its-puls
 LINK_BENCH = '2026-11-26-chasing-det2s-lost-muons-a-cosmic-bench-efficiency-investigation.html'
 
 # VMM-side terms of the 29 Nov stand budget (fractions)
-T_PADS, T_PADS_FIXED, T_DEAD, T_CHAIN, T_WIN, T_WIN_FIXED, T_UNATTR = 0.011, 0.002, 0.0012, 0.0011, 0.005, 0.002, 0.007
+T_PADS, T_PADS_FIXED, T_DEAD, T_CHAIN, T_WIN, T_WIN_FIXED, T_UNATTR = 0.011, 0.002, 0.0012, 0.0011, 0.005, 0.002, 0.016   # measured pedestal (29 Nov)
 EXTRA_TODAY = T_PADS + T_DEAD + T_CHAIN + T_WIN + T_UNATTR
 EXTRA_FIXED = T_PADS_FIXED + T_DEAD + T_CHAIN + T_WIN_FIXED + T_UNATTR
 K_P2 = 0.168                 # s68 / drift time at the P2 median of 13 deg (stage 52)
@@ -81,12 +81,13 @@ class Res:
 # ---------------------------------------------------------------- charts
 def budget_svg(R):
     b = {r['label']: 100 * r['value'] for r in R['vmm_side']['budget']}
-    parts = [('the chamber itself (DREAM sees nothing either)', 4.11, 'cham'),
-             ('the VMM threshold cutting the chamber’s low tail', 7.16, 'thr'),
-             ('six bad VMM channels + 4 chamber pads', 1.13, 'pads'),
-             ('dead time, read-out chain, time window', 0.73, 'minor'),
-             ('not attributed', 0.70, 'na')]
-    tot = 13.83
+    bb = [100 * r['value'] for r in R['vmm_side']['budget']]
+    parts = [('the chamber itself (DREAM sees nothing either)', bb[0], 'cham'),
+             ('the VMM threshold cutting the chamber’s low tail', bb[1], 'thr'),
+             ('six bad VMM channels + chamber pads', bb[2], 'pads'),
+             ('dead time, read-out chain, time window', bb[3] + bb[4] + bb[5] + bb[6], 'minor'),
+             ('not attributed', bb[7], 'na')]
+    tot = sum(v for _, v, _ in parts)
     W, H, x0, x1, yb, hb = 640, 150, 10, 630, 52, 30
     sc = (x1 - x0) / tot
     o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Where det2 loses its 13.8 % on the VMM stand: ' +
@@ -102,60 +103,75 @@ def budget_svg(R):
         fill = 'fill="url(#hatch2)" class="s-na" stroke-width="1"' if c == 'na' else f'class="f-{c}"'
         o.append(f'<rect {fill} x="{x + 1:.1f}" y="{yb}" width="{max(w - 2, 1):.1f}" height="{hb}" rx="3"><title>{esc(n)}: {num(v, 2)} points</title></rect>')
         x += w
-    lab = ['chamber 4.1', 'VMM threshold × chamber tail 7.2', 'pads 1.1']
+    lab = [f'chamber {num(parts[0][1])}', f'VMM threshold × chamber tail {num(parts[1][1])}', f'pads {num(parts[2][1])}']
     for i in range(3):
         cx, w = cen[i]
         o.append(f'<text class="lab" x="{cx:.1f}" y="{yb - 9}" text-anchor="middle">{esc(lab[i])}</text>')
-    o.append(f'<text class="lab" x="{x1}" y="{yb + hb + 22}" text-anchor="end">small VMM terms 0.7 · not attributed 0.7</text>')
-    o.append(f'<text class="m" x="{x0}" y="{yb + hb + 44}">Of the 7.2 threshold points, about 3.7 are the soft edge of the small pillars and 3.0 the low charge tail far from them.</text>')
+    o.append(f'<text class="lab" x="{x1}" y="{yb + hb + 22}" text-anchor="end">small VMM terms {num(parts[3][1])} · not attributed {num(parts[4][1])} (open)</text>')
+    o.append(f'<text class="m" x="{x0}" y="{yb + hb + 44}">Threshold at 0.14 of the median signal (pedestals measured 29 Nov): pillar soft edge + low charge tail.</text>')
     return ''.join(o) + '</svg>'
 
 
-def roadmap_svg(Rs):
-    rows = Rs.rows('roadmap')
-    steps = []
-    for r in rows:
+def _steps(Rs, sect):
+    out = []
+    for r in Rs.rows(sect):
         if r['rule'] != 'const':
             continue
         st = r['step']
-        lo_s, hi_s, lo_p, hi_p = [], [], [], []
+        vs, vp = [], []
         for v in Rs.vars:
-            for rr in Rs.rows('roadmap', v):
+            for rr in Rs.rows(sect, v):
                 if rr['step'] == st:
-                    lo_s.append(100 - 100 * rr['total'])
-                    lo_p.append(100 - 100 * rr['total_p2'])
-        steps.append(dict(step=st, s=100 - 100 * r['total'], p=100 - 100 * r['total_p2'], s_lo=min(lo_s), s_hi=max(lo_s),
-                          p_lo=min(lo_p), p_hi=max(lo_p), sig=sig_p2(r['gap']), sig_st=r['sigma_t']))
+                    vs.append(100 - 100 * rr['total'])
+                    vp.append(100 - 100 * rr['total_p2'])
+        out.append(dict(step=st, s=100 - 100 * r['total'], p=100 - 100 * r['total_p2'], s_lo=min(vs), s_hi=max(vs),
+                        p_lo=min(vp), p_hi=max(vp), sig=sig_p2(r['gap'])))
+    return out
+
+
+def roadmap_svg(Rs):
+    steps = _steps(Rs, 'roadmap')
+    blocked = _steps(Rs, 'roadmap_blocked')
     steps[0]['s'] = steps[0]['s_lo'] = steps[0]['s_hi'] = 86.2      # measured
-    short = ['det2 today (measured)', 'fix 6 bad VMM channels, wider time window', 'mesh +10 V (gain × 1.45), if sparks allow',
-             'new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10)', 'drift gap 4.4 → 6 mm (same field)', 'VMM thresholds 25 % lower']
+    short = ['det2 today (measured)', 'fix the 6 bad VMM channels, wider time window', 'new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10)',
+             'drift gap 4.4 → 6 mm (same field)']
+    short_b = ['… + mesh +10 V', '… + VMM thresholds 25 % lower']
     W, rowh, top, lab_w, col_w = 820, 44, 40, 300, 190
-    H = top + rowh * len(steps) + 40
+    gap_b = 34
+    H = top + rowh * (len(steps) + len(blocked)) + gap_b + 40
     xa, xb = 84.0, 98.0
     X = lambda v: lab_w + (v - xa) / (xb - xa) * (W - lab_w - col_w - 10)
-    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Roadmap: efficiency after each step, cumulative. ' +
-         '; '.join(f'{s}: stand {num(d["s"])} %, P2 angles {num(d["p"])} %' for s, d in zip(short, steps)) + '">',
-         f'<text class="ttl" x="10" y="18">Efficiency after each step (cumulative) — bar: cosmic-stand angles · diamond: P2 signal electrons (median 13°)</text>']
-    o.append(f'<text class="m" x="{W - col_w + 4}" y="{top - 10}">stand · P2 angles · σt</text>')
+    y_end = top + rowh * len(steps) + gap_b + rowh * len(blocked)
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Roadmap of the possible steps: ' +
+         '; '.join(f'{s}: stand {num(d["s"])} %, P2 {num(d["p"])} %' for s, d in zip(short, steps)) + '">',
+         '<defs><pattern id="hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+         '<rect width="6" height="6" class="f-plot"/><line x1="0" y1="0" x2="0" y2="6" class="s-na" stroke-width="3"/></pattern></defs>',
+         f'<text class="ttl" x="10" y="18">Possible steps, cumulative — bar: cosmic-stand angles · diamond: P2 signal electrons (median 13°)</text>',
+         f'<text class="m" x="{W - col_w + 4}" y="{top - 10}">stand · P2 · σt</text>']
     for t in range(84, 99, 2):
-        o.append(f'<line class="s-grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{top - 6}" y2="{top + rowh * len(steps)}"/>'
-                 f'<text x="{X(t):.1f}" y="{top + rowh * len(steps) + 16}" text-anchor="middle">{t}</text>')
-    o.append(f'<text class="lab" x="{X(92):.1f}" y="{H - 4}" text-anchor="middle">efficiency with the VMM [%] (1 − silent share, stand definition)</text>')
-    for i, (s, d) in enumerate(zip(short, steps)):
-        y = top + i * rowh
-        o.append(f'<text class="lab" x="{lab_w - 10}" y="{y + 19}" text-anchor="end">{esc(s)}</text>')
-        cls = 'vmm' if i == 0 else 'dream'
-        o.append(f'<rect class="f-{cls}" x="{X(xa):.1f}" y="{y + 6}" width="{X(d["s"]) - X(xa):.1f}" height="20" rx="4">'
-                 f'<title>{esc(s)}\ncosmic-stand angle mix: {num(d["s"])} % (model range {pm(d["s_lo"], d["s_hi"])})\n'
-                 f'P2 angles: {num(d["p"])} % ({pm(d["p_lo"], d["p_hi"])})\ntime spread at P2 angles: {num(d["sig"], 0)} ns</title></rect>')
+        o.append(f'<line class="s-grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{top - 6}" y2="{y_end}"/>'
+                 f'<text x="{X(t):.1f}" y="{y_end + 16}" text-anchor="middle">{t}</text>')
+    o.append(f'<text class="lab" x="{X(91):.1f}" y="{H - 4}" text-anchor="middle">efficiency with the VMM [%] (1 − silent share, stand definition)</text>')
+
+    def row(y, lab, d, cls, hatch=False, show_p=True):
+        o.append(f'<text class="lab" x="{lab_w - 10}" y="{y + 19}" text-anchor="end">{esc(lab)}</text>')
+        fill = 'fill="url(#hb)" class="s-na" stroke-width="1"' if hatch else f'class="f-{cls}"'
+        o.append(f'<rect {fill} x="{X(xa):.1f}" y="{y + 6}" width="{X(d["s"]) - X(xa):.1f}" height="20" rx="4">'
+                 f'<title>{esc(lab)}\ncosmic-stand angle mix: {num(d["s"])} % (model range {pm(d["s_lo"], d["s_hi"])})\n'
+                 f'P2 signal electrons: {num(d["p"])} % ({pm(d["p_lo"], d["p_hi"])})\ntime spread at P2 angles: {num(d["sig"], 0)} ns</title></rect>')
         if d['s_hi'] - d['s_lo'] > 0.1:
             o.append(f'<line class="s-fg" stroke-width="1.5" x1="{X(d["s_lo"]):.1f}" x2="{X(d["s_hi"]):.1f}" y1="{y + 16}" y2="{y + 16}" opacity=".55"/>')
-        if True:
-            px = X(d['p'])
-            o.append(f'<polygon class="f-fg" points="{px:.1f},{y + 8} {px + 6:.1f},{y + 16} {px:.1f},{y + 24} {px - 6:.1f},{y + 16}" style="stroke:var(--plot)" stroke-width="1.5"/>')
-        o.append(f'<text class="lab" x="{W - col_w + 4}" y="{y + 20}">'
-                 f'<tspan class="b">{num(d["s"])} %</tspan> · {num(d["p"])} %'
+        px = X(d['p'])
+        o.append(f'<polygon class="f-fg" points="{px:.1f},{y + 8} {px + 6:.1f},{y + 16} {px:.1f},{y + 24} {px - 6:.1f},{y + 16}" style="stroke:var(--plot)" stroke-width="1.5"/>')
+        o.append(f'<text class="lab" x="{W - col_w + 4}" y="{y + 20}"><tspan class="b">{num(d["s"])} %</tspan> · {num(d["p"])} %'
                  f'<tspan class="m"> · {num(d["sig"], 0)} ns</tspan></text>')
+
+    for i, (lab, d) in enumerate(zip(short, steps)):
+        row(top + i * rowh, lab, d, 'vmm' if i == 0 else 'dream')
+    yb = top + rowh * len(steps) + gap_b
+    o.append(f'<text class="m" x="10" y="{yb - 10}">Not possible, shown for reference only (on top of the last step): 430 V is the mesh limit; the VMM thresholds are at the noise baseline</text>')
+    for i, (lab, d) in enumerate(zip(short_b, blocked)):
+        row(yb + i * rowh, lab, d, 'na', hatch=True)
     return ''.join(o) + '</svg>'
 
 
@@ -374,20 +390,23 @@ def body(Rs):
     P = Rs.P
     vv = Rs.vars
 
-    def road(i, col='total_p2', rules=('const',)):
-        st = [r for r in Rs.rows('roadmap') if r['rule'] == 'const'][i]['step']
-        vals = [100 - 100 * r[col] for v in vv for r in Rs.rows('roadmap', v) if r['step'] == st and r['rule'] in rules]
+    def road(i, col='total_p2', rules=('const',), sect='roadmap'):
+        st = [r for r in Rs.rows(sect) if r['rule'] == 'const'][i]['step']
+        vals = [100 - 100 * r[col] for v in vv for r in Rs.rows(sect, v) if r['step'] == st and r['rule'] in rules]
         return min(vals), max(vals)
 
     r_fix = road(1, 'total')
-    r_mesh = road(2, 'total')
-    r_pil = road(3, 'total', ('const', 'prop'))
-    r_gap = road(4, 'total', ('const', 'prop'))
-    r_thr = road(5, 'total', ('const', 'prop'))
-    p_pil = road(3, 'total_p2', ('const', 'prop'))
-    p_gap = road(4, 'total_p2', ('const', 'prop'))
-    p_thr = road(5, 'total_p2', ('const', 'prop'))
+    r_pil = road(2, 'total', ('const', 'prop'))
+    r_gap = road(3, 'total', ('const', 'prop'))
     p_today = road(0, 'total_p2')
+    p_fix = road(1, 'total_p2')
+    p_pil = road(2, 'total_p2', ('const', 'prop'))
+    p_gap = road(3, 'total_p2', ('const', 'prop'))
+    b_mesh = road(0, 'total_p2', ('const', 'prop'), 'roadmap_blocked')
+    b_thr = road(1, 'total_p2', ('const', 'prop'), 'roadmap_blocked')
+    d_mesh = (b_mesh[0] - p_gap[0], b_mesh[1] - p_gap[1])
+    d_thr = (b_thr[0] - p_gap[0], b_thr[1] - p_gap[1])
+    BB = [100 * r['value'] for r in R['vmm_side']['budget']]
     # floor: no small pillars, 8 mm
     fl = [eff(Rs.pick('gap_scan', 'p2', v, pillars='none', gap=8.0)) for v in vv]
     # gap numbers (det2 pillars)
@@ -441,41 +460,40 @@ and on the V3B_final test board the mesh detached on the 4.91 and 5.93 mm patter
 counted as feasible.</div>
 
 <section class="sec" id="answer"><p class="kicker">The short answer</p>
-<h2>Today 86 %; about 90 % with what we have; 94–96 % needs a new board</h2>
+<h2>Today 86 %; ~88 % with read-out fixes; ~94–95 % needs the new board</h2>
 <div class="kpis">
-  <div class="kpi"><div class="bar f-vmm" style="background:var(--vmm)"></div><div class="big">86.2<small> %</small></div><div class="lbl">det2 on the VMM stand today (<i>data</i>, 49,482 muons)</div></div>
-  <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*r_fix)}<small> %</small></div><div class="lbl">same board, six bad VMM channels fixed and a wider time window</div></div>
-  <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*r_mesh)}<small> %</small></div><div class="lbl">+ 10 V on the mesh, if the board holds it without sparking</div></div>
-  <div class="kpi"><div class="bar" style="background:var(--thr)"></div><div class="big">{pm(*p_gap)}<small> %</small></div><div class="lbl">new board (0.5 mm pillars on the 4.11 mm pattern that held) + 6 mm drift gap, with the steps above, at P2 angles; time spread 22 → {num(sig_p2(6.0), 0)} ns</div></div>
-  <div class="kpi"><div class="bar" style="background:var(--na)"></div><div class="big">≈ {num(max(fl) - 0.0, 0)}<small> %</small></div><div class="lbl">ceiling with what we know: a 2 % "no signal at all" floor of unknown origin + 1.3 points on the VMM side</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--vmm)"></div><div class="big">86.2<small> %</small></div><div class="lbl">det2 on the VMM stand today (<i>data</i>, 49,482 muons); {pm(*p_today)} % for P2 signal electrons</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*r_fix)}<small> %</small></div><div class="lbl">same board, six bad VMM channels fixed and a wider time window ({pm(*p_fix)} % for P2 electrons)</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*p_pil)}<small> %</small></div><div class="lbl">new board: 0.5 mm pillars on the 4.11 mm pattern that held, same gap and voltages (P2 electrons)</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--thr)"></div><div class="big">{pm(*p_gap)}<small> %</small></div><div class="lbl">+ 6 mm drift gap (P2 electrons); time spread 22 → {num(sig_p2(6.0), 0)} ns</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--na)"></div><div class="big">≈ {num(max(fl), 0)}<small> %</small></div><div class="lbl">ceiling with what we know: 2 % "no signal at all" on the bench + {num(100 * EXTRA_FIXED, 1)} points on the stand side (of which {num(BB[7], 1)} not attributed)</div></div>
 </div>
-<div class="take"><b>Main point.</b> The VMM is not the main limit. Of the 13.8 points det2 loses on the stand, about 11 are
-det2's own pulse-height spectrum read at the VMM threshold (17 % of the median signal): the shadow and soft edge of its small
-pillars and its low charge tail. Make the chamber's spectrum cleaner (sparser pillars, a thicker drift gap, more gain) and the
-VMM threshold stops mattering: on a good board, lowering it by 25 % is worth less than {num(max(t75n) + 0.05, 1)} point.</div>
+<div class="take"><b>Where we stand.</b> The mesh cannot go above 430 V and the VMM thresholds are already at the noise baseline
+(pedestals measured on 29 Nov: threshold at 0.14 of the median muon signal). With those fixed, the only levers left are the
+read-out hardware (six bad channels, the time window: about +1.2 points) and the board: the small-pillar pattern and the drift
+gap. Together they take a P2 chamber from about {num(p_fix[1], 0)} % to about {num(p_gap[1], 0)} % for the signal electrons. Of the
+13.8 points det2 loses on the stand today, {num(BB[0] + BB[1], 0)} are its own pulse-height spectrum (pillars, low charge tail) read at
+the VMM threshold, which is why the board, not the VMM, is where the efficiency is.</div>
 <ol>
-<li><b>Drift gap</b> — the biggest single knob on today's board: {pm(min(g44), max(g44))} % at 4.4 mm, {pm(min(g60), max(g60))} % at 6 mm,
-{pm(min(g80), max(g80))} % at 8 mm (P2 angles), for about +5 ns of time spread per mm (σt ≈ 0.17 × drift time). On a board
-with better pillars the gain flattens out beyond 5–6 mm ({pm(min(n44), max(n44))} → {pm(min(n60), max(n60))} → {pm(min(n80), max(n80))} %).
-det2 shows the trend itself (<i>data</i>): its own 3.7 / 4.4 / 5.3 / 7.1 mm zones lose {num(gc[0]["vmm"])} / {num(gc[1]["vmm"])} / {num(gc[2]["vmm"])} / {num(gc[3]["vmm"])} % at the VMM-like threshold.</li>
-<li><b>Small pillars</b> — within what can be built (≥ 0.5 mm, mesh held up to a 4.11 mm pitch), the sparsest pattern that held
-is the best: 0.5 mm on 4.11 mm gives {pm(*pil(0.5, 4.11))} % against {pm(*pil(0.8, 3.0))} % for today's 0.8 mm on 3 mm and
-{pm(*pil(0.5, 3.47))} % for 0.5 mm on 3.47 mm (4.4 mm gap, P2 angles). The dense CERN grid (0.5 mm on 2 mm square) is
-{pm(*pil(0.5, 2.0, lat='square'))} %. The patterns that detached would have added only {pm(*diff(pil(0.5, 5.93), pil(0.5, 4.11)))} points more,
-so the mechanical limit costs little. Each pillar kills the charge within ~0.6–0.7 mm of its centre and weakens it out to ~1 mm.</li>
-<li><b>Mesh voltage and planarity</b> — +10 V on today's board is worth {pm(min(m10), max(m10))} points; a perfectly uniform gain
-at the same average only {pm(min(uni), max(uni))} (<i>data</i>: {num(own["common"] - own["own"])}). Planarity matters because it
-decides how far the voltage can go (sparks start where the amplification gap is thinnest) and because thin drift-gap spots lose
-more (det2's 3.7 mm centre: {num(gc[0]["vmm"])} % against {num(gc[1]["vmm"])} %). On a good board +10 V is worth only {pm(min(m10n), max(m10n))}.</li>
-<li><b>VMM side</b> — the per-channel thresholds at a fixed noise rate are already where they should be. What is left: the six bad
-channels on chip 10/11 (+0.9), a wider time window (+0.3), and the threshold itself: 25 % lower (a looser noise rate, a shorter
-cable or less noise) gives {pm(min(t75), max(t75))} points on today's board but {pm(min(t75n), max(t75n))} on a good one. The VMM gain
-setting does not help (threshold at 0.15–0.17 of the signal at gain 3, 4.5 and 6; 0.25 at gain 9), the peaking time is already the
-longest (200 ns), and neighbour triggering finds nothing on 12 mm pads.</li>
-<li><b>Other</b> — drift field: 830 V instead of 730 V on the drift electrode cuts the loss by {num(dfit["y730"] - dfit["ymin"], 1)}–1.8 points
-on the bench (<i>data</i>: smooth fit – single points at 805–830 V). The chamber itself moved by 2 points between two days at identical voltages — larger than several of
-the levers above. P2's 155 MeV electrons ionise ~15 % more than cosmic muons: +{pm(min(iond), max(iond))} points on today's board,
-+{pm(min(ion), max(ion))} on a good one.</li>
+<li><b>Small pillars</b> — the biggest step. Within what can be built (≥ 0.5 mm, mesh held up to a 4.11 mm pitch), the sparsest
+pattern that held is the best: 0.5 mm on 4.11 mm gives {pm(*pil(0.5, 4.11))} % against {pm(*pil(0.8, 3.0))} % for today's 0.8 mm on
+3 mm and {pm(*pil(0.5, 3.47))} % for 0.5 mm on 3.47 mm (4.4 mm gap, P2 electrons). The dense CERN grid (0.5 mm on 2 mm square) is
+{pm(*pil(0.5, 2.0, lat='square'))} %. The patterns that detached would have added only {pm(*diff(pil(0.5, 5.93), pil(0.5, 4.11)))} points.</li>
+<li><b>Drift gap</b> — the second step, paid in time: +1 mm costs ~5 ns of spread (σt ≈ 0.17 × drift time). With the 4.11 mm pattern:
+{pm(min(n44), max(n44))} % at 4.4 mm, {pm(min(n60), max(n60))} % at 6 mm, {pm(min(n80), max(n80))} % at 8 mm; most of the gain is in by
+5–6 mm. On today's pillars the gap would matter much more ({pm(min(g44), max(g44))} → {pm(min(g60), max(g60))} %). det2 shows the trend itself
+(<i>data</i>): its own 3.7 / 4.4 / 5.3 / 7.1 mm zones lose {num(gc[0]["vmm"])} / {num(gc[1]["vmm"])} / {num(gc[2]["vmm"])} / {num(gc[3]["vmm"])} % at the VMM threshold.</li>
+<li><b>Mesh voltage and planarity</b> — not a lever any more: 430 V is the limit. On the new board +10 V would only have added
+{pm(*d_mesh)} points anyway. Planarity still matters at fixed voltage through the thin spots: det2's thin 3.7 mm centre loses
+{num(gc[0]["vmm"])} % against {num(gc[1]["vmm"])} % in the nominal zone. A perfectly uniform gain at the same average is worth only
+{pm(min(uni), max(uni))} point (<i>data</i>: {num(own["common"] - own["own"])}).</li>
+<li><b>VMM side</b> — the thresholds are at the noise baseline (per-channel, fixed noise rate, measured pedestals): nothing more there.
+What is left is hardware: the six bad channels on chips 10/11 (+0.9) and a wider time window (+0.3). The gain setting does not help,
+the 200 ns peaking time is already the longest. On the new board even a 25 % lower threshold would have added only {pm(*d_thr)} point.
+{num(BB[7], 1)} points stay unexplained at P2_MID (det5 there shows +2.6 as well): position, its HV supply, the chips or the day.</li>
+<li><b>Other</b> — the drift field is the one operating-point knob left: 830 V instead of 730 V on the drift electrode cuts the loss by
+{num(dfit["y730"] - dfit["ymin"], 1)}–1.8 points on the bench (<i>data</i>), not yet tested on the stand. det2 also moved by 2 points between two
+days at identical voltages. P2's electrons ionise ~15 % more than cosmic muons (not included): +{pm(min(ion), max(ion))} point on the new board.</li>
 </ol>
 </section>
 """)
@@ -485,24 +503,27 @@ the levers above. P2's 155 MeV electrons ionise ~15 % more than cosmic muons: +{
 <h2>What det2 loses on the VMM stand, and why that says "chamber"</h2>
 <div style="max-width:780px">{chart(budget_svg(R))}</div>
 <p>The 29 Nov audit put det2's VMM stand data next to its DREAM bench data (same chamber, same voltages). DREAM records pulses
-down to 2.5 % of the median signal and loses 4.1 %; the VMM discriminates at 17 % and loses 11.3 % plus a few bad channels. The
+down to 2.5 % of the median signal and loses {num(BB[0])} %; the VMM discriminates at 14 % (pedestals measured on 29 Nov) and loses
+{num(BB[0] + BB[1])} % plus a few bad channels, {num(BB[3] + BB[4] + BB[5] + BB[6])} of timing and dead time and {num(BB[7])} not attributed. The
 difference is not something the VMM does wrong: it is the low end of det2's own pulse-height spectrum. About half of that low end
 is tracks passing within ~1 mm of a small pillar (the pillars sit on a 3 mm lattice, so 40 % of the area is within 1 mm of one),
 half is a low charge tail far from the pillars, heavier where the drift gap is thin or the gain low.</p>
-<p>So the question "what efficiency will the VMM give" is mostly the question "what does the chamber's spectrum look like below 20 %
-of its median". That is set by the pillar layout, the drift gap and the gain — the three things the board design and production
-control. Details: <a href="{LINK_AUDIT}">the 29 Nov audit page</a> (CERN login), <a href="{LINK_BENT}">How det2 is bent</a>.</p>
+<p>So the question "what efficiency will the VMM give" is mostly the question "what does the chamber's spectrum look like below 15 %
+of its median". With the mesh at its 430 V limit and the thresholds at the noise baseline, that is set by the pillar layout and the
+drift gap — what the board design controls. Details: <a href="{LINK_AUDIT}">the 29 Nov audit page</a> (CERN login), <a href="{LINK_BENT}">How det2 is bent</a>.</p>
 </section>
 
 <section class="sec" id="roadmap"><p class="kicker">2 · The roadmap</p>
-<h2>From 86 % to about 95 %, step by step</h2>
-{chart(roadmap_svg(Rs), 'Each row keeps the steps above it. Bars: the cosmic-stand angle mix (what the stand will measure). Diamonds: '
+<h2>Only the possible steps: from 86 % to about 94–95 %</h2>
+{chart(roadmap_svg(Rs), 'Each row keeps the steps above it, all at today\'s mesh voltage (430 V) and today\'s VMM thresholds. Bars: the cosmic-stand angle mix (what the stand will measure). Diamonds: '
            'P2 signal electrons (median 13°). Thin line: range over the two model variants and the two pillar-scaling rules. Grey numbers: time spread '
            'at P2 angles (σt ≈ 0.17 × drift time, measured on det2). The first row is measured; the others are the model, read out with '
            'the stand\'s own per-channel thresholds.')}
-<p>Two things the roadmap makes plain. First, the steps that need no new hardware (bad channels, time window, a few more volts)
-bring the stand to about {num(r_mesh[1], 0)} %. Second, the board is what moves the needle: the pillar layout and the drift gap
-together are worth 5–6 points, more than everything on the VMM side combined.</p>
+<p>Where we stand: without a new board, fixing the read-out (six channels, the time window) brings det2 to {pm(*r_fix)} % on the
+stand ({pm(*p_fix)} % for P2 electrons), and that is the end of what the electronics and the operating point can give, apart from a drift-field
+test (section 7). The new pillar pattern is the big step (+{num(p_pil[0] - p_fix[1], 0)} to +{num(p_pil[1] - p_fix[0], 0)} points), the 6 mm gap adds about
+one more and costs 8 ns. The two levers we do not have (mesh voltage, lower thresholds) would add only {pm(*d_mesh)} and {pm(*d_thr)} point on
+top of the new board: a good board's spectrum is already clear of the threshold.</p>
 <div class="two"><div>{chart(asvg, f'Incidence angle of the P2 signal electrons on the BASKET wheels (elastic e-p, 140–150°, weighted; '
     f'p2_kinematics reference sample, map P2_calc_V2_07T at B_85). Median {num(aq[0.5], 1)}°, 5–95 % {num(aq[0.05], 1)}–{num(aq[0.95], 1)}°. '
     'Almost purely radial: ~17° on the inner occupied radii, 6–10° at the outer edge.')}</div>
@@ -537,7 +558,7 @@ on the mesh (an inclined track spreads over gap × tan θ, so fewer tracks lose 
 <p><b>det2 already contains the experiment</b> — its gap varies from 3.3 to 7 mm across the board. Cut at the VMM threshold
 (<i>data</i>, bench, 25 Nov, 40,625 tracks):</p>
 {table(['drift gap', 'field', 'DREAM lost %', 'VMM-like lost %'], tab,
-       foot=f'{sum(r["n"] for r in gc):,} tracks ({", ".join(f"{r[chr(110)]:,}" for r in gc)}). VMM-like = no pad above 0.166 of the chamber median (range 0.143–0.189). The thick zone also runs at a lower field '
+       foot=f'{sum(r["n"] for r in gc):,} tracks ({", ".join(f"{r[chr(110)]:,}" for r in gc)}). VMM-like = no pad above 0.140 of the chamber median (range 0.131–0.150). The thick zone also runs at a lower field '
             '(480 V/cm), which costs: the pure gap effect is larger than this.')}
 <p>With today's pillars the gain keeps coming up to 8 mm. With a sparse pillar layout most of it is already in hand by 5–6 mm,
 so a 5.5–6 mm gap (σt ≈ {num(sig_p2(5.5), 0)}–{num(sig_p2(6.0), 0)} ns) is the natural choice if 30 ns is acceptable. det5, the CERN
@@ -578,34 +599,34 @@ per cm² matters more than their size.</p>
 So it is not worth pushing the mechanics further; holding 4.11 mm reliably over a full board is what matters. Watch the mesh
 flatness between pillars: each µm of extra sag or lift changes the gain by 3–4 % (section 5).</p>
 <p><b>Check on another chamber.</b> The model was fitted on det2 only. det5 (CERN bulk, the c1-2 pattern: 0.5 mm on a 2 mm square
-grid, 6.4 mm gap) was not used: it loses {num(R["model_part"]["det5"]["data"]["0.166"])} % at the VMM-like threshold on the bench,
-the model gives {pm(R["model_part"]["det5"]["prop_6.4"]["0.166"], R["model_part"]["det5"]["const_6.4"]["0.166"])} % (the two pillar rules).</p>
+grid, 6.4 mm gap) was not used: it loses {num(R["model_part"]["det5"]["data"]["0.14"])} % at the VMM-like threshold on the bench,
+the model gives {pm(R["model_part"]["det5"]["prop_6.4"]["0.14"], R["model_part"]["det5"]["const_6.4"]["0.14"])} % (the two pillar rules).</p>
 </div></div>
 </section>
 """)
     # ---------------- gain
     msvg, mleg = mesh_svg(Rs, R)
     o.append(f"""
-<section class="sec" id="gain"><p class="kicker">5 · Lever: gain, mesh voltage and planarity</p>
-<h2>Gain helps a weak board; uniformity is worth little on its own — its value is the headroom</h2>
+<section class="sec" id="gain"><p class="kicker">5 · Gain, mesh voltage and planarity</p>
+<h2>The mesh stays at 430 V: what matters is the thin spots, not the average gain</h2>
 <div class="two wide-left">
 <div>{chart(msvg, 'Change in efficiency against the mesh voltage at fixed VMM thresholds (P2 angles for the model). Squares: det2 on the '
             'bench (24 Nov mesh scan, loss at a fixed VMM-like threshold, relative to 430 V). Above 430 V the model assumes the '
-            'measured gain slope (×1.5 per 10 V) continues.', mleg)}</div>
+            'measured gain slope (×1.5 per 10 V) continues. Above 0 V: not possible (430 V is the limit), shown to size what is lost.', mleg)}</div>
 <div>
 <p><b>Mesh voltage.</b> The VMM thresholds are fixed in charge (set by the noise), so more gain pushes the whole spectrum away
 from them: +10 V is +{pm(min(m10), max(m10))} points on today's board, and the bench data below 430 V follow the same slope (−10 V
 costs 3–4 points). On a good board the spectrum is already clear of the threshold: +10 V gives only {pm(min(m10n), max(m10n))}.
-det2 runs at 430 V, at the top of what it has held (the 25 Nov long run ended on a mesh trip).</p>
+430 V is the limit (the 25 Nov long run ended on a mesh trip), so the right half of the chart is out of reach; it shows that on
+the new board it would not matter much anyway. The left half is a warning: a board that has to run 10 V lower loses 2–4 points.</p>
 <p><b>Gain uniformity.</b> det2's intrinsic gain varies by 0.29 in ln G (±34 %) across the board; about half of it is the
 amplification gap (~6 µm rms of 150 µm). If every pad had the median gain, the loss would drop by only {pm(min(uni), max(uni))}
 points (<i>data</i>: {num(own["common"] - own["own"])} points when each pad is cut at its own median). Low-gain pads lose more, high-gain
 pads less, and the two nearly cancel.</p>
-<p><b>Why planarity still matters.</b> The voltage you can run is set by the worst spot: sparks start where the gap is thinnest and
-the gain highest. det2's top 1 % of the area runs at ~2.3× the median intrinsic gain. If a flatter mesh lets the average go up by 10 V before the
-same spot sparks, that is the {pm(min(m10), max(m10))} points above. The drift gap matters too: the thin 3.7 mm centre of det2 loses
-{num(gc[0]["vmm"])} % against {num(gc[1]["vmm"])} % in the nominal zone. Planarity is worth most on a weak board; on a good board both
-effects shrink below a point.</p>
+<p><b>Why planarity still matters.</b> At a fixed voltage it works through the extremes, not the average. The thinnest
+amplification gap decides where the board sparks, so a flatter board is what keeps 430 V usable (det2's top 1 % of the area runs at
+~2.3× the median intrinsic gain). And thin drift-gap spots lose more: det2's 3.7 mm centre loses {num(gc[0]["vmm"])} % against
+{num(gc[1]["vmm"])} % in the nominal zone. On the new board both effects shrink below a point.</p>
 </div></div>
 </section>
 """)
@@ -619,27 +640,26 @@ effects shrink below a point.</p>
                          num(float(r['x']), 3)])
     o.append(f"""
 <section class="sec" id="vmm"><p class="kicker">6 · The VMM side</p>
-<h2>The thresholds are where they should be; what is left is small and mostly hardware</h2>
+<h2>The thresholds are at the noise baseline; what is left is hardware</h2>
 <div class="two wide-left">
-<div>{chart(tsvg, 'Model, P2 angles, bad channels fixed. Dashed: what each option would do to the threshold. Samtec: the signal '
+<div>{chart(tsvg, 'For reference only — the thresholds cannot go lower. Model, P2 angles, bad channels fixed. Dashed: what each option would do to the threshold. Samtec: the signal '
             'falls ~10 % per metre of cable (pulser and Fe55 data, Oct 2026). Noise rate: from the stand\'s R2 / R10 / R50 ladder '
             '(threshold −10 % for ×25 in rate), extrapolated with the Gaussian (Rice) rate formula; 1 kHz gives 0.78–0.85, 10 kHz '
             '0.62–0.78.', tleg)}</div>
 <div>
 <p>The stand runs every channel at its own threshold for a fixed noise rate (10 Hz), with a 200 ns peaking time. Measured on
-P2_MID, that threshold sits at 0.15–0.17 of the median muon signal at gain 3, 4.5 and 6: the noise grows with the gain setting as
-fast as the signal, so the gain setting cannot help (gain 9 is worse, 0.25).</p>
-<p><b>A looser noise rate</b> is the cheapest threshold reduction: for an efficiency measured within a track road (~4 pads,
-170 ns), even 1 kHz of noise per channel adds a 0.07 % chance of a fake hit. The stand's limit was the read-out bandwidth (100 Hz
-was too much data on 17 Nov), not physics. If the P2 DAQ can take 1–10 kHz per channel, that is +1–2.5 points on today's board.</p>
+P2_MID with the pedestals measured on 29 Nov, that threshold sits at 0.14 of the median muon signal (0.13–0.15); the gain setting cannot
+help (the noise grows with it; gain 9 is worse). So there is nothing more to take from the thresholds.</p>
+<p>The chart shows why this is not a loss on the new board: lowering the threshold matters for today's board (its spectrum has a
+fat low end) and hardly at all for a board with sparse pillars and a thicker gap. The remaining VMM items are hardware fixes and
+one open question (below).</p>
 </div></div>
 {table(['VMM item', 'points now', 'what can be done', 'gain'], [
         ['six bad channels (chip 10: 29, 43, 59, 60, 62; 11:48)', '0.9', 'hybrid / adaptation card of H5; they followed the electronics to det5', '+0.9'],
         ['hits outside the 140–310 ns window', '0.5', 'widen the window (accidentals are negligible within a track road)', '≈ +0.3'],
         ['dead time, lost in the read-out chain', '0.2', 'measured with test pulses and logic pulses', '—'],
-        ['threshold 25 % lower', '—', 'looser noise rate (1–10 kHz), shorter cable, less noise', f'+{pm(min(t75), max(t75))} today, +{pm(min(t75n), max(t75n))} new board'],
-        ['threshold halved', '—', 'noise σ halved (source not identified yet)', f'+{pm(min(t50), max(t50))} today, +{pm(min(t50n), max(t50n))} new board'],
-        ['not attributed', '0.7', 'pedestal run of chips 8–13 (closes it to ±0.3)', '?'],
+        ['thresholds', '—', 'at the noise baseline (pedestals measured 29 Nov); no further lowering', '—'],
+        ['not attributed (P2_MID)', f'{num(BB[7])}', 'common ~2-point excess at P2_MID also seen with det5: position, iseg HV, chips or day; test by swapping a chamber between positions', '?'],
       ], left=(0, 2), foot='Not useful: the gain setting, a shorter peaking time (the pulse is ~250 ns long: drift + ion tail), neighbour '
                            'triggering (no charge sharing on 12 mm pads: 0.05 sub-threshold neighbours per track).')}
 </section>
@@ -657,7 +677,6 @@ was too much data on 17 Nov), not physics. If the P2 DAQ can take 1–10 kHz per
 <ul>
 <li><b>Drift field.</b> 800–850 V on the drift electrode (≈ 850–950 V/cm on det2's nominal 4.4 mm) instead of 730 V. Test: one
 REF run on the VMM stand at 430/830 V.</li>
-<li><b>Mesh +5 / +10 V with the REF thresholds</b> on the stand: the direct VMM test of the gain lever (proposed 22 Nov).</li>
 <li><b>The day-to-day state.</b> At identical voltages det2 lost 2 points more on 25 than on 24 Nov (shadow depth, i.e. gas,
 water, charging). Hygrometer on the exhaust and a run after a long flush would show whether drier gas is a free 1–2 points.</li>
 </ul>
@@ -670,17 +689,15 @@ decides between the two pillar-scaling rules (spread of the pillar map above).</
 <li><b>The V3B_final board itself on the cosmic bench</b> (once bulked on a working chamber, or a full board with the 4.11 mm
 pattern): five patterns on one board, so the shadow per zone measures the dead radius against the pattern directly and picks the
 pillar-scaling rule; Fe55 maps per zone measure how flat the mesh is between pillars at 3.47 and 4.11 mm.</li>
-<li><b>det5 on the stand at det2's signal</b>: det5 already has a 6–6.75 mm gap but ran at half det2's VMM signal (x = 0.35); at a
-higher mesh voltage it is the direct test of the thick-gap prediction (model: {pm(*p_gap)} % needs both gap and pillars).</li>
+<li><b>det5 as the thick-gap reference</b>: it already has a 6–6.75 mm gap (on the dense CERN grid) and its bench spectrum is
+reproduced by the model; its stand signal is half det2's (x = 0.35 at 420 V), so it tests the gap only together with its gain.</li>
 </ul>
 <h3>The ceiling</h3>
 <ul>
 <li><b>The 2 % "no signal" floor.</b> Look at those bench tracks (M3 track quality, time in run, position, second-particle
-activity) and at the stand's equivalent with scintillator-tagged muons. If it is the reference, the ceiling is ~98 %, not ~96 %.</li>
-<li><b>Pedestal run of VMM 8–13</b> (10 min, HV off): fixes the threshold scale to ±0.3 point and closes the 0.7 unattributed.</li>
-<li><b>Noise source.</b> The noise threshold grows faster than the gain setting (S/T 9.6 / 8.0 / 6.2 at gain 3 / 6 / 9), which a
-preamplifier-limited noise would not do. A noise-σ scan with the cable unplugged at the detector side, and one at gain 1, would say
-whether halving σ (+{pm(min(t50), max(t50))} points on today's board) is possible.</li>
+activity) and at the stand's equivalent with scintillator-tagged muons. If it is the reference, the ceiling is ~1–2 points higher.</li>
+<li><b>The {num(BB[7], 1)} points not attributed at P2_MID</b> (det5 at the same position: +2.6): swap a chamber between P2_MID and
+P2_OUT, or move P2_MID to another HV channel, to see whether the excess follows the position, the supply or the chips.</li>
 </ul>
 </div></div>
 <p>Signal electrons: P2's 155 MeV electrons sit on the relativistic plateau and ionise ~15 % more than cosmic muons (~+{pm(min(iond), max(iond))}
@@ -690,6 +707,14 @@ gentler on the pillars than the near-vertical part of the cosmics. The ionisatio
 """)
     o.append(details(Rs))
     return '\n'.join(o)
+
+
+def STAND_PRED_P(Rs):
+    tot = Rs.R['vmm_side'].get('total')
+    if not tot:
+        f = os.path.expanduser('~/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json')
+        tot = json.load(open(f))['total'] if os.path.exists(f) else None
+    return tot['pred'] if tot else float('nan')
 
 
 def P_off(Rs):
@@ -721,22 +746,22 @@ def details(Rs):
     # validation
     for v in Rs.vars[:1]:
         V = R[f'model_{v}']['validation']
-        rows = [[f'{num(r["gap_true"], 1)} mm'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.166', '0.25')] +
+        rows = [[f'{num(r["gap_true"], 1)} mm'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.14', '0.25')] +
                 [f'{num(r["med_d"], 2)} / {num(r["med_m"], 2)}'] for r in V['gap_classes']]
-        rows += [[f'gain {r["cls"]}'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.166', '0.25')] + ['']
+        rows += [[f'gain {r["cls"]}'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.14', '0.25')] + ['']
                  for r in V['gain_classes']]
-        rows += [[f'{r["lo"]}–{r["hi"]}°' if r['hi'] < 90 else f'> {r["lo"]}°'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.166', '0.25')] + ['']
+        rows += [[f'{r["lo"]}–{r["hi"]}°' if r['hi'] < 90 else f'> {r["lo"]}°'] + [f'{num(r[f"d{x}"])} / {num(r[f"m{x}"])}' for x in ('0.026', '0.14', '0.25')] + ['']
                  for r in V['angle']]
-        rows += [['all'] + [next(f'{num(q["data"])} / {num(q["mc"])}' for q in V['loss_vs_x'] if abs(q['x'] - float(x)) < 1e-6) for x in ('0.026', '0.166', '0.25')] + ['']]
+        rows += [['all'] + [next(f'{num(q["data"])} / {num(q["mc"])}' for q in V['loss_vs_x'] if abs(q['x'] - float(x)) < 1e-6) for x in ('0.026', '0.14', '0.25')] + ['']]
         o.append('<details><summary>Checks of the model on det2 (gap zones, gain terciles, angles) and on det5</summary>')
-        o.append(f'<p>Lost [%], bench data / model (variant {v}), at the DREAM threshold (0.026), the VMM-like threshold (0.166) and 0.25 of '
+        o.append(f'<p>Lost [%], bench data / model (variant {v}), at the DREAM threshold (0.026), the VMM-like threshold (0.14) and 0.25 of '
                  'the median. The gap zones, gain terciles and the overall curve were not fitted as such (the fit uses pillar distance × angle).</p>')
-        o.append(table(['class', 'DREAM rule', 'x = 0.166', 'x = 0.25', 'median / chamber median'], rows))
+        o.append(table(['class', 'DREAM rule', 'x = 0.14', 'x = 0.25', 'median / chamber median'], rows))
         d5 = R[f'model_{v}']['det5']
         o.append('<p><b>det5</b> (not used in the fit; CERN bulk, 0.5 mm pillars on 2 mm as drawn, 6.4 mm gap, gain spread 0.22, bench run of 9 Sep): '
-                 'lost at 0.11 / 0.166 / 0.25 / 0.35 of the median: data ' + ' / '.join(num(d5['data'][x]) for x in ('0.11', '0.166', '0.25', '0.35')) +
-                 '; model, dead radius D/2 + δ: ' + ' / '.join(num(d5['const_6.4'][x]) for x in ('0.11', '0.166', '0.25', '0.35')) +
-                 '; dead radius ∝ D: ' + ' / '.join(num(d5['prop_6.4'][x]) for x in ('0.11', '0.166', '0.25', '0.35')) + '.</p>')
+                 'lost at 0.11 / 0.14 / 0.25 / 0.35 of the median: data ' + ' / '.join(num(d5['data'][x]) for x in ('0.11', '0.14', '0.25', '0.35')) +
+                 '; model, dead radius D/2 + δ: ' + ' / '.join(num(d5['const_6.4'][x]) for x in ('0.11', '0.14', '0.25', '0.35')) +
+                 '; dead radius ∝ D: ' + ' / '.join(num(d5['prop_6.4'][x]) for x in ('0.11', '0.14', '0.25', '0.35')) + '.</p>')
         o.append('<p>Known misfit: far from the pillars the model\'s spectrum is a little narrower than the data between 20 and 50 % of the '
                  'median (10 % quantile 0.37 against 0.31). It is absorbed in the stand calibration below and makes the threshold lever '
                  'slightly conservative.</p></details>')
@@ -746,9 +771,9 @@ median signal (median {num(R["stand_t"]["median"], 3)}, 16–84 %: {num(R["stand
 scored by the share of simulated tracks below those thresholds, per angle class, weighted like the stand muons (all angles, or only
 for the stand's angle mix; for "P2 angles" the simulated tracks take their angles from the weighted P2 kinematics sample, radial
 at a random orientation to the pillar lattice, against the thresholds of all stand muons). The DREAM "distant" class (0.9 point: a pad above threshold elsewhere in the event) is subtracted and the
-big pillars (0.5 point) added. The model gives det2 a little less than the audit's data-driven prediction (11.30 %); that
+big pillars (0.5 point) added. The model gives det2 a little less than the audit's data-driven prediction ({num(100 * STAND_PRED_P(Rs), 2)} %, measured pedestals); that
 difference ({num(100 * Rs.P["offset"], 2)} points, variant {Rs.vars[0]}) is added to every design. The stand total adds the VMM terms of the
-audit: today 1.1 (pads) + 0.12 + 0.11 + 0.5 + 0.7; "fixed" = 0.2 + 0.12 + 0.11 + 0.2 + 0.7.</p>
+audit (measured pedestals): today 1.1 (pads) + 0.12 + 0.11 + 0.5 + 1.6; "fixed" = 0.2 + 0.12 + 0.11 + 0.2 + 1.6.</p>
 <p>Not modelled: the drift field (all designs at det2's operating field; the drift-scan lever is data only), the field dependence
 of the dead radius, changes of the big pillars, the mechanics of the mesh. A thicker gap is assumed to keep the same field
 (drift voltage × gap / 4.4 mm) and the same gas.</p></details>
@@ -769,9 +794,9 @@ velocity 4.0 mm / 120 ns at 750 V/cm.</li>
 
 def page(Rs):
     content = body(Rs)
-    desc = ('det2 loses 13.8 % of the muons on the VMM stand, but 11 of those points are the chamber\'s own pulse-height spectrum read at '
-            'the VMM threshold. Drift gap, small-pillar layout, gain and the VMM settings, each measured or modelled: about 90 % with '
-            'what we have, 94–96 % with a new board.')
+    desc = ('det2 loses 13.8 % of the muons on the VMM stand; most of it is the chamber\'s own pulse-height spectrum read at the VMM '
+            'threshold. With the mesh at its limit and the thresholds at the noise baseline: about 88 % with read-out fixes, about 94–95 % '
+            'with a new board (0.5 mm pillars on the 4.11 mm pattern that held, 6 mm drift gap).')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>

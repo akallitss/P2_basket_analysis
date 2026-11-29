@@ -4,7 +4,7 @@
 Builds on the 29 Nov VMM-against-DREAM audit (cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md) and the
 det2 bench audits (pillar lattice, deformation). Three parts:
 
-  A. DATA ONLY, at the VMM threshold (x = 0.166 of the median signal; 0.143-0.189): det2's DREAM tracks of the long
+  A. DATA ONLY, at the VMM threshold (x = 0.140 of the median signal; 0.131-0.150): det2's DREAM tracks of the long
      run (25 Nov) and of the 24 Nov drift / mesh scans, cut at a VMM-like threshold (stage 59 tables), split by drift
      gap, gain, angle, drift field, mesh voltage; the stand's own noise-rate ladder (R2 / R10 / R50) and gain settings.
   B. A CHARGE MODEL (p2_charge_mc.py: clusters, wet-gas diffusion, pillar capture, Polya, pads, shaper) fitted to the
@@ -45,7 +45,7 @@ AUD = os.path.join(BASE, 'vmm_stand_audit_20261129')
 EMU = os.path.join(AUD, 'dream_emu')
 OUT = os.path.join(BASE, 'vmm_design_20261129')
 GAP_SCALE = 1.11            # dry-gas mm of stage 49 -> best-estimate true mm (deformation audit section 8)
-X_VMM, X_LO, X_HI = 0.166, 0.143, 0.189
+X_VMM, X_LO, X_HI = 0.140, 0.131, 0.150   # measured pdo pedestals of 29 Nov (audit section 11); was 0.166 with lever - 4.5 ADC
 X_DREAM = 0.026
 DET2_DIAM = 0.8             # drawn small-pillar diameter (Gerber); the pitch is the measured 3.0 mm
 GROWTH = 0.05               # lamination growth of a pillar (V3B_final zone report: 0.50 drawn -> 0.55 effective)
@@ -60,9 +60,9 @@ DET2_PITCH = 3.003
 DISTANT = 0.009             # DREAM: no pad >= thr within 22 mm but one elsewhere (0.79-0.96 pts): counts as found on the stand
 BIG_PILLARS = 0.005         # big pillars at the VMM thresholds, connectors 3-5 (stage 59 budget 0.50-0.52)
 # VMM-side terms of the 29 Nov budget (points / 100)
-VMM_TERMS = dict(pads=0.011, pads_chamber=0.002, dead=0.0012, chain=0.0011, window=0.005, unattributed=0.007)
+VMM_TERMS = dict(pads=0.011, pads_chamber=0.002, dead=0.0012, chain=0.0011, window=0.005, unattributed=0.016)   # measured pedestal: 1.6 (1.1-2.1)
 STAND_SILENT = 0.1383       # REF + gain 3 + gain 6, 49,482 muons
-STAND_PRED = 0.1130         # audit: DREAM spectrum at the measured thresholds, gain <= 6, bad channels out
+STAND_PRED = float(json.load(open(os.path.join(AUD, 'breakdown', 'results.json')))['total']['pred'])   # 0.1031 with the measured pedestals
 K_ANG = [(0, 5, 0.156), (5, 10, 0.160), (10, 15, 0.166), (15, 20, 0.174), (20, 90, 0.173)]   # s68 / T_d, stage 52
 K_P2 = 0.168                # s68 / T_d at the P2 median of 13 deg (stage 52: 0.166 at 10-15, 0.174 at 15-20)
 V_D750 = 4.0 / 120.0        # mm/ns: a true 4.0 mm gap drifts in 120 ns at 750 V/cm (stage 52)
@@ -216,7 +216,7 @@ def sigma_t(gap, tans):
 def part_a(g):
     R = {}
     M = median_found(g.a_near.values)
-    xs = [0.026, 0.05, 0.083, 0.11, 0.13, 0.143, 0.166, 0.189, 0.21, 0.25, 0.3, 0.35, 0.4]
+    xs = [0.026, 0.05, 0.083, 0.11, 0.13, 0.14, 0.15, 0.166, 0.189, 0.21, 0.25, 0.3, 0.35, 0.4]
     R['loss_vs_x'] = [dict(x=x, near=100 * np.mean(g.a_near < x * M), any=100 * np.mean(g.a_any < x * M)) for x in xs]
     rows = []
     for (lo, hi) in [(0, 3.6), (3.6, 4.4), (4.4, 5.5), (5.5, 30)]:
@@ -249,7 +249,7 @@ def part_a(g):
         rows.append(dict(lo=lo, hi=hi, n=len(d), dream=100 * float(np.mean(~d.is_hit_near)),
                          vmm=100 * float(np.mean(d.a_near < X_VMM * M)), med=float(np.median(d.a_near) / M)))
     R['pillar_distance'] = rows
-    # scans of 24 Nov: x own and fixed threshold (0.166 x the 430/730 alignment-run median of that day)
+    # scans of 24 Nov: x own and fixed threshold (X_VMM x the 430/730 alignment-run median of that day)
     s = pd.read_pickle(os.path.join(EMU, 'tracks_scan.pkl'))
     s = s[s.good & (s.sd >= 2)]
     a = pd.read_pickle(os.path.join(EMU, 'tracks_align.pkl'))
@@ -300,7 +300,7 @@ def validate(p, g, tag):
     V['cells'] = [dict(db=int(i[0]), tb=int(i[1]), n=int(r.n), med_d=float(r.med), med_m=float(dm.loc[i, 'med']),
                        **{f'Ld{x}': float(r[f'L{x}']) for x in XS_FIT}, **{f'Lm{x}': float(dm.loc[i, f'L{x}']) for x in XS_FIT})
                   for i, r in dt.iterrows()]
-    xs = [0.026, 0.06, 0.11, 0.166, 0.25, 0.35]
+    xs = [0.026, 0.06, 0.11, 0.14, 0.25, 0.35]
     V['loss_vs_x'] = [dict(x=x, data=100 * float(np.mean(g.a_near < x * Md)), mc=100 * float(np.mean(a < x * Mm))) for x in xs]
     gp = np.repeat(g.gap.values, R)
     rows = []
@@ -336,12 +336,12 @@ def validate(p, g, tag):
     log(f'[{tag}] cells chi2 {chi:.0f} / {V["n_cells"]}; loss vs x data/mc:',
         ', '.join(f'{r["x"]}: {r["data"]:.2f}/{r["mc"]:.2f}' for r in V['loss_vs_x']))
     for r in V['gap_classes']:
-        log(f'   gap {r["cls"]:>9} ({r["gap_true"]:.2f} mm, n {r["n"]}): DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.166 {r["d0.166"]:.2f}/{r["m0.166"]:.2f}'
+        log(f'   gap {r["cls"]:>9} ({r["gap_true"]:.2f} mm, n {r["n"]}): DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.14 {r["d0.14"]:.2f}/{r["m0.14"]:.2f}'
             f'  x=0.25 {r["d0.25"]:.2f}/{r["m0.25"]:.2f}  median {r["med_d"]:.2f}/{r["med_m"]:.2f}')
     for r in V['gain_classes']:
-        log(f'   gain {r["cls"]:>4}: DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.166 {r["d0.166"]:.2f}/{r["m0.166"]:.2f}')
+        log(f'   gain {r["cls"]:>4}: DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.14 {r["d0.14"]:.2f}/{r["m0.14"]:.2f}')
     for r in V['angle']:
-        log(f'   theta {r["lo"]}-{r["hi"]}: DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.166 {r["d0.166"]:.2f}/{r["m0.166"]:.2f}')
+        log(f'   theta {r["lo"]}-{r["hi"]}: DREAM {r["d0.026"]:.2f}/{r["m0.026"]:.2f}  x=0.14 {r["d0.14"]:.2f}/{r["m0.14"]:.2f}')
     log(f'   far quantiles data {np.round(V["far_quantiles"]["data"], 3)} mc {np.round(V["far_quantiles"]["mc"], 3)}; shared {V["shared"]}')
     return V
 
@@ -350,7 +350,7 @@ def validate_det5(p, tag, rules=('const', 'prop')):
     """det5_long1 (CERN bulk 3717-A, 0.5 mm pillars on a 2.0 x 2.0 mm SQUARE grid (V3B_final zone 1 reference), gap 6.4 mm true, gain map rms 0.217, 625 V/cm)."""
     d5 = pd.read_pickle(os.path.join(AUD, 'det5', 'dream_det5_c345_clean.pkl'))
     M5 = median_found(d5.a_near.values)
-    xs = [0.11, 0.166, 0.25, 0.35]
+    xs = [0.11, 0.14, 0.25, 0.35]
     out = dict(data={str(x): 100 * float(np.mean(d5.a_near < x * M5)) for x in xs},
                data_any={str(x): 100 * float(np.mean(d5.a_any < x * M5)) for x in xs}, dream_nohit=1.99)
     R = 3
@@ -387,7 +387,7 @@ class Scorer:
         self.ref = self._score(s['amp'], tans)
         # calibration of the det2 model prediction onto the audit's DREAM-spectrum prediction (11.30 %)
         self.offset = STAND_PRED - self.ref['all']
-        log(f'   scorer: det2 model, stand thresholds: {100 * self.ref["all"]:.2f} % (audit DREAM prediction 11.30) -> offset {100 * self.offset:+.2f}')
+        log(f'   scorer: det2 model, stand thresholds: {100 * self.ref["all"]:.2f} % (audit DREAM prediction {100 * STAND_PRED:.2f}) -> offset {100 * self.offset:+.2f}')
 
     def _score(self, amp, tans, scale=1.0):
         a = amp / self.M0
@@ -419,6 +419,34 @@ def stand_total(chamber, fixed_pads=False, window_fix=False):
     pads = t['pads_chamber'] if fixed_pads else t['pads']
     win = 0.002 if window_fix else t['window']
     return chamber + pads + t['dead'] + t['chain'] + win + t['unattributed']
+
+
+def roadmap(sc, base, NEW):
+    """cumulative steps that are actually possible (user, 29 Nov: no higher mesh voltage, VMM thresholds already at the
+    noise baseline), at today's mesh voltage and thresholds; plus, on the final design, what the two blocked levers would add."""
+    fx = dict(fixed_pads=True, window_fix=True)
+    steps = [
+        ('det2 today (as measured on the stand)', dict(), dict()),
+        ('fix the six bad VMM channels, widen the time window', dict(), fx),
+        ('new board: small pillars 0.5 mm on a 4.11 mm hex pitch (V3B zone c9-10), today\'s voltages', dict(**NEW), fx),
+        ('drift gap 6 mm (field kept, drift voltage x 1.4)', dict(gap=6.0, **NEW), fx),
+    ]
+    blocked = [
+        ('mesh +10 V (not possible)', dict(gap=6.0, gain=float(np.exp(0.037 * 10)), **NEW), fx),
+        ('VMM thresholds 25 % lower (not possible: at the noise baseline)', dict(gap=6.0, scale=0.75, **NEW), fx),
+    ]
+    out = []
+    for lst in (steps, blocked):
+        rows = []
+        for lab, kw, tk in lst:
+            for rule in (('const', 'prop') if 'pitch' in kw else ('const',)):
+                r = base if not kw else sc.design(rule=rule, **kw)
+                rows.append(dict(step=lab, rule=rule, chamber=r['chamber'], vert=r['chamber_vert'], p2=r['chamber_p2'],
+                                 total=stand_total(r['chamber'], **tk), total_p2=stand_total(r['chamber_p2'], **tk),
+                                 sigma_t=r['sigma_t'], sigma_t_p2=r['sigma_t_p2'], gap=float(kw.get('gap', 4.35))))
+            log(f'   roadmap: {lab}: stand {100 - 100 * rows[-1]["total"]:.1f} %, P2 angles {100 - 100 * rows[-1]["total_p2"]:.1f} %')
+        out.append(rows)
+    return out
 
 
 def part_c(p, g, muons, tag, fast=False):
@@ -486,23 +514,7 @@ def part_c(p, g, muons, tag, fast=False):
             rows.append(dict(scale=s_, design=lab, chamber=r['chamber'], p2=r['chamber_p2']))
     C['threshold'] = rows
     log('   threshold scale (P2): ' + ', '.join(f'{x["design"]} {x["scale"]}: {100 * x["p2"]:.1f}' for x in rows))
-    steps = [
-        ('det2 today (as measured on the stand)', dict(), dict()),
-        ('fix the six bad VMM channels, widen the time window', dict(), dict(fixed_pads=True, window_fix=True)),
-        ('mesh +10 V (gain x 1.4-1.5), if sparks allow', dict(gain=float(np.exp(0.037 * 10))), dict(fixed_pads=True, window_fix=True)),
-        ('new board: small pillars 0.5 mm on a 4.11 mm hex pitch (V3B zone c9-10)', dict(gain=float(np.exp(0.037 * 10)), **NEW), dict(fixed_pads=True, window_fix=True)),
-        ('drift gap 6 mm (field kept, drift voltage x 1.4)', dict(gain=float(np.exp(0.037 * 10)), gap=6.0, **NEW), dict(fixed_pads=True, window_fix=True)),
-        ('VMM thresholds 25 % lower (less noise or a looser noise rate)', dict(gain=float(np.exp(0.037 * 10)), gap=6.0, scale=0.75, **NEW), dict(fixed_pads=True, window_fix=True)),
-    ]
-    rows = []
-    for lab, kw, tk in steps:
-        for rule in (('const', 'prop') if 'pitch' in kw else ('const',)):
-            r = base if not kw else sc.design(rule=rule, **kw)
-            rows.append(dict(step=lab, rule=rule, chamber=r['chamber'], vert=r['chamber_vert'], p2=r['chamber_p2'],
-                             total=stand_total(r['chamber'], **tk), total_p2=stand_total(r['chamber_p2'], **tk),
-                             sigma_t=r['sigma_t'], sigma_t_p2=r['sigma_t_p2'], gap=float(kw.get('gap', 4.35))))
-        log(f'   roadmap: {lab}: stand {100 - 100 * rows[-1]["total"]:.1f} %, P2 angles {100 - 100 * rows[-1]["total_p2"]:.1f} %')
-    C['roadmap'] = rows
+    C['roadmap'], C['roadmap_blocked'] = roadmap(sc, base, NEW)
     rows = []
     for lab, kw in [('det2', {}), ('0.5 hex 4.11, 4.4 mm', dict(gap=4.4, **NEW)), ('0.5 hex 4.11, 6 mm', dict(gap=6.0, **NEW))]:
         for ion in (1.0, 1.15):
@@ -532,10 +544,22 @@ def main():
     t0 = time.time()
     g = load_long()
     log('60_vmm_design_study: det2 long run 430/730 (25 Nov), connectors all, tracks >= 2 mm inside the live area:', len(g))
-    log('ASSUMPTIONS: VMM threshold x = 0.166 (0.143-0.189) of the median signal (29 Nov audit); measured 3.0 mm small-pillar '
+    log('ASSUMPTIONS: VMM threshold x = 0.140 (0.131-0.150) of the median signal (29 Nov audit, measured pedestals); measured 3.0 mm small-pillar '
         'lattice (stage 41), drawn diameter 0.8 mm; drift gap per track from stage 49 x 1.11 (true mm); wet gas '
         '(D_T 0.042 sqrt(cm)); stand scoring = mean over det2 stand muons (gain <= 6, good channels) of P(amp < channel threshold), '
         'minus the DREAM "distant" 0.9 points, plus big pillars 0.5; VMM-side terms of the audit added for stand totals.')
+    if '--roadmap-only' in args:
+        RES = json.load(open(os.path.join(OUT, 'results.json')))
+        gf = fit_sample(g)
+        muons = stand_muons()
+        for var in ('tail', 'part'):
+            p = json.load(open(os.path.join(pdir, f'params_{var}.json')))
+            sc = Scorer(p, gf, muons, n=150000, n_p2=120000)
+            log(f'[{var}] roadmap (possible steps only)')
+            RES[f'design_{var}']['roadmap'], RES[f'design_{var}']['roadmap_blocked'] = roadmap(sc, sc.design(), dict(pitch=4.11, diam=0.5))
+        json.dump(RES, open(os.path.join(OUT, 'results.json'), 'w'), indent=1, default=float)
+        open(os.path.join(OUT, 'summary_roadmap.txt'), 'w').write('\n'.join(log_lines) + '\n')
+        return
     RES = dict(part_a=part_a(g))
     a = RES['part_a']
     log('A. loss at x (near / any):', ', '.join(f'{r["x"]}: {r["near"]:.2f}/{r["any"]:.2f}' for r in a['loss_vs_x']))

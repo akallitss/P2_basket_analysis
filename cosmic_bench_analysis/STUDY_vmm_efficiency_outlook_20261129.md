@@ -1,7 +1,9 @@
 # STUDY — P2 with the VMM: what efficiency to expect, and what would raise it (29 Nov 2026)
 
-**Updated the same day** with the user's pillar constraints (>= 0.5 mm; V3B_final test board: 4.91 and 5.93 mm patterns
-detached) and the P2 signal-electron angle distribution of `p2_kinematics/` (median 13 deg) in place of a 10-20 deg cut.
+**Updated twice the same day:** (1) with the user's pillar constraints (>= 0.5 mm; V3B_final test board: 4.91 and 5.93 mm patterns
+detached) and the P2 signal-electron angle distribution of `p2_kinematics/` (median 13 deg) in place of a 10-20 deg cut; (2) with the measured VMM pedestals (threshold 0.140, not 0.166) and a roadmap restricted to
+the possible steps (no higher mesh voltage, no lower thresholds). Section 2 numbers below are from the first update
+(threshold 0.166); their differences between designs are what transfers, the full set at 0.140 is in `results.json` / the page.
 
 **Question (Alexandra, 29 Nov).** After the 29 Nov VMM-against-DREAM audit of det2: what efficiency should we expect
 with the VMM, and what avenues improve it — drift gap (against time resolution), small-pillar diameter / pitch (against
@@ -25,20 +27,27 @@ V3B_final test mask (`Detector_Drawings/Version_Sept26/Insulation_masks/V3B_fina
 bulk layout), c3-4 hex 3.47, c5-6 hex 5.93, c7-8 hex 4.91, c9-10 hex 4.11 mm. The mesh detached on c5-6 and c7-8, so only
 patterns up to 4.11 mm count as feasible. The design board is therefore **0.5 mm on the 4.11 mm hexagonal pattern**.
 
-| step (cumulative) | stand angle mix | P2 angles | sigma_t at P2 angles |
+**Roadmap of the possible steps only (user, 29 Nov evening):** the mesh cannot go above 430 V and the VMM thresholds are
+at the noise baseline (pedestals measured 29 Nov: threshold x = 0.140, 0.131-0.150; audit section 11). All numbers below
+use the measured pedestals (stand thresholds from the re-run breakdown; data prediction for det2 10.31 %; 1.6 points not
+attributed at P2_MID, kept in every total).
+
+| step (cumulative, at 430 V and today's thresholds) | stand angle mix | P2 electrons | sigma_t at P2 angles |
 |---|---|---|---|
-| det2 today (measured) | **86.2 %** | 87.3-87.5 % (model) | 22 ns |
-| fix the six bad VMM channels, wider time window | 87.4 | 88.5-88.7 | 22 |
-| mesh +10 V (gain x 1.45), if the board holds it | 89.5-89.6 | 90.7-90.8 | 22 |
-| new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10) | 94.2-95.0 | 94.5-95.0 | 22 |
-| drift gap 4.4 -> 6 mm (same field) | 95.2-95.6 | 95.5-95.6 | 30 |
-| VMM thresholds 25 % lower | 95.3-95.8 | 95.5-95.8 | 30 |
+| det2 today (measured) | **86.2 %** | 87.4-87.6 % (model) | 22 ns |
+| fix the six bad VMM channels, wider time window | 87.5 | 88.6-88.8 | 22 |
+| new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10), same gap | 92.7-93.8 | 93.1-93.9 | 22 |
+| drift gap 4.4 -> 6 mm (same field) | 94.3-94.6 | 94.5-94.7 | 30 |
+| *not possible, for reference:* + mesh +10 V | 94.5-94.9 | 94.8-94.9 | 30 |
+| *not possible, for reference:* + VMM thresholds 25 % lower | 94.5-94.9 | 94.7-94.9 | 30 |
 
-Ranges: two model variants x two pillar-scaling rules. Ceiling ~96 %: the bench's 2 % zero-signal floor (origin unknown) +
-1.3 points VMM-side (0.2 pads, 0.23 dead time / chain, 0.2 window, 0.7 unattributed).
+Ranges: two model variants x two pillar-scaling rules. Ceiling ~95 %: the bench's 2 % zero-signal floor (origin unknown) +
+2.2 points on the stand side (0.2 pads, 0.23 dead time / chain, 0.2 window, 1.6 not attributed). The one operating-point knob
+left is the drift field (data: 830 V on the drift electrode, 0.9-1.8 points on the bench), untested on the stand.
 
-Main point: the VMM is not the main limit. 11 of det2's 13.8 silent points are det2's own pulse-height spectrum below
-17 % of its median (pillar soft edge + low charge tail). On a good board a 25 % lower threshold is worth < 0.4 point.
+Main point: the VMM is not the main limit. 10.3 of det2's 13.8 silent points are det2's own pulse-height spectrum below
+14 % of its median (pillar soft edge + low charge tail). With the mesh and the thresholds fixed, the board (pillar pattern,
+drift gap) is the only large lever; on the new board the two blocked levers would add only 0.1-0.3 point each.
 
 ## 2. The levers (P2 angles, stand thresholds, bad channels fixed, unless stated)
 
