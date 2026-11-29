@@ -197,6 +197,10 @@ Source: `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`. Read it b
 - The scintillator logic channels (VMM 0: 0:40 = coincidence of 0:41, 0:44, 0:45) are an asynchronous test pulse:
   P(single recorded | coincidence recorded) measures the hit loss of the chain at random clock phase
   (`det2_audit_scint_pairs.py`: 0.11 % per hit). Use it before suspecting the read-out.
+- The "< 10 µs channel / < 1 µs chip" dead-time cuts of the audit are look-back WINDOWS, not VMM dead times. VMM3a in
+  SRS continuous mode: ~250 ns conversion + read-out per channel (busy ~0.3-1 µs with our 200 ns peaking), no chip-wide
+  dead time. At P2's ~20 kHz per pad: ~1 % loss (0.6-2 %); the limit is the FEC Gigabit Ethernet (20.8 Mhits/s per FEC,
+  one chamber = 25.6 Mhits/s at 20 kHz on every pad). Source: `cosmic_vmm_analysis/NOTE_vmm_rate_capability_P2_20261129.md`.
 - Stand bookkeeping: `bscan_hvon10/50` configurations put 19-50 % of P2_MID muons in "far" (do not use their found
   share); VMM 9 ch 19-63 were blind before the `sl 1` bit of 13 Nov; VMM 10 ch 29, 43, 59, 60, 62 (and 11:48) are bad
   on the read-out side (same with det5); a channel with one noise hit per chunk counts as live.
