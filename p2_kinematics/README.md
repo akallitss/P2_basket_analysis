@@ -1,5 +1,10 @@
 # Incidence angle of P2 backward (BASKET) signal electrons on the wheels — 29 Nov 2026
 
+**Default numbers for all sessions:** `CLAUDE.md` §10. **Reference sample:** `reference/incidence_events_B85_baseline.csv`
+(one row per electron and wheel, cross-section weight). Histograms in `reference/incidence_hist.json`, built by
+`make_reference_tables.py`. **Page with the distributions:** https://claude.ai/artifact/PDhMjVCmyWijjq89aiuBUN
+(private until shared; source in `page/`, rebuild with `python3 page/build_page.py`).
+
 ## Cross-check with the collaboration's field map and geometry (added the same evening)
 
 Inputs, read-only from drf-gitlab (reference clones in `~/Documents/PostDocSaclay/cea_gitlab_ref/`, push disabled):

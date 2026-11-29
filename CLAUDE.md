@@ -218,3 +218,33 @@ Source: `PLAN_detector_qa_and_db.md`, `cosmic_bench_analysis/STAGES.md`, `detect
 - The bench reads 8 of 10 connectors per run; say which ones next to any whole-chamber statement.
 - New stages of the standard procedure carry the `std_` prefix; numbered stages are studies.
 - The database is the place for history: add events with `p2db add-event` (with a source), never by editing the site.
+
+## 10. Incidence angle of P2/BASKET signal electrons on the wheels (29 Nov 2026) — default numbers
+
+Source: `p2_kinematics/README.md`. Use these by default whenever a study needs the angle of the incident signal
+particles in P2. Do not re-derive them, and do not use the older placeholders "~10°", "30–40°" or "scan 0–40°".
+
+- **Baseline:** collaboration field map `P2_calc_V2_07T` at B_85 (0.60 T; `B_xx` = `--bscale` in %), geometry
+  `sb_Target_500_Det0_-2700_Diff_300` (wheels at z = −2.70 / −3.00 / −3.30 m, lH2 at z = 0.2–0.8 m).
+  Signal = elastic e-p at 155 MeV, θ = 140–150°, E' = 118–120 MeV.
+  50 % of the signal lands on r = 120–590 mm on all three wheels.
+- **Angle to the wheel normal:** median **13°**, 16–84 % 10–16.5°, 5–95 % 8–18°, the same on all three wheels.
+  - Almost purely **radial, pointing towards the beam axis** (the hit radius shrinks from wheel to wheel).
+  - Tangential component 2.5° / 1.4° / 0.8° on wheels 1 / 2 / 3.
+- **It depends on radius:** ~17° in the innermost occupied band, falling to 6–10° at the outer edge
+  (table in the README, `p2_kinematics/reference/incidence_hist.json`).
+- **Other wheel positions** the collaboration simulated (Det0 −2.0 … −2.5 m, B_81–85): median 13–19°, tangential
+  part up to 5–9° when the first wheel sits at −2.0 to −2.35 m. B_70/72 put no signal on the pads.
+- **To sample angles:** use `p2_kinematics/reference/incidence_events_B85_baseline.csv` (per electron and wheel: r, α,
+  α_r, α_φ, θ, E', cross-section weight; always apply the weight).
+- **For a new wheel z or field:** re-run `p2_kinematics/backward_incidence_fieldmap.py`. The inputs are read-only clones
+  in `~/Documents/PostDocSaclay/cea_gitlab_ref/`; the repos live under drf-gitlab `p2/p2simulation/`, are read-only for
+  us and never pushed to.
+- **Design reading:**
+  - Bench angle columns 10–15° / 15–20° (stage 52, §7). Normal incidence (SPS beam, vertical cosmics) is the
+    pessimistic case for pillar losses.
+  - Lateral spread is 4 mm × tan α ≈ 0.7–1.3 mm, along r.
+  - Time spread k = 0.166–0.174 × T_d.
+- **Not covered:** background electrons (Compton, δ, Møller), which have a much broader angular distribution.
+- **Open:** a full-Geant4 check from any P2Sim BASKET output, whose MM-plane trees store
+  `trackingPlaneMomentumTheta/Phi` (M. Gailliard, CC-IN2P3).

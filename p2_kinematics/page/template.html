@@ -1,0 +1,366 @@
+<title>BASKET Incidence Angles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: single reading column (~72ch) with full-width figure panels; summary tiles, then figures, then tables. */
+:root {
+  --bg: #f6f8fa; --panel: #ffffff; --ink: #172230; --ink-2: #566273; --rule: #dde3ea; --grid: #e9edf2;
+  --accent: #257de0;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
+  --muted-track: #a9b3bf; --coil: #c9d2dc; --target: #566273; --wheel: #172230; --pad: rgba(37,125,224,.10);
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161d; --panel: #18202a; --ink: #e8edf3; --ink-2: #9aa6b4; --rule: #2a3542; --grid: #222c37;
+    --accent: #338ced;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+    --muted-track: #5d6876; --coil: #3a4654; --target: #9aa6b4; --wheel: #e8edf3; --pad: rgba(51,140,237,.16);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161d; --panel: #18202a; --ink: #e8edf3; --ink-2: #9aa6b4; --rule: #2a3542; --grid: #222c37;
+  --accent: #338ced;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
+  --muted-track: #5d6876; --coil: #3a4654; --target: #9aa6b4; --wheel: #e8edf3; --pad: rgba(51,140,237,.16);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 56px; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.12; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 22px; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+.lede { font-size: 17px; color: var(--ink); max-width: 68ch; }
+.muted { color: var(--ink-2); }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.tile .v { font-family: var(--f-display); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .k { font-size: 13px; color: var(--ink-2); }
+section { display: grid; gap: 12px; }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+.cap { font-size: 13.5px; color: var(--ink-2); max-width: 80ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dash { background: none !important; border-top: 2px dashed; height: 0; }
+.sw.dot { width: 9px; height: 9px; border-radius: 50%; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; letter-spacing: .02em; }
+td.na { color: var(--ink-2); }
+ul { margin: 0; padding-left: 20px; max-width: 76ch; display: grid; gap: 6px; }
+.axis text, .lbl { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+.dlabel { font-family: var(--f-body); font-size: 12px; fill: var(--ink); }
+.gridl { stroke: var(--grid); stroke-width: 1; }
+.base { stroke: var(--ink-2); stroke-width: 1; }
+#tip { position: fixed; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--rule);
+       border-radius: 6px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+       font-variant-numeric: tabular-nums; z-index: 20; max-width: 260px; }
+#tip b { font-weight: 600; }
+.hit { fill: transparent; cursor: crosshair; }
+@media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">P2 @ MESA · BASKET backward Micromegas · elastic e-p at 155 MeV, θ = 140–150°</div>
+    <h1>Signal electrons reach the BASKET wheels at about 13° from the normal</h1>
+    <p class="lede">Electrons tracked through the collaboration's solenoid field map (<span class="mono">P2_calc_V2_07T</span> at B_85, 0.60 T)
+      to the baseline wheels at z = −2.70, −3.00 and −3.30 m. They leave the 0.6 T bore at 30–40°. Only the ones curling back
+      towards the beam axis land on the pads, and by then the angle is about 13°, almost entirely in the radial direction.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>What the electrons do</h2>
+    <div class="fig">
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>lands on the pads of all three wheels</span>
+        <span><i class="sw dash" style="border-color:var(--muted-track)"></i>misses the pads (r &gt; 590 mm)</span>
+        <span><i class="sw" style="background:var(--wheel)"></i>wheels (gas r = 100–600 mm)</span>
+      </div>
+      <svg id="side" viewBox="0 0 980 360" role="img" aria-label="Side view r versus z of sample electron trajectories"></svg>
+      <p class="cap">Side view, radius against z (beam along +z, to the right). Twelve sample signal electrons from the lH₂ target
+        (z = 0.2–0.8 m), tracked in the real map. In the bore each one follows a helix that passes through the axis every turn.
+        Past the coil end (z = −1.525 m) the field falls to 0.03–0.08 T at the wheels, and the tracks straighten. The ones on
+        the pads cross the wheels while still heading inwards, so the hit radius shrinks from wheel to wheel.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Angle to the wheel normal</h2>
+    <div class="two">
+      <div class="fig">
+        <div class="legend" id="lg-wheels"></div>
+        <svg id="h-wheels" viewBox="0 0 480 300" role="img" aria-label="Distribution of incidence angle per wheel"></svg>
+        <p class="cap">Share of on-pad signal electrons per 1° of incidence angle, weighted by the e-p cross section. The three wheels
+          have nearly the same distribution: median 13°, 5–95 % 8–18°.</p>
+      </div>
+      <div class="fig">
+        <div class="legend" id="lg-comp"></div>
+        <svg id="h-comp" viewBox="0 0 480 300" role="img" aria-label="Radial and tangential components on wheel 1"></svg>
+        <p class="cap">The same angle split into its radial part (in the plane through the beam axis, here always pointing inwards) and its
+          tangential part, on the first wheel. The tangential part is small (mean 2.5°), and smaller still downstream: 1.4° on wheel 2, 0.8° on wheel 3.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The angle depends on where the electron lands</h2>
+    <div class="fig">
+      <div class="legend" id="lg-bands"></div>
+      <svg id="bands" viewBox="0 0 980 330" role="img" aria-label="Incidence angle by radial band and wheel"></svg>
+      <p class="cap">Median (dot) and 5–95 % range (bar) of the incidence angle in each radial band of the pad plane. A band shows a wheel only
+        when it holds at least 2 % of that wheel's signal; the label gives the share. Inner bands see steeper tracks (~17°), and the outer edge
+        6–10°. The signal sits on the outer half of wheel 1 and moves inwards on wheels 2 and 3.</p>
+    </div>
+    <div class="fig tbl" id="tbl-bands"></div>
+  </section>
+
+  <section>
+    <h2>How robust is it?</h2>
+    <div class="fig">
+      <div class="legend" id="lg-cfg"></div>
+      <svg id="h-cfg" viewBox="0 0 980 320" role="img" aria-label="Incidence angle on wheel 1 for several configurations"></svg>
+      <p class="cap">Wheel 1 incidence for the baseline, for wheel positions closer to the magnet that the collaboration also simulated, and for
+        two simplified fields used as a cross-check before the map was available: an air-core coil, and a field cut off at the coil end
+        (a stand-in for an iron end cap). Wheels closer to the magnet see steeper tracks with more tangential angle.
+        The two simplified fields land on the baseline.</p>
+    </div>
+    <div class="fig tbl" id="tbl-cfg"></div>
+  </section>
+
+  <section>
+    <h2>What it means for the chambers</h2>
+    <ul>
+      <li>Over a 4 mm drift gap a 13° track spreads its charge by 4 × tan 13° ≈ 0.9 mm along the radius (0.6–1.3 mm over 8–18°). That is
+        3–5 times the pillar dead radius at the nominal point.</li>
+      <li>On the cosmic bench, the 10–15° and 15–20° angle columns are the relevant ones (stage 52): 2.4 % and 1.7 % of muons lost at 4 mm,
+        against 5.3 % for vertical tracks. Normal-incidence beam tests are the pessimistic case for P2. A chamber tilted by ~15° about
+        a tangential axis reproduces it.</li>
+      <li>The smearing runs across the 11.4 mm radial pad pitch, so about 8 % of tracks share charge with the next ring and almost none with the next pad in φ.</li>
+      <li>Time spread on the bench scales as k(θ) × drift time with k = 0.166–0.174 at 10–20°, about 5 % worse than at normal incidence.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Inputs and limits</h2>
+    <ul>
+      <li><b>Field:</b> <span class="mono">P2_calc_V2_07T</span> × 0.85, from drf-gitlab <span class="mono">p2/p2simulation/p2fieldmaps</span>,
+        read as P2Sim reads it. The BASKET runs use this map, and <span class="mono">B_xx</span> in their names is the scaling in %.</li>
+      <li><b>Geometry:</b> <span class="mono">sb_Target_500_Det0_-2700_Diff_300</span> from <span class="mono">p2geometry</span>, branch
+        <span class="mono">basket_geometries</span>. Coil at r = 1.37 m, z = ±1.525 m; FOPI yoke barrel to ±1.92 m.</li>
+      <li><b>Physics:</b> elastic e-p with Rosenbluth weighting (dipole form factors), vertices along the 60 cm lH₂ on the axis.
+        Step-by-step tracking without energy loss or multiple scattering, which shift the angle by about 1°.</li>
+      <li><b>Not covered:</b> background electrons (Compton, δ, Møller) have a much broader angular distribution. A full Geant4 check is possible
+        from any existing P2Sim BASKET output, whose detector trees store the momentum direction at each Micromegas plane.</li>
+      <li><b>Files:</b> <span class="mono">P2_basket_analysis/p2_kinematics/</span>: the README, a weighted per-electron sample
+        <span class="mono">reference/incidence_events_B85_baseline.csv</span>, and the scripts that rebuild every number here.</li>
+    </ul>
+  </section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const H = /*HIST*/null;
+const TRACKS = /*TRACKS*/null;
+const NS = "http://www.w3.org/2000/svg";
+const BASE = "B_85, wheels -2.70 m (baseline)";
+const tip = document.getElementById("tip");
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.hidden = false;
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+  if (y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.hidden = true; }
+function svgPoint(svg, ev) {
+  const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function legend(id, items) {
+  const box = document.getElementById(id);
+  box.innerHTML = items.map(it => `<span><i class="sw${it.dash ? " dash" : ""}" style="${it.dash ? "border-color" : "background"}:${it.color}"></i>${it.name}</span>`).join("");
+}
+const fmt = (v, d = 1) => (v === null || v === undefined) ? "–" : Number(v).toFixed(d);
+
+/* ---------- tiles ---------- */
+(function tiles() {
+  const b = H.configs[BASE], w0 = b.wheels[0];
+  const t = [
+    [fmt(w0.q[2]) + "°", "median angle to the wheel normal (wheel 1)"],
+    [fmt(w0.q[0], 0) + "–" + fmt(w0.q[4], 0) + "°", "5–95 % range"],
+    ["≤ " + fmt(w0.alpha_phi_mean) + "°", "tangential part (mean, wheel 1); the rest is radial"],
+    [Math.round(100 * b.acceptance) + " %", "of 140–150° electrons on the pads of all three wheels"],
+  ];
+  document.getElementById("tiles").innerHTML = t.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+})();
+
+/* ---------- side view ---------- */
+(function side() {
+  const svg = document.getElementById("side");
+  const W = 980, Hh = 360, m = { l: 52, r: 16, t: 14, b: 40 };
+  const z0 = -3.5, z1 = 1.0, r0 = 0, r1 = 1.5;
+  const X = z => m.l + (z - z0) / (z1 - z0) * (W - m.l - m.r);
+  const Y = r => Hh - m.b - (r - r0) / (r1 - r0) * (Hh - m.t - m.b);
+  const ax = el("g", { class: "axis" }, svg);
+  for (let z = -3.5; z <= 1.0001; z += 0.5) {
+    el("line", { x1: X(z), x2: X(z), y1: Y(0), y2: Y(r1), class: "gridl" }, ax);
+    el("text", { x: X(z), y: Y(0) + 18, "text-anchor": "middle" }, ax, (Math.abs(z) < 1e-9 ? "0" : z.toFixed(1)));
+  }
+  for (let r = 0; r <= 1.5001; r += 0.5) {
+    el("line", { x1: X(z0), x2: X(z1), y1: Y(r), y2: Y(r), class: "gridl" }, ax);
+    el("text", { x: X(z0) - 8, y: Y(r) + 4, "text-anchor": "end" }, ax, r.toFixed(1));
+  }
+  el("text", { x: (X(z0) + X(z1)) / 2, y: Hh - 6, "text-anchor": "middle", class: "lbl" }, svg, "z [m]  (beam →)");
+  el("text", { x: 14, y: Y(0.75), "text-anchor": "middle", class: "lbl", transform: `rotate(-90 14 ${Y(0.75)})` }, svg, "r [m]");
+  el("line", { x1: X(z0), x2: X(z1), y1: Y(0), y2: Y(0), class: "base" }, svg);
+  // coil and target
+  el("rect", { x: X(-1.525), y: Y(1.40), width: X(Math.min(1.525, z1)) - X(-1.525), height: Y(1.33) - Y(1.40), fill: "var(--coil)", rx: 2 }, svg);
+  el("text", { x: X(-1.4), y: Y(1.40) - 6, class: "lbl" }, svg, "solenoid coil, r = 1.37 m");
+  el("rect", { x: X(0.2), y: Y(0.06), width: X(0.8) - X(0.2), height: Y(0) - Y(0.06), fill: "var(--target)", rx: 2 }, svg);
+  el("text", { x: X(0.5), y: Y(0.06) - 6, "text-anchor": "middle", class: "lbl" }, svg, "lH₂ target");
+  // wheels
+  [-2.7, -3.0, -3.3].forEach((z, i) => {
+    el("rect", { x: X(z) - 3, y: Y(0.59), width: 6, height: Y(0.12) - Y(0.59), fill: "var(--pad)" }, svg);
+    el("line", { x1: X(z), x2: X(z), y1: Y(0.6), y2: Y(0.1), stroke: "var(--wheel)", "stroke-width": 2.5, "stroke-linecap": "round" }, svg);
+  });
+  el("text", { x: X(-3.0), y: Y(0.6) - 8, "text-anchor": "middle", class: "dlabel" }, svg, "wheels 3 · 2 · 1");
+  // tracks
+  const order = TRACKS.slice().sort((a, b) => (a.kind === "on") - (b.kind === "on"));
+  order.forEach(t => {
+    const d = t.pts.filter(p => p[0] >= z0 && p[0] <= z1).map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(Math.min(p[1], r1)).toFixed(1)).join("");
+    const on = t.kind === "on";
+    const path = el("path", { d, fill: "none", stroke: on ? "var(--s1)" : "var(--muted-track)", "stroke-width": on ? 1.6 : 1.4,
+      "stroke-dasharray": on ? "" : "5 4", opacity: on ? 0.9 : 0.85 }, svg);
+    const hit = el("path", { d, fill: "none", stroke: "transparent", "stroke-width": 10 }, svg);
+    hit.addEventListener("pointermove", ev => { path.setAttribute("stroke-width", 3); showTip(`<b>θ = ${t.theta}°</b>, vertex z = ${t.zv} m<br>${on ? "lands on the pads of all three wheels" : "misses the pads (r > 590 mm)"}`, ev); });
+    hit.addEventListener("pointerleave", () => { path.setAttribute("stroke-width", on ? 1.6 : 1.4); hideTip(); });
+  });
+})();
+
+/* ---------- histogram line chart ---------- */
+function histChart(svgId, series, opts) {
+  const svg = document.getElementById(svgId);
+  const vb = svg.viewBox.baseVal, W = vb.width, Hh = vb.height;
+  const m = { l: 44, r: 12, t: 10, b: 40 };
+  const edges = H.meta.alpha_edges, xmax = opts.xmax || 30;
+  const ymaxRaw = Math.max(...series.flatMap(s => s.vals)) * 100;
+  const step = [2, 4, 5, 10, 20, 25].find(st => ymaxRaw / st <= 5) || 25;
+  const ymax = Math.ceil(ymaxRaw / step) * step;
+  const X = v => m.l + v / xmax * (W - m.l - m.r);
+  const Y = v => Hh - m.b - v / ymax * (Hh - m.t - m.b);
+  const ax = el("g", { class: "axis" }, svg);
+  for (let y = 0; y <= ymax + 1e-9; y += step) {
+    el("line", { x1: X(0), x2: X(xmax), y1: Y(y), y2: Y(y), class: "gridl" }, ax);
+    el("text", { x: X(0) - 6, y: Y(y) + 4, "text-anchor": "end" }, ax, y + "%");
+  }
+  for (let x = 0; x <= xmax; x += 5) el("text", { x: X(x), y: Hh - m.b + 18, "text-anchor": "middle" }, ax, x + "°");
+  el("line", { x1: X(0), x2: X(xmax), y1: Y(0), y2: Y(0), class: "base" }, svg);
+  el("text", { x: (X(0) + X(xmax)) / 2, y: Hh - 4, "text-anchor": "middle", class: "lbl" }, svg, opts.xlabel);
+  series.forEach(s => {
+    let d = "";
+    s.vals.forEach((v, i) => { if (edges[i] >= xmax) return; const y = Y(v * 100); d += (i ? `L${X(edges[i])} ${y}` : `M${X(edges[i])} ${Y(0)}L${X(edges[i])} ${y}`) + `L${X(Math.min(edges[i + 1], xmax))} ${y}`; });
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": s.dash ? "6 4" : "" }, svg);
+  });
+  const cross = el("line", { y1: Y(0), y2: Y(ymax), stroke: "var(--ink-2)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
+  const hit = el("rect", { x: X(0), y: m.t, width: X(xmax) - X(0), height: Y(0) - m.t, class: "hit" }, svg);
+  hit.addEventListener("pointermove", ev => {
+    const p = svgPoint(svg, ev); const a = (p.x - m.l) / (W - m.l - m.r) * xmax; const i = Math.max(0, Math.min(Math.floor(a), xmax - 1));
+    cross.setAttribute("x1", X(i + 0.5)); cross.setAttribute("x2", X(i + 0.5)); cross.setAttribute("visibility", "visible");
+    showTip(`<b>${i}–${i + 1}°</b><br>` + series.map(s => `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue(s.color.slice(4, -1))}">●</span> ${s.name}: ${(s.vals[i] * 100).toFixed(1)} %`).join("<br>"), ev);
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+const b = H.configs[BASE];
+const wheelSeries = b.wheels.map((w, i) => ({ name: `wheel ${i + 1} (z = ${w.z.toFixed(2)} m)`, color: `var(--s${i + 1})`, vals: w.alpha_hist }));
+legend("lg-wheels", wheelSeries);
+histChart("h-wheels", wheelSeries, { xlabel: "incidence angle to the wheel normal", xmax: 30 });
+
+const compSeries = [
+  { name: "radial part (towards the axis)", color: "var(--s1)", vals: b.wheels[0].alpha_r_hist },
+  { name: "tangential part", color: "var(--s2)", vals: b.wheels[0].alpha_phi_hist },
+];
+legend("lg-comp", compSeries);
+histChart("h-comp", compSeries, { xlabel: "angle component, wheel 1", xmax: 30 });
+
+const cfgNames = Object.keys(H.configs);
+const cfgSeries = cfgNames.map((n, i) => ({ name: n, color: `var(--s${i + 1})`, dash: n.startsWith("model"), vals: H.configs[n].wheels[0].alpha_hist }));
+legend("lg-cfg", cfgSeries);
+histChart("h-cfg", cfgSeries, { xlabel: "incidence angle on wheel 1", xmax: 30 });
+
+/* ---------- bands chart ---------- */
+(function bands() {
+  const svg = document.getElementById("bands");
+  const W = 980, Hh = 330, m = { l: 48, r: 16, t: 16, b: 46 };
+  const be = H.meta.band_edges, nb = be.length - 1, ymax = 25;
+  const bw = (W - m.l - m.r) / nb;
+  const Y = v => Hh - m.b - v / ymax * (Hh - m.t - m.b);
+  const ax = el("g", { class: "axis" }, svg);
+  for (let y = 0; y <= ymax; y += 5) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(y), y2: Y(y), class: "gridl" }, ax);
+    el("text", { x: m.l - 6, y: Y(y) + 4, "text-anchor": "end" }, ax, y + "°");
+  }
+  for (let k = 0; k < nb; k++) el("text", { x: m.l + bw * (k + 0.5), y: Hh - m.b + 18, "text-anchor": "middle" }, ax, `${be[k]}–${be[k + 1]} mm`);
+  el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), class: "base" }, svg);
+  el("text", { x: (m.l + W - m.r) / 2, y: Hh - 6, "text-anchor": "middle", class: "lbl" }, svg, "hit radius on the wheel");
+  legend("lg-bands", b.wheels.map((w, i) => ({ name: `wheel ${i + 1} (z = ${w.z.toFixed(2)} m)`, color: `var(--s${i + 1})` })));
+  b.wheels.forEach((w, i) => {
+    w.bands.forEach((bd, k) => {
+      if (!bd.q || bd.share < 0.02) return;
+      const x = m.l + bw * (k + 0.5) + (i - 1) * 26;
+      const g = el("g", {}, svg);
+      el("line", { x1: x, x2: x, y1: Y(bd.q[0]), y2: Y(bd.q[2]), stroke: `var(--s${i + 1})`, "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+      el("circle", { cx: x, cy: Y(bd.q[1]), r: 5.5, fill: `var(--s${i + 1})`, stroke: "var(--panel)", "stroke-width": 2 }, g);
+      el("text", { x: x, y: Y(bd.q[2]) - 7, "text-anchor": "middle", class: "lbl" }, g, Math.round(bd.share * 100) + "%");
+      const hit = el("rect", { x: x - 12, y: Y(bd.q[2]) - 20, width: 24, height: Y(bd.q[0]) - Y(bd.q[2]) + 26, class: "hit" }, g);
+      hit.addEventListener("pointermove", ev => showTip(`<b>wheel ${i + 1}, r = ${bd.lo}–${bd.hi} mm</b><br>median ${fmt(bd.q[1])}°, 5–95 % ${fmt(bd.q[0])}–${fmt(bd.q[2])}°<br>${Math.round(bd.share * 100)} % of this wheel's signal`, ev));
+      hit.addEventListener("pointerleave", hideTip);
+    });
+  });
+})();
+
+/* ---------- tables ---------- */
+(function tables() {
+  const be = H.meta.band_edges;
+  let h = `<table><thead><tr><th>Median angle [5–95 %]</th>${be.slice(0, -1).map((lo, k) => `<th>r ${lo}–${be[k + 1]} mm</th>`).join("")}<th>all radii</th></tr></thead><tbody>`;
+  b.wheels.forEach((w, i) => {
+    h += `<tr><td>wheel ${i + 1}, z = ${w.z.toFixed(2)} m</td>` + w.bands.map(bd => (!bd.q || bd.share < 0.02) ? `<td class="na">–</td>` :
+      `<td>${fmt(bd.q[1])}° [${fmt(bd.q[0])}–${fmt(bd.q[2])}] <span class="muted">· ${Math.round(bd.share * 100)}%</span></td>`).join("") +
+      `<td>${fmt(w.q[2])}° [${fmt(w.q[0])}–${fmt(w.q[4])}]</td></tr>`;
+  });
+  document.getElementById("tbl-bands").innerHTML = h + "</tbody></table>";
+  let c = `<table><thead><tr><th>Configuration</th><th>on the pads</th><th>wheel 1 median [5–95 %]</th><th>wheel 3 median</th><th>tangential, wheel 1</th></tr></thead><tbody>`;
+  cfgNames.forEach(n => {
+    const cf = H.configs[n], w = cf.wheels;
+    c += `<tr><td>${n}</td><td>${Math.round(cf.acceptance * 100)} %</td><td>${fmt(w[0].q[2])}° [${fmt(w[0].q[0])}–${fmt(w[0].q[4])}]</td><td>${fmt(w[2].q[2])}°</td><td>${fmt(w[0].alpha_phi_mean)}°</td></tr>`;
+  });
+  document.getElementById("tbl-cfg").innerHTML = c + "</tbody></table>";
+})();
+</script>
