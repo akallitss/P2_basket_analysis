@@ -170,19 +170,23 @@ Source: `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`. Read it b
 - Before calling a silent share of the stand unexplained, cut the chamber's own DREAM spectrum at the VMM threshold:
   `cosmic_bench_analysis/59_vmm_threshold_emulation.py` (per-track largest-pad amplitude, hit or not) and
   `cosmic_vmm_analysis/det2_audit_breakdown.py` (prediction per stand muon). det2 at P2_MID: 13.8 % silent =
-  4.1 chamber + 7.2 threshold tail + 1.1 pads + 0.7 dead time / chain / window + 0.7 not attributed.
-- The pdo pedestal is not one number (37-48 ADC by chip, +-6-8 by channel) and the threshold edge is not
-  40 + 1.07 x dist_mV (REF on P2_MID: 63.5 ADC, not 58). Use the measured edge of each
-  channel's noise spike and pedestal = lever pedestal - 4.5 ADC (range 1-8) from `calib/x_channels.csv`
-  (`det2_audit_calib_*.py`), and carry the range: 3 ADC of pedestal is 1 point of silent. P2_MID threshold = 0.17 of
-  the median recorded muon signal at gain 3 / 4.5 / 6 (0.14-0.19), 0.25-0.29 at gain 9. Until a pulser-triggered
-  pedestal run exists for the chips in question, say so next to every number that depends on it.
+  4.1 chamber + 6.2 threshold tail + 1.1 pads + 0.7 dead time / chain / window + 1.6 not attributed (measured pedestals,
+  29 Nov; it was 7.2 / 0.7 with the old lever - 4.5 estimate). det5 at the same position: +2.6 +- 0.6 on connector 5.
+  A leftover of 1.5-2.5 points at P2_MID is NOT a measured VMM loss (det2 moved 2.5 points between two bench days).
+- The pdo pedestal is not one number (40-51 ADC by chip on VMM 8-13, +-5 by channel) and the threshold edge is not
+  40 + 1.07 x dist_mV (REF on P2_MID: 63.5 ADC, not 58). Use the measured edge of each channel's noise spike and the
+  pedestal MEASURED with the test pulser on 29 Nov (`vmm_stand_audit_20261129/pedestal/pedestal_direct.csv`, per gain
+  3 / 4.5 / 6 and channel, all chips 2-19; `det2_audit_pedestal_run.py`), range +-1.5 ADC; 3 ADC of pedestal is 1 point
+  of silent. It is 1.1 ADC below the lever pedestal (not 4.5). It belongs to the chip (+0.2 ADC with the chambers at
+  200 V) and moved < 1 ADC in 13 days. P2_MID threshold = 0.14 of the median recorded muon signal at gain 3 / 4.5 / 6
+  (0.13-0.15). Re-measure after any change of chips, gain or firmware: `~/trim_work/pedestal_20261129.sh` on the stand
+  (25 min, LV on, HV off; the first warm resets after LV on fail for a few minutes - retry).
 - Compare pulse heights of two electronics, two stands or two days only in units of the LOCAL median signal (DREAM
   gain map, median of found muons within 14 mm of the pad; det2 varies by 33 % rms over connectors 3-5) and re-weighted
   to the same track angles. Raw spectra of differently illuminated pads do not have the same shape, and a fit of
   scale + pedestal + missing fraction on them returns a missing fraction that is not there.
 - A test made at one threshold does not transfer to another. "Silent is flat in angle, so it is not the pillars" was
-  true at DREAM's threshold and false at the VMM's: at 17 % of the signal the pillar ring out to 1 mm (3 mm lattice)
+  true at DREAM's threshold and false at the VMM's: at 14-17 % of the signal the pillar ring out to 1 mm (3 mm lattice)
   carries half of the tail and hardly fades with angle.
 - Per-channel thresholds and per-pad gains are noisy (pedestal +-5-8 ADC per channel, gain map +-10 %, predicted pad
   = true pad for two thirds of the muons). A fit of the silent share against the predicted loss per pad or per channel
