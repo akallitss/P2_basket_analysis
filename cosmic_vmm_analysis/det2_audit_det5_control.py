@@ -8,7 +8,9 @@ the VMM threshold predict?
 Differences from det2, all written to the summary: the DREAM reference is 2.5 months older and its voltages are the
 bench ones (the stand HV of det5 is read from the run config, not assumed equal); the bench had a dead pin row on det5
 connector 4 (tracks within 10 mm of a bench-dead pad are left out of the reference); no measured threshold edges for
-these runs (threshold = 1.11 ADC/mV x dist_mV + DELTA above a pedestal of 46 - DELTA ADC, the det2 chip averages).
+these runs (threshold = 1.11 ADC/mV x dist_mV + Delta above the pedestal). Primary since 29 Nov: the pedestal of each channel
+measured with the test pulser on 29 Nov (det5 was read by the same VMM 8-13) and Delta = lever - direct of its chip; the
+older fixed pedestal 46 - DELTA ADC is kept as variants.
 
 Usage: det2_audit_det5_control.py [--dir AUDIT_DIR]
 """
@@ -78,10 +80,32 @@ def main():
         M.loc[m, 'dist'] = [s.get((v, c), np.nan) for v, c in zip(M.pv[m], M.pc[m])]
     M['tb'] = np.clip(np.digitize(M.tan, B.TB) - 1, 0, 7)
     R = {}
-    for delta in (B.DELTA, 1.0, 8.0):
-        uT = ((1.11 * M.dist + delta) / M.geff)
+    # measured pedestals (pulser run of 29 Nov, det2_audit_pedestal_run.py): det5 was read by VMM 8-13 on 23-24 Nov,
+    # the chips measured; per channel for the amplitude, chip-median (lever - direct) in the threshold
+    pp = os.path.join(D, 'pedestal', 'pedestal_direct.csv')
+    dp = os.path.join(D, 'pedestal', 'delta.csv')
+    variants = [B.DELTA, 1.0, 8.0]
+    if os.path.exists(pp) and os.path.exists(dp):
+        P = pd.read_csv(pp)
+        pc_ = {(round(g, 1), int(v), int(c)): x for g, v, c, x in zip(P.gain, P.vmm, P.ch, P.ped)}
+        pm_ = {(round(g, 1), int(v)): x for (g, v), x in P.groupby(['gain', 'vmm']).ped.median().items()}
+        DLt = pd.read_csv(dp)
+        DLt = DLt[DLt.set.str.startswith('hv0')]
+        dm_ = {(round(g, 1), int(v)): x for (g, v), x in DLt.groupby(['gain', 'vmm']).delta.median().items()}
+        g_ = M.gain.round(1).to_numpy()
+        M['ped_m'] = [pc_.get((g, v, c), pm_.get((g, v), np.nan)) for g, v, c in zip(g_, M.pv, M.pc)]
+        M['dlt_m'] = [dm_.get((g, v), np.nan) for g, v in zip(g_, M.pv)]
+        if M.ped_m.notna().any():
+            variants = ['pulser'] + variants
+    R['primary'] = str(variants[0])
+    for delta in variants:
+        if delta == 'pulser':
+            uT = ((1.11 * M.dist + M.dlt_m.fillna(B.DELTA)) / M.geff)
+            uA = (M.a_any - M.ped_m.fillna(B.B_ADC - B.DELTA)) / M.geff
+        else:
+            uT = ((1.11 * M.dist + delta) / M.geff)
+            uA = (M.a_any - (B.B_ADC - delta)) / M.geff
         uT = uT.fillna(uT.median())
-        uA = (M.a_any - (B.B_ADC - delta)) / M.geff
         w = DR.weights(M.tb.to_numpy())
         Gs = np.array([0.4, 0.3])
         zq = B.wq(DR.t.z.to_numpy(), w, 1 - Gs)
@@ -89,14 +113,14 @@ def main():
         M['zT'] = uT / k / M.m_pred
         M['pred'] = DR.F(M.zT.to_numpy(), M.tb.to_numpy())
         M['pred0'] = DR.F(np.full(len(M), 28.0 / np.median(t5.a_near[t5.a_near >= 28])), M.tb.to_numpy())
-        out(f'\npedestal = 46 - {delta} ADC: k = {k:.4f} VMM units per DREAM ADC (det2: 0.027-0.029 -> det5 stand signal / bench signal is '
+        out(f'\npedestal = {"measured per channel (29 Nov pulser)" if delta == "pulser" else f"46 - {delta} ADC"}: k = {k:.4f} VMM units per DREAM ADC (det2: 0.027-0.029 -> det5 stand signal / bench signal is '
             f'{k / 0.028:.2f} of det2\'s); median threshold {uT.median():.2f} units, median recorded amplitude {uA[uA > 0].median():.1f} units, '
             f'median z_T {M.zT.median():.3f}')
         out(f'   all: n {len(M)}, silent {100 * M.sil.mean():.2f} %, DREAM nothing {100 * M.pred0.mean():.2f}, predicted at the threshold '
             f'{100 * M.pred.mean():.2f} -> residual {100 * (M.sil.mean() - M.pred.mean()):+.2f}')
         R[str(delta)] = dict(k=k, n=int(len(M)), silent=float(M.sil.mean()), pred0=float(M.pred0.mean()), pred=float(M.pred.mean()),
                              zT=float(M.zT.median()), u_med=float(uA[uA > 0].median()))
-        if delta == B.DELTA:
+        if str(delta) == R['primary']:
             pc = [('pred0', 'pred_DREAM0'), ('pred', 'pred')]
             R['by_cfg'] = B.table(M, 'cfg', pc, 'per configuration', out, [('zT', 'zT_med')]).to_dict('records')
             R['by_chip'] = B.table(M, 'pv', pc, 'by chip', out, [('zT', 'zT_med'), ('m_pred', 'm_local')]).to_dict('records')
