@@ -257,3 +257,19 @@ particles in P2. Do not re-derive them, and do not use the older placeholders "~
 - **Not covered:** background electrons (Compton, δ, Møller), which have a much broader angular distribution.
 - **Open:** a full-Geant4 check from any P2Sim BASKET output, whose MM-plane trees store
   `trackingPlaneMomentumTheta/Phi` (M. Gailliard, CC-IN2P3).
+
+## 11. VMM efficiency outlook and board design (stage 60, 29 Nov 2026)
+
+Source: `cosmic_bench_analysis/STUDY_vmm_efficiency_outlook_20261129.md`, handoff `HANDOFF_vmm_efficiency_outlook_20261129.md`.
+
+- Design constraints (user): small pillars >= 0.5 mm drawn (+0.05 mm lamination growth); pitch <= 4.11 mm (V3B_final test
+  mask: the mesh detached on the 4.91 and 5.93 mm zones, c7-8 and c5-6); mesh at 430 V is the maximum; VMM thresholds are at
+  the noise baseline (x = 0.140 with the measured pedestals). Do not propose higher mesh voltage or lower thresholds as levers.
+- Expected efficiency (stand definition, P2 electrons in brackets): det2 today 86.2 (87.5); read-out fixes 87.5 (88.7); new board
+  0.5 mm on 4.11 mm hex 92.7-93.8 (93.1-93.9); + 6 mm drift gap 94.3-94.6 (94.5-94.7), sigma_t 22 -> 30 ns. Ceiling ~95 %.
+- Any new design question: use the scorer of `60_vmm_design_study.py` (model `p2_charge_mc.py`, stand thresholds, P2 angle
+  sample), carry both model variants and both pillar-scaling rules, and quote ranges. det5 (CERN square 2 mm grid, 6.4 mm gap)
+  is the out-of-sample check.
+- Stage 60 reads the VMM audit breakdown (`mid_muons.pkl`, `results.json`); if the audit is re-run, re-run stage 60 and update
+  its `X_VMM` / `VMM_TERMS` constants.
+
