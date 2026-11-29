@@ -1,6 +1,52 @@
-# Incidence angle of P2 backward (BASKET) signal electrons on the wheels — first model, 29 Nov 2026
+# Incidence angle of P2 backward (BASKET) signal electrons on the wheels — 29 Nov 2026
 
-Rough answer while waiting for the collaboration's field map and wheel positions.
+## Cross-check with the collaboration's field map and geometry (added the same evening)
+
+Inputs, read-only from drf-gitlab (reference clones in `~/Documents/PostDocSaclay/cea_gitlab_ref/`, push disabled):
+- **Field:** `p2/p2simulation/p2fieldmaps` `P2_calc_V2_07T` (B_z(0) = 0.704 T). This is the map the BASKET runs use
+  (`RunBatchModeHydrogen_args.sh`, P2Sim `basket` branch). It is read as P2Sim `Field.cc` reads it: r, z, B_r, B_z,
+  no flip. `B_xx` in the run names is `--bscale` in %, so B_85 = 0.60 T, B_81 = 0.57 T, B_70 = 0.49 T.
+  `P2_calc_V2_06T` × 0.97 gives the same numbers (`out_map_06T/`).
+- **Geometry:** `p2/p2simulation/p2geometry` branch `basket_geometries`, `sb_Target_500_Det0_-2700_Diff_300` (June 2026):
+  - MM gas at z = −2700 / −3000 / −3300 mm, r = 100–600 mm.
+  - Target hull offset +500 mm (lH2 200–800 mm).
+  - Coil at r = 1.36–1.38 m, z = ±1525 mm.
+  - FOPI yoke barrel to ±1920 mm, with no end cap below r ≈ 1.2 m.
+- **Code:** `backward_incidence_fieldmap.py`, same physics and tracking as the model. Outputs: `out_map_07T/`
+  (`summary.csv`, `alpha_by_radius.txt`, figures).
+
+**Result.** At B_85 with the wheels at −2.7/−3.0/−3.3 m, 49 % of the 140–150° electrons land on r = 120–590 mm on all
+three wheels. **Incidence on wheel 1: median 13.1°, 5–95 % 7.9–18.0°.**
+- Radial component −12.8° (towards the beam axis).
+- Tangential component 2.5° on wheel 1, 1.4° on wheel 2, 0.8° on wheel 3.
+- The model's bracket for the same wheels was 12.7–13.1°; its air coil sits close to the real map (`field_map_vs_model.png`).
+
+Other wheel positions and fields scanned by the collaboration (`summary.csv`):
+
+| Configuration | On the pads | Median, wheel 1 | Notes |
+|---|---|---|---|
+| Det0 −2.0 … −2.7 m, B_81–85 | 22–49 % | 13–19° | tangential part up to 4.8° at −2.35 m, 9° at −2.0 m |
+| B_70 / B_72 | 0 % | — | nothing reaches the pads |
+
+**The angle depends on radius** (`alpha_by_radius.txt`, `alpha_vs_radius_map.png`). Baseline, B_85, median α by
+radial band:
+
+| Wheel | r 120–200 mm | 200–300 | 300–400 | 400–500 | 500–590 |
+|---|---|---|---|---|---|
+| 1 (z = −2.7 m) | — | — | 16.6° | 13.5° | 10.6° |
+| 2 (z = −3.0 m) | — | 17.1° | 14.2° | 11.6° | 9.0° |
+| 3 (z = −3.3 m) | 17.5° | 14.9° | 12.4° | 9.8° | 6.5° |
+
+The signal fills the outer bands on wheel 1 and moves inwards on wheels 2 and 3. Electrons scattered below 140° reach
+the innermost radii at 25–40°.
+
+A full-Geant4 cross-check is already possible without running anything new: the P2Sim detector trees store the
+momentum direction at each MM plane (`trackingPlaneMomentumTheta/Phi`, `SteppingAction.cc`). Any existing BASKET
+output (M. Gailliard, CC-IN2P3) gives the angle directly.
+
+---
+
+## First model (before the map was available)
 
 ## Answer
 
