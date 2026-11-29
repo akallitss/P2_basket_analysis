@@ -23,7 +23,7 @@ itself producing inefficiency, or can all of it be explained in other ways?
 So: **the VMM adds no loss mechanism of its own beyond its threshold and a handful of bad channels.** Eleven of the
 13.8 points are the chamber's own signal spectrum, read once at a 2.5 % threshold (DREAM, 4.1 lost) and once at a 17 %
 threshold (VMM, 11.3 lost). The "8-10 points that leave no signal at all and are not explained" of the 20 Nov handoff
-were an artefact of placing the threshold at 11 % of the signal (pedestal assumed 40 ADC) and of not having the
+were an artefact of placing the threshold at 11 % of the signal (edge taken as 40 + 1.07 x dist_mV ADC) and of not having the
 chamber's spectrum below the VMM threshold; DREAM supplies that spectrum.
 
 What still limits the statement is in section 9: the pdo pedestal of the P2_MID chips is known to ±3.5 ADC only
@@ -61,7 +61,8 @@ Everything below is from `det2_audit_breakdown.py` (summary:
 
 ## 2. The scales (measured, not assumed)
 
-1. **pdo pedestal.** Not 40 ADC. The threshold edge of every channel (centre of the noise spike of its all-hits
+1. **pdo pedestal and threshold edge.** The pedestal is not one number (37-48 ADC by chip, ±6-8 by channel; about 40
+   on average for P2_MID), and the threshold edge is not 40 + 1.07 x dist_mV: at REF it is at 63.5 ADC, not 58. The threshold edge of every channel (centre of the noise spike of its all-hits
    spectrum, ±1 ADC; real muon hits switch on within ±1 ADC of it) slides linearly with the set threshold over the
    3-5 Nov scan and the four gains (9-90 mV, rms 1.1-1.5 ADC), slope 1.11 ADC per monitor-mV on P2_MID. Sliding the edge
    down by the set distance gives the "lever" pedestal: chip medians 45 / 45 / 41 / 43 / 52 / 47 ADC for VMM 8-13,
@@ -137,7 +138,7 @@ Silent share of det2 on the stand against the prediction per muon (gain ≤ 6, b
   survival curves agree to 1-2 points from z = 0.55 up (47.7 against 48.6 % above the local median). Below, the VMM
   curve leaves the DREAM curve where the thresholds are (z 0.1-0.25).
 - **An additive loss or a wrong threshold scale?** A threshold scale alone (no constant) needs s = 1.15 and fits badly
-  (χ² 224 for 27 cells of threshold × angle); thresholds as measured plus a constant c₀ = 2.0 % gives χ² 118; the best
+  (χ² 224 for 28 cells of threshold × angle); thresholds as measured plus a constant c₀ = 2.0 % gives χ² 118; the best
   fit puts half the threshold dependence and c₀ = 5.8 % (χ² 35). The per-channel thresholds and the per-pad gains are
   noisy (single-channel pedestal ±5-8 ADC, gain map ±10 %, predicted pad ≠ true pad for a third of the muons), which
   flattens any dependence on z_T; the MEAN difference is the robust number, not the slope.
@@ -166,7 +167,7 @@ Silent share of det2 on the stand against the prediction per muon (gain ≤ 6, b
 | test | result |
 |---|---|
 | dead time | muons with the chip hit < 1 µs or the channel < 10 µs before: 0.5 % of the muons, 36 % silent → 0.12 points |
-| read-out chain, asynchronous pulses | whenever the 3-fold coincidence 0:40 is recorded, each single-paddle logic pulse (0:41, 0:44, 0:45; constant height, random clock phase) is missing in 0.10-0.12 % (252k coincidences); 0.03 % of the coincidence hits carry a glitched time stamp |
+| read-out chain, asynchronous pulses | whenever the 3-fold coincidence 0:40 is recorded, each single-paddle logic pulse (0:41, 0:44, 0:45; constant height, random clock phase) is missing in 0.11 % (387k coincidences, 121 runs); 0.03 % of the coincidence hits carry a glitched time stamp |
 | hits at a wrong time | hits of pads within 14.4 mm of the prediction, ±3.2 ms, folded on the 92.16 µs frame: 186 for 165 expected at multiples of the frame for the 6,841 silent muons of all 58 runs (+21 ± 13, i.e. 0.3 % of the silent muons) → < 0.05 points |
 | BCID frame phase, marker phase | P2_MID flat (χ²/ndf 1.3 and 0.8), P2_OUT flat; **P2_IN not** (see section 8) |
 | HV (iseg, 5 s log) | mesh 430.00 V median, 9 events per hour (current +0.1 µA or 1 V); muons within 10 s after / 5 s before: 12.9 % silent against 12.9 % |

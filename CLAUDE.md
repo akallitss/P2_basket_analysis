@@ -171,7 +171,8 @@ Source: `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`. Read it b
   `cosmic_bench_analysis/59_vmm_threshold_emulation.py` (per-track largest-pad amplitude, hit or not) and
   `cosmic_vmm_analysis/det2_audit_breakdown.py` (prediction per stand muon). det2 at P2_MID: 13.8 % silent =
   4.1 chamber + 7.2 threshold tail + 1.1 pads + 0.7 dead time / chain / window + 0.7 not attributed.
-- The pdo pedestal is NOT 40 ADC and the threshold is not 1.07 x dist_mV above it. Use the measured edge of each
+- The pdo pedestal is not one number (37-48 ADC by chip, +-6-8 by channel) and the threshold edge is not
+  40 + 1.07 x dist_mV (REF on P2_MID: 63.5 ADC, not 58). Use the measured edge of each
   channel's noise spike and pedestal = lever pedestal - 4.5 ADC (range 1-8) from `calib/x_channels.csv`
   (`det2_audit_calib_*.py`), and carry the range: 3 ADC of pedestal is 1 point of silent. P2_MID threshold = 0.17 of
   the median recorded muon signal at gain 3 / 4.5 / 6 (0.14-0.19), 0.25-0.29 at gain 9. Until a pulser-triggered

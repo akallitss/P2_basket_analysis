@@ -121,8 +121,9 @@ CORR6 = ('<div class="callout warn"><b>Correction, 29 Nov.</b> The conclusion be
          'and are not explained) is superseded by section 11: with det2\'s spectrum measured on the DREAM bench, those muons '
          'are the low-amplitude tail below the VMM threshold (pillar soft edge and low charge tail). The numbers of this '
          'section are left as they were.</div>')
-CORR8 = ('<div class="callout warn"><b>Correction, 29 Nov.</b> The signal-to-threshold ratios below use a pdo pedestal of '
-         '40 ADC and 1.07 ADC/mV. Measured (threshold edge of every channel, pulser-triggered pedestals): the P2_MID '
+CORR8 = ('<div class="callout warn"><b>Correction, 29 Nov.</b> The signal-to-threshold ratios below take the threshold edge '
+         'as 40 + 1.07 x dist_mV ADC. Measured (edge of every channel, pulser-triggered pedestals), the edge is about 5 ADC '
+         'higher (REF: 63.5 ADC, not 58) on a pedestal that varies from 37 to 48 ADC by chip: the P2_MID '
          'threshold is at 0.17 of the median muon signal at gain 3, 4.5 and 6 (S/T = 6, not 9) and 0.25-0.29 at gain 9. '
          'See section 11.</div>')
 OPEN = ("<li><b>P2_MID's silent share</b>: accounted for with det2's DREAM data (section 11). Left: the pdo pedestal of "
