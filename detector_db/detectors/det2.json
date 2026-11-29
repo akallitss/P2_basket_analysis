@@ -1,0 +1,344 @@
+{
+ "id": "det2",
+ "name": "P2_2",
+ "aliases": {
+  "sps": "P2_IN",
+  "vmm_stand": "P2_MID (until run 388)",
+  "dream_bench": "P2_2"
+ },
+ "bulk": {
+  "site": "Saclay",
+  "date": "2026-06-25",
+  "people": "Alex+Enzo",
+  "tension_N_per_cm": "12-13",
+  "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
+  "notes": "First board with the evacuation line; misaligned wall; 850 V in air. Mylar window 30 Jun, connectors soldered 2 Jul."
+ },
+ "geometry": {
+  "pillar_lattice": "3.0 mm measured (~10 sigma), mask film offset (-2.1, +1.2) mm",
+  "drift_gap": "3.3 mm centre / 4.0 mm most / 6-7 mm ridge on the left; 4.4 mm nominal zone (wet gas)",
+  "amplification_gap": "150 um; rms ~6 um (5-8)"
+ },
+ "status": {
+  "as_of": "2026-11-29",
+  "location": "DREAM cosmic bench, P1 (z 232, fitted 246)",
+  "state": "All HV off since 26 Nov; mesh ~10 MOhm resistive short; inspect before any HV",
+  "source": "cosmic_bench_analysis/HANDOFF_det2_efficiency_20261127.md sec. 1"
+ },
+ "known_issues": [
+  "mesh resistive short (~10 MOhm) since the 26 Nov trip; 440 V mesh cap",
+  "leaky drift frame (SPS, 28 Jul)",
+  "chamber shorts: c2 bot pads 140-143, c3 top 332/334 (seen in July and November through different FEU channels)",
+  "c8 shorts (pads 942-944, 988-990, 991/992, 1003-1005): open, c8 not read in July",
+  "Most of the 26 Nov read-out defects are BENCH channels (std_bench_channels 29 Nov): FEU 6 conn 7 even row, FEU 7 conn 8 flip, 11 of the 13 dead-but-noisy pads, weak FEU 6 452/456 and FEU 7 261, shorts 209/211 and 236/238"
+ ],
+ "events": [
+  {
+   "date": "2026-06-25",
+   "type": "bulked",
+   "title": "Bulked at Saclay (Alex+Enzo), 12-13 N/cm, first board with evacuation line, misaligned wall",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10; Cosmic_Bench_DAQ_Control/run_config.py",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-06-30",
+   "type": "other",
+   "title": "Mylar window glued",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-02",
+   "type": "other",
+   "title": "Connectors soldered",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-08",
+   "type": "hv_training",
+   "title": "HV training with det1",
+   "source": "Cosmic_Bench_DAQ_Control c017c8c",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-09",
+   "type": "cosmic_dream",
+   "title": "First bench run, far slot (z 712), 10 h 430/600 + mesh scan: 90.3 % / 93.1 % any pad, still rising with mesh V",
+   "runs": [
+    "det2_long1",
+    "det2_hvscan1"
+   ],
+   "numbers": {
+    "eff": 0.903,
+    "eff_any": 0.931,
+    "mesh_V": 430,
+    "drift_V": 600
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:433, 460; data/Cosmic_Bench/Analysis/DET2_EFFICIENCY.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det2_long1",
+   "date": "2026-07-09",
+   "type": "qa",
+   "title": "Standard QA det2_long1: 90.3% live area at 430/600 V [attention]",
+   "runs": [
+    "det2_long1"
+   ],
+   "numbers": {
+    "eff": 0.903,
+    "eff_any": 0.931,
+    "mesh_V": 430,
+    "drift_V": 600
+   },
+   "details": "live-area efficiency 90.3% < 95%",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det2_long1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det2_long1 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-07-18",
+   "type": "xray_fe55",
+   "title": "Fe55 mesh scan on the banco bench (FEU 3, connectors 4-7), 420->365 V",
+   "runs": [
+    "det2_fe55scan1"
+   ],
+   "conflict": "run_config says det2 = P2_OUT; chamber_history.py:13 says contradicted by the logbook; gain-map correlation r = 0.81 supports det2",
+   "source": "cosmic_bench_analysis/p2_qa_config.py:947",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-22",
+   "type": "defect_found",
+   "title": "SPS P2_IN gives no signal (efficiency 0.03-0.05): drift HV contact",
+   "source": "sps_beam_analysis/chamber_history.py:22-25; sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:181-235",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-24",
+   "type": "status_change",
+   "title": "Removed from the beam, replaced by det4",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:242",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-26",
+   "type": "repair",
+   "title": "HV contact repaired at CERN; back at P2_IN ~23:00",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:366; sps_beam_analysis/chamber_history.py:28-29",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-27",
+   "type": "beam_test",
+   "title": "SPS: 87-89 % at 450/750, 91 % at 450/900 (still rising); removed ~15:00",
+   "location": "CERN SPS H4",
+   "numbers": {
+    "eff": 0.88
+   },
+   "source": "sps_beam_analysis/chamber_history.py:73-74; sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:368-388; cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slides 4-6",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-28",
+   "type": "defect_found",
+   "title": "Leaky drift frame",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:459",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-22",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_MID (VMM 8-13), 410/710 then 430/730 from 26 Oct; runs 1-388",
+   "location": "Saclay VMM stand",
+   "source": "DAQ_Control_VMM_Beam/docs/HANDOFF_COSMIC_THRESHOLD_SCAN.md:35; cosmic_vmm_analysis/run_metadata_corrections.json",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-19",
+   "type": "cosmic_vmm",
+   "title": "Stand: 13.1-13.8 % silent = 4.1 chamber + 7.2 threshold tail + 1.1 pads + small",
+   "numbers": {
+    "silent": 0.138
+   },
+   "links": [
+    {
+     "label": "audit",
+     "href": "https://github.com/akallitss/P2_basket_analysis/blob/main/cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md"
+    },
+    {
+     "label": "CERN page",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/unlisted/2026-11-29-det2-with-vmm-and-with-dream-where-the-missed-muons-go.html"
+    }
+   ],
+   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c; cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-23",
+   "type": "status_change",
+   "title": "Off the stand (det5 replaces it), onto the DREAM bench P1; test run 440/740",
+   "location": "Saclay DREAM cosmic bench",
+   "source": "cosmic_vmm_analysis/run_metadata_corrections.json; cosmic_bench_analysis/p2_qa_config.py:719; Cosmic_Bench_DAQ_Control d5ecfcd",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-24",
+   "type": "cosmic_dream",
+   "title": "Alignment run 97.3 %, mesh scan 420->340 (64->97 %), drift scan 430->955 (96-97.8 %); 440 V is a hard cap (5-6 uA)",
+   "runs": [
+    "det2_initial2",
+    "det2_meshscan2",
+    "det2_driftscan2"
+   ],
+   "numbers": {
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:719-771; cosmic_bench_analysis/HANDOFF_det2_efficiency_20261127.md sec. 3",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det2_initial2",
+   "date": "2026-11-24",
+   "type": "qa",
+   "title": "Standard QA det2_initial2: 97.3% live area at 430/730 V [ok]",
+   "runs": [
+    "det2_initial2"
+   ],
+   "numbers": {
+    "eff": 0.973,
+    "eff_any": 0.98,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "no flags",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det2_initial2.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det2_initial2 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-11-25",
+   "type": "cosmic_dream",
+   "title": "Repositioned long run 430/730: 95.9 % live area (95.88 % after accidentals), 322 of 1280 pads outside the denominator",
+   "runs": [
+    "det2_long_repos"
+   ],
+   "numbers": {
+    "eff": 0.959,
+    "eff_corr": 0.9588,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "source": "cosmic_bench_analysis/HANDOFF_det2_20261127_evening.md sec. 1",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det2_long_repos",
+   "date": "2026-11-25",
+   "type": "qa",
+   "title": "Standard QA det2_long_repos: 95.9% live area at 430/730 V [attention]",
+   "runs": [
+    "det2_long_repos"
+   ],
+   "numbers": {
+    "eff": 0.959,
+    "eff_any": 0.968,
+    "eff_corr": 0.9591,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "24 defective pads not attributed to the bench",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det2_long_repos.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det2_long_repos (2026-11-29 14:23)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-11-26",
+   "type": "defect_found",
+   "title": "Mesh trip at 01:07:36 (10 uA, sag to 110 V): ~10 MOhm resistive short; HV off 11:20",
+   "source": "cosmic_bench_analysis/p2_qa_config.py:805; cosmic_bench_analysis/HANDOFF_det2_efficiency_20261127.md:18",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-26",
+   "type": "defect_found",
+   "title": "Read-out defects found by hand: c9 top reversed, FEU 6 even 384-446 dead row, 13 dead-but-noisy pads, 8 shorted groups, 3 weak pads",
+   "details": "29 Nov: std_census finds all of them automatically; std_bench_channels attributes most to the bench (see bench page).",
+   "source": "cosmic_bench_analysis/HANDOFF_det2_efficiency_20261127.md sec. 2",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-26",
+   "type": "note_published",
+   "title": "CERN note: chasing det2's lost muons",
+   "links": [
+    {
+     "label": "note",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/2026-11-26-chasing-det2s-lost-muons-a-cosmic-bench-efficiency-investigation.html"
+    }
+   ],
+   "source": "cern-site",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-27",
+   "type": "analysis",
+   "title": "Audit: no-hit loss = small-pillar shadow on a 3.0 mm lattice (not the 4 mm Gerber)",
+   "links": [
+    {
+     "label": "audit",
+     "href": "https://github.com/akallitss/P2_basket_analysis/blob/main/cosmic_bench_analysis/AUDIT_det2_pillar_lattice_20261127.md"
+    }
+   ],
+   "source": "cosmic_bench_analysis/AUDIT_det2_pillar_lattice_20261127.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-27",
+   "type": "analysis",
+   "title": "Audit: drift gap 3.3-7 mm, 0.6 % water, amplification-gap rms ~6 um",
+   "links": [
+    {
+     "label": "audit",
+     "href": "https://github.com/akallitss/P2_basket_analysis/blob/main/cosmic_bench_analysis/AUDIT_det2_deformation_20261127.md"
+    },
+    {
+     "label": "CERN note",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/2026-11-27-how-det2-is-bent-reading-a-detectors-shape-from-its-pulses.html"
+    }
+   ],
+   "source": "cosmic_bench_analysis/AUDIT_det2_deformation_20261127.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-29",
+   "type": "analysis",
+   "title": "Audit: det2 with VMM and with DREAM (silent muons accounted for)",
+   "links": [
+    {
+     "label": "audit",
+     "href": "https://github.com/akallitss/P2_basket_analysis/blob/main/cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md"
+    }
+   ],
+   "source": "cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

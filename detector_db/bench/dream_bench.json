@@ -1,0 +1,30 @@
+{
+ "id": "dream_bench",
+ "name": "DREAM cosmic bench (Saclay)",
+ "description": "M3 telescope (4 planes) + 2 slots (P1 z~232, far slot z~702) read by DREAM FEUs; P2 chambers read by two FEUs = 8 of their 10 connectors per run.",
+ "events": [
+  {
+   "date": "2026-07-19",
+   "type": "other",
+   "title": "FEU 6 DREAM conn 7 even pins and FEU 7 conn 8 order healthy (det1_long5, det4_long2)",
+   "source": "std_bench_channels.py 2026-11-29",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-08",
+   "type": "defect_found",
+   "title": "FEU 6 DREAM conn 7: every even channel 384-446 dead (det5 c4 bot; det2 c5 bot in Nov)",
+   "details": "Broke between 19 Jul and 8 Sep. Was booked as a det2 connector-5 pin row on 26 Nov.",
+   "source": "std_bench_channels.py 2026-11-29",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-08",
+   "type": "defect_found",
+   "title": "FEU 7 DREAM conn 8 read in linear order (det5 \"c8 top\", det2 \"c9 top\")",
+   "details": "Declared order OK in all four July runs; flipped on every run since 8 Sep: a ribbon / adapter, not a chamber.",
+   "source": "std_bench_channels.py 2026-11-29",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

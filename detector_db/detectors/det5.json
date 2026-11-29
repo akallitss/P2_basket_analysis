@@ -1,0 +1,179 @@
+{
+ "id": "det5",
+ "name": "P2_5",
+ "aliases": {
+  "sps": "P2_IN (from 28 Jul)",
+  "vmm_stand": "P2_MID (from run 389)",
+  "other": "the CERN chamber"
+ },
+ "bulk": {
+  "site": "CERN",
+  "date": "2026-07",
+  "date_approx": true,
+  "people": "CERN workshop, ref 3717-A",
+  "mask": "CERN P2_Mask2.gbr (0.5 mm on 2 mm, 4.87 %)",
+  "notes": "CEA board and mesh. Exact date not recorded."
+ },
+ "geometry": {
+  "pillar_lattice": "no periodic shadow above 3.3 sigma (stage 41 finds only triangular lattices)",
+  "drift_gap": "6.0-6.75 mm (stage 58; no gas hypothesis fits 4 mm)",
+  "amplification_gap": "150 um design"
+ },
+ "status": {
+  "as_of": "2026-11-29",
+  "location": "VMM cosmic stand, P2_MID",
+  "state": "HV off",
+  "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md"
+ },
+ "known_issues": [
+  "drift gap 6.0-6.75 mm, not 4 mm",
+  "~35 sparks/h on the DREAM bench at 420/820 (Sep)",
+  "Kapton on the c4 adaptation card (stand); blind VMM 11 ch 27/23, VMM 9 ch 0/35, VMM 11 ch 52",
+  "c8 top \"flip\" on the DREAM bench is the bench (FEU 7 conn 8), not det5"
+ ],
+ "events": [
+  {
+   "date": "2026-07-01",
+   "type": "bulked",
+   "title": "Bulked at CERN (ref 3717-A) on a CEA board and mesh",
+   "date_approx": true,
+   "conflict": "day not recorded",
+   "source": "cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html slide 2; Cosmic_Bench_DAQ_Control/run_config.py",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-27",
+   "type": "status_change",
+   "title": "SPS: in at P2_IN in the evening access; HV cable broke",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:388, 450",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-28",
+   "type": "repair",
+   "title": "SPS: HV cable fixed (first HV ~10:00), drift frame modified for the old HV connection",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:456-459",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-30",
+   "type": "beam_test",
+   "title": "SPS P2_IN (DREAM then VMM): 94 % at 450/750 (still rising); 27 ns at 440/890",
+   "date_approx": true,
+   "location": "CERN SPS H4",
+   "numbers": {
+    "eff": 0.94
+   },
+   "source": "cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html slides 4, 9",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-08",
+   "type": "cosmic_dream",
+   "title": "DREAM bench P1 (z 246), connectors 1-8: alignment 420/670, mesh scan 420->350, drift scan 420->820",
+   "runs": [
+    "det5_initial1",
+    "det5_meshscan1",
+    "det5_driftscan1"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:613-694",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det5_initial1",
+   "date": "2026-09-08",
+   "type": "qa",
+   "title": "Standard QA det5_initial1: 87.6% live area at 420/670 V [attention]",
+   "runs": [
+    "det5_initial1"
+   ],
+   "numbers": {
+    "eff": 0.876,
+    "eff_any": 0.928,
+    "mesh_V": 420,
+    "drift_V": 670
+   },
+   "details": "live-area efficiency 87.6% < 95%; 1 validation FLAG(s)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det5_initial1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det5_initial1 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-09-09",
+   "type": "cosmic_dream",
+   "title": "12.3 h long run 420/820: 89 %, ~35 sparks/h",
+   "runs": [
+    "det5_long1"
+   ],
+   "numbers": {
+    "eff": 0.89,
+    "mesh_V": 420,
+    "drift_V": 820
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:651; cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html slides 6-7",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det5_long1",
+   "date": "2026-09-09",
+   "type": "qa",
+   "title": "Standard QA det5_long1: 87.4% live area at 420/820 V [attention]",
+   "runs": [
+    "det5_long1"
+   ],
+   "numbers": {
+    "eff": 0.874,
+    "eff_any": 0.925,
+    "eff_corr": 0.9173,
+    "mesh_V": 420,
+    "drift_V": 820
+   },
+   "details": "live-area efficiency 87.4% < 95%; 25 defective pads not attributed to the bench; 2 validation FLAG(s); 35.2 sparks / h",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det5_long1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det5_long1 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-11-23",
+   "type": "cosmic_vmm",
+   "title": "Stand: 17.0-17.3 % silent",
+   "numbers": {
+    "silent": 0.172
+   },
+   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-23",
+   "type": "status_change",
+   "title": "VMM stand P2_MID at 430/730; Kapton on the c4 adaptation card",
+   "location": "Saclay VMM stand",
+   "source": "cosmic_vmm_analysis/run_metadata_corrections.json; cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10a-b",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-24",
+   "type": "status_change",
+   "title": "Read-out swap (VMM 14-19); Kapton redone on card H8",
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-28",
+   "type": "analysis",
+   "title": "Drift gap 6.0-6.75 mm (stage 58); ~1.5 % water in September",
+   "source": "cosmic_bench_analysis/AUDIT_det2_deformation_20261127.md sec. 20",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

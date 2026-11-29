@@ -1,0 +1,340 @@
+{
+ "id": "det1",
+ "name": "P2_1",
+ "aliases": {
+  "sps": "P2_MID",
+  "vmm_stand": "P2_OUT",
+  "dream_bench": "P2_1"
+ },
+ "bulk": {
+  "site": "Saclay",
+  "date": "2026-06-10",
+  "date_conflict": "RND says 10/06, run_config says Bulked at 11-6-26",
+  "people": "Alex+Arnaud",
+  "tension_N_per_cm": "~12",
+  "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
+  "notes": "Frame gluing not aligned with the board (frame footprint on the mesh). Sparks at 650 V in air."
+ },
+ "geometry": {
+  "pillar_lattice": "3.0 mm measured (det1_long5, 8 sigma)",
+  "drift_gap": "3.5-4.7 mm, flat (stage 49)",
+  "amplification_gap": "150 um design; rms <~14 um (all-gap limit)"
+ },
+ "status": {
+  "as_of": "2026-11-29",
+  "location": "VMM cosmic stand, P2_OUT (read by VMM 8-13 since 24 Nov)",
+  "state": "HV and LV off since 25 Nov 07:42",
+  "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0"
+ },
+ "known_issues": [
+  "mesh-HV contact (repaired July)",
+  "Kapton on connector 3 top (26 Jul) and one side of connector 5 (1 Aug)",
+  "connector 2 reads nothing with the July far-slot cabling (bench FEU 6 conn 1/2 work with det2 in Nov: chamber or that cable)"
+ ],
+ "events": [
+  {
+   "date": "2026-06-10",
+   "type": "bulked",
+   "title": "Bulked at Saclay (Alex+Arnaud), ~12 N/cm",
+   "conflict": "10 Jun (RND) vs 11 Jun (run_config description)",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10; Cosmic_Bench_DAQ_Control/run_config.py",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-06-25",
+   "type": "other",
+   "title": "First pedestal test on the DREAM bench",
+   "source": "Cosmic_Bench_DAQ_Control 0b47497",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-06-28",
+   "type": "cosmic_dream",
+   "title": "First overnight run at P1 with mx17_3, 420/600 V",
+   "runs": [
+    "mx17_det3_p2_det1_overnight_6-27-26"
+   ],
+   "source": "run_config.json of that run",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-06-30",
+   "type": "cosmic_dream",
+   "title": "24 h long run 420/600, P1, connector 10 off: 54 % (intermittent)",
+   "runs": [
+    "det1_long"
+   ],
+   "numbers": {
+    "eff": 0.54,
+    "mesh_V": 420,
+    "drift_V": 600
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:394; data/Cosmic_Bench/Analysis/DET1_EFFICIENCY.md sec. 2.1",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det1_long",
+   "date": "2026-06-30",
+   "type": "qa",
+   "title": "Standard QA det1_long: 54.0% live area at 420/600 V [attention]",
+   "runs": [
+    "det1_long"
+   ],
+   "numbers": {
+    "eff": 0.54,
+    "eff_any": 0.645,
+    "mesh_V": 420,
+    "drift_V": 600
+   },
+   "details": "live-area efficiency 54.0% < 95%; 3 validation FLAG(s)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det1_long.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det1_long (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-07-01",
+   "type": "defect_found",
+   "title": "Mesh-HV contact failing (arcing, intermittent from 1 Jul)",
+   "source": "reports/det_lifetime_autopsy_2026-07/det_lifetime_autopsy.tex:46, 410-439",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-02",
+   "type": "cosmic_dream",
+   "title": "Mesh HV scan 345-420 V, drift = mesh + 180 V",
+   "runs": [
+    "det1_hvscan"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:966",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-03",
+   "type": "cosmic_dream",
+   "title": "14 h run 440/600: 3.5 %",
+   "runs": [
+    "det1_long2"
+   ],
+   "numbers": {
+    "eff": 0.035
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:404",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-07",
+   "type": "cosmic_dream",
+   "title": "10 h run 440/600: 11.5-16 %",
+   "runs": [
+    "det1_long3"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:414",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-08",
+   "type": "hv_training",
+   "title": "HV training with det2 (mesh 500 / drift 550 V)",
+   "source": "Cosmic_Bench_DAQ_Control c017c8c",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-09",
+   "type": "cosmic_dream",
+   "title": "Run with det2, det1 at P1 430/600 10 h + mesh scan: not responding (3.6 %)",
+   "runs": [
+    "det1_long4",
+    "det1_hvscan2"
+   ],
+   "numbers": {
+    "eff": 0.036
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:425, 452; data/Cosmic_Bench/Analysis/DET1_EFFICIENCY.md:61",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-12",
+   "type": "note_published",
+   "title": "Bench report and intermittency note",
+   "source": "commits 24c1642, e53a743",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-15",
+   "type": "repair",
+   "title": "Mesh-HV contact redone",
+   "date_approx": true,
+   "details": "Exact date not recorded; between 10 and 19 Jul (\"repaired det1\" first logged 19 Jul).",
+   "source": "cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slide 13; commit 802e5e8",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-19",
+   "type": "cosmic_dream",
+   "title": "Back on the DREAM bench at the far slot (z 702), connectors 2-9: initial 94.7 %, mesh + drift scans, 24 h long run 415/615: 93.4 % / 96.8 % any pad",
+   "runs": [
+    "det1_initial1",
+    "det1_meshscan1",
+    "det1_driftscan2",
+    "det1_long5"
+   ],
+   "numbers": {
+    "eff": 0.934,
+    "eff_any": 0.968,
+    "mesh_V": 415,
+    "drift_V": 615
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:568-621, 855-874; data/Cosmic_Bench/Analysis/DET1_EFFICIENCY.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det1_long5",
+   "date": "2026-07-19",
+   "type": "qa",
+   "title": "Standard QA det1_long5: 93.4% live area at 415/615 V [attention]",
+   "runs": [
+    "det1_long5"
+   ],
+   "numbers": {
+    "eff": 0.934,
+    "eff_any": 0.968,
+    "eff_corr": 0.9617,
+    "mesh_V": 415,
+    "drift_V": 615
+   },
+   "details": "live-area efficiency 93.4% < 95%; 1 validation FLAG(s); 5.7 sparks / h",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det1_long5.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det1_long5 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "id": "qa:det1_initial1",
+   "date": "2026-07-19",
+   "type": "qa",
+   "title": "Standard QA det1_initial1: 94.7% live area at 430/740 V [attention]",
+   "runs": [
+    "det1_initial1"
+   ],
+   "numbers": {
+    "eff": 0.947,
+    "eff_any": 0.981,
+    "mesh_V": 430,
+    "drift_V": 740
+   },
+   "details": "live-area efficiency 94.7% < 95%; 6.3 sparks / h",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det1_initial1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det1_initial1 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-07-22",
+   "type": "beam_test",
+   "title": "SPS H4: station P2_MID for the whole test",
+   "location": "CERN SPS H4",
+   "source": "sps_beam_analysis/chamber_history.py:30; sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:458",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-25",
+   "type": "defect_found",
+   "title": "SPS: MID mesh hard short (10 uA, sag to ~195 V), trip",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:309-312",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-26",
+   "type": "repair",
+   "title": "SPS: connector 3 top caused overcurrent, covered with Kapton; back to 450 V by Sunday night",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:316, 329, 339, 359",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-28",
+   "type": "beam_test",
+   "title": "SPS result: 96 % at 450/700, 97 % at drift >= 800 V; time resolution 16-17 ns",
+   "date_approx": true,
+   "numbers": {
+    "eff": 0.96
+   },
+   "source": "cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slides 4, 12",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-08-01",
+   "type": "repair",
+   "title": "SPS: connector 5 back connector tripped the chamber, one side masked with Kapton",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md (Sat 01/08)",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-09",
+   "type": "xray_fe55",
+   "title": "Fe55 on the Saclay VMM bench, hybrids on connectors 2-8, 420/750 V",
+   "source": "fe55_analysis/setups/fe55_det1_2026.yaml",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-29",
+   "type": "xray_fe55",
+   "title": "Cable-length study (Hitachi vs Samtec), Fe55, 400-420/750 V",
+   "date_approx": true,
+   "links": [
+    {
+     "label": "note",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/unlisted/2026-10-07-cable-length-and-edge-channels-pulser-bench-vs-fe55.html"
+    }
+   ],
+   "conflict": "chamber not named in the files; det1 probable",
+   "source": "cable_length/cable_length_study.py:1-30",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-22",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_OUT (VMM 14-19), 410/710 V",
+   "location": "Saclay VMM stand",
+   "source": "DAQ_Control_VMM_Beam/docs/HANDOFF_COSMIC_THRESHOLD_SCAN.md:30-36",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-17",
+   "type": "defect_found",
+   "title": "Stand: OUT mesh discharge (sag to 404 V, 4.8 uA), off 03:06-03:51, more sags 05:11, 05:55",
+   "source": "DAQ_Control_VMM_Beam/docs/HANDOFF_FAST_RATESCAN.md:367-413",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-19",
+   "type": "cosmic_vmm",
+   "title": "Stand REF runs: 87.8 % found / 8.4 % silent",
+   "numbers": {
+    "found": 0.878,
+    "silent": 0.084
+   },
+   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-24",
+   "type": "status_change",
+   "title": "Read by VMM 8-13 after the MID<->OUT read-out swap",
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0-1",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

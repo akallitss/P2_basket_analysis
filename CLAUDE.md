@@ -200,3 +200,21 @@ Source: `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`. Read it b
   `det2_audit_ntuple.py` exist (`.../Analysis/det2/vmm_stand_audit_20261129/ntuple|wk2/ntuple|det5/ntuple`,
   `det2_audit_lib.load`). New runs: one HTCondor job per run (`det2_audit_ntuple_job.sh`); a job that dies on
   "No such file" for a file that exists on EOS is a transient, resubmit it.
+
+## 9. Standard chamber QA and the detector database (29 Nov 2026)
+
+Source: `PLAN_detector_qa_and_db.md`, `cosmic_bench_analysis/STAGES.md`, `detector_db/README.md`.
+
+- A new chamber goes through `cosmic_bench_analysis/run_standard_qa.sh` (register the run with `detector_db/p2db.py
+  register-run`, `--census-only` first, `p2db accept-defects`, full run, `p2db ingest-qa`, `p2db build-site`). Do not
+  hand-write a Python RUNS entry for it, and do not read defects off plots: `std_census.py` finds dead / weak / noisy /
+  hot pads, shorted groups and flipped or moved connector halves from the data with no hand config.
+- A defect seen through a FEU channel can be the bench's. Before booking a defect on a chamber (or asking for a
+  repair), check `<Analysis>/_bench_dream/README.md` (`std_bench_channels.py`): a FEU channel bad on two chambers is
+  the bench; the same pad bad through two FEU channels is the chamber. The det2 "connector 5 pin row" and "c9 top
+  flip" of 26 Nov are bench channels (FEU 6 conn 7, FEU 7 conn 8), bad since between 19 Jul and 8 Sep.
+- Only runs where the chamber responds (median half response >= 0.7) vote on the attribution; rate is judged against
+  the neighbouring pads (the M3 acceptance makes edge pads fire less without being bad).
+- The bench reads 8 of 10 connectors per run; say which ones next to any whole-chamber statement.
+- New stages of the standard procedure carry the `std_` prefix; numbered stages are studies.
+- The database is the place for history: add events with `p2db add-event` (with a source), never by editing the site.

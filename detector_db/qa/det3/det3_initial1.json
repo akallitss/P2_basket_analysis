@@ -1,0 +1,223 @@
+{
+ "schema": "p2-std-qa/1",
+ "made": "2026-11-29 14:22",
+ "code": {
+  "commit": "69809f1",
+  "dirty": false
+ },
+ "run_key": "det3_initial1",
+ "det": "det3",
+ "det_name": "P2_3",
+ "run": "p2_det3_mesh_scan_det4_initial_7-16-26",
+ "sub_run": "initial_run_det3_420_820_det4_430_830",
+ "out_base": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830",
+ "operating_point": {
+  "source": "/media/ak271430/LaCie/Extras/Physics/Post-Doc-Saclay/data/Cosmic_Bench/p2_det3_mesh_scan_det4_initial_7-16-26/run_config.json",
+  "gas": "Ar/Iso 95/5",
+  "start_time": "2026-07-16 19:42:46",
+  "description": "Bulked at 25-6-26 by Alex+Enzo. Mesh wall insulation cured 2 x 10 min (half of the lamps available for each cure).",
+  "bulked_from": "Alex+Enzo",
+  "slot_z_nominal": 702,
+  "mesh_V": 420,
+  "drift_V": 820,
+  "run_time_min": 120,
+  "drift_field_V_per_cm_nominal_gap": 1000.0
+ },
+ "settings": {
+  "profile": "historical",
+  "alignment_fit": "plain least squares",
+  "plane_z_mm": 702.0,
+  "match_r_mm": 40.0,
+  "active_r_mm": 8.4,
+  "dead_guard_mm": 0.0,
+  "edge_guard_mm": null,
+  "cluster_link_mm": 20.0,
+  "drift_gap_mm_assumed": 4.0,
+  "mask_gerber": "P2_BASKET-Mask_M2_V1.gbr",
+  "pillar_lattice": "NOT measured -- pillar overlays use the Gerber",
+  "t_window_h": [
+   null,
+   null
+  ],
+  "min_amp": 0.0,
+  "hot_pad_ratio": 5.0,
+  "dead_connectors": [
+   1,
+   8,
+   9,
+   10
+  ],
+  "n_dead_channels": 0,
+  "n_shorted_channels": 0,
+  "strategy_overrides": {},
+  "m3_cut": {
+   "chi2": 5.0,
+   "min_nclus": 3
+  },
+  "spark_channel": "1:2",
+  "burst_npads": 20
+ },
+ "denominator": {
+  "n_pads_total": 1280,
+  "n_wired": 768,
+  "n_live": 767,
+  "n_excluded": 513,
+  "excluded_fraction": 0.4008,
+  "n_excluded_wired": 1,
+  "excluded_wired_fraction": 0.0013,
+  "connectors_read": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "connectors_declared_dead": []
+ },
+ "efficiency": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/06_efficiency/efficiency_summary_without_connectors_1_8_9_10_spark_vetoed.txt",
+  "match_r_mm": 40.0,
+  "eff_within": 0.86,
+  "eff_any_pad": 0.889,
+  "rays_total": 17746,
+  "rays_active": 9604,
+  "fired_not_reco": 0.029,
+  "no_hit": 0.111,
+  "rotation_deg": 91.77,
+  "scale": 0.955,
+  "fit_rmse_mm": 43.7,
+  "median_residual_mm": 7.8,
+  "eff_vs_time_range": [
+   80.4,
+   90.8
+  ]
+ },
+ "validation": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/12_validation/validation_summary_without_connectors_1_8_9_10_spark_vetoed.txt",
+  "n_flags": 0,
+  "n_tests": 7,
+  "core_sigma_mm": [
+   5.6,
+   5.8
+  ],
+  "flags": []
+ },
+ "sparks": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/07_hv_spark_qa/spark_qa_summary_without_connectors_1_8_9_10.txt",
+  "run_h": 2.02,
+  "n": 0,
+  "per_h": 0.0,
+  "vetoed_fraction": 0.0,
+  "peak_imon_uA": null
+ },
+ "pedestal": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/09_pedestal_qa/pedestal_qa_summary_without_connectors_1_8_9_10.txt",
+  "rms_median": 5.63,
+  "rms_p90": 5.93,
+  "rms_max": 15.68,
+  "threshold_median": 28.2,
+  "n_noisy": 1,
+  "n_inflated": 1
+ },
+ "occupancy": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/05_detector_deep_qa/deep_qa_summary_without_connectors_1_8_9_10_spark_vetoed.txt",
+  "hits_per_event": 2.1,
+  "frac_gt10_pads": 0.0127,
+  "dropouts": false
+ },
+ "census": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/std_census/summary.json",
+  "status": "ok",
+  "counts": {
+   "ok_no_tracks": 748,
+   "unwired": 512,
+   "ok": 19,
+   "hot": 1
+  },
+  "n_wired_pads": 768,
+  "dead_connectors": [],
+  "n_dead_channels": 0,
+  "n_shorted_groups": 0,
+  "strategy_overrides": {},
+  "cabling_moved": [],
+  "hot_pads": [
+   510
+  ],
+  "weak_pads": [],
+  "alignment": {
+   "plane_z": 710.0,
+   "plane_z_configured": 702.0,
+   "rotation_deg": 91.70412,
+   "scale": 0.99964,
+   "rms_trimmed": 5.21668,
+   "n_used": 8386
+  },
+  "defects_proposed": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/std_census/defects_proposed.json",
+  "compare_config": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/std_census/compare_config.txt"
+ },
+ "attribution": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/std_census/attribution.json",
+  "counts": {
+   "bench": 1
+  },
+  "halves": [],
+  "shorted": []
+ },
+ "figures": {
+  "census": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/std_census/census.png",
+  "efficiency_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/06_efficiency/efficiency_map_sliding_without_connectors_1_8_9_10_spark_vetoed.png",
+  "efficiency_vs_time": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/06_efficiency/efficiency_vs_time_without_connectors_1_8_9_10.png",
+  "hitmap": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/05_detector_deep_qa/centroid_hitmap_without_connectors_1_8_9_10_spark_vetoed.png",
+  "map_validation": [
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/02_map_validation/dead_pad_map_without_connectors_1_8_9_10_spark_vetoed.png",
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/02_map_validation/pad_amplitude_without_connectors_1_8_9_10_spark_vetoed.png",
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/02_map_validation/pad_occupancy_without_connectors_1_8_9_10_spark_vetoed.png"
+  ],
+  "timing_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/19_timing_surface/timing_map_sliding_without_connectors_1_8_9_10_spark_vetoed.png",
+  "sparks": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/07_hv_spark_qa/hv_current_vmon_timeline_without_connectors_1_8_9_10.png",
+  "pedestal": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/09_pedestal_qa/pedestal_mean_map_without_connectors_1_8_9_10.png",
+  "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26/initial_run_det3_420_820_det4_430_830/12_validation/validation_alignment_without_connectors_1_8_9_10_spark_vetoed.png"
+ },
+ "reports": [
+  "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26_final_qa.pdf"
+ ],
+ "flags": [
+  "live-area efficiency 86.0% < 95%"
+ ],
+ "flag_rules": {
+  "eff_live_min": 0.95,
+  "excluded_pads_max": 0.1,
+  "chamber_defect_pads_max": 0.02,
+  "validation_flags_max": 0,
+  "sparks_per_h_max": 5.0,
+  "ped_rms_median_max": 8.0
+ },
+ "missing": [
+  "34_clustering_matching (accidental subtraction, pointing)"
+ ],
+ "verdict": "attention",
+ "attribution_channels": [
+  {
+   "feu": 6,
+   "channel": 321,
+   "channel_id": 510,
+   "cls": "hot",
+   "attribution": "bench"
+  }
+ ],
+ "ingested": "2026-11-29 14:29",
+ "thumbs": {
+  "census": "det3_initial1/census.jpg",
+  "efficiency_map": "det3_initial1/efficiency_map.jpg",
+  "efficiency_vs_time": "det3_initial1/efficiency_vs_time.jpg",
+  "hitmap": "det3_initial1/hitmap.jpg",
+  "map_validation_0": "det3_initial1/map_validation_0.jpg",
+  "map_validation_1": "det3_initial1/map_validation_1.jpg",
+  "map_validation_2": "det3_initial1/map_validation_2.jpg",
+  "timing_map": "det3_initial1/timing_map.jpg",
+  "sparks": "det3_initial1/sparks.jpg",
+  "pedestal": "det3_initial1/pedestal.jpg",
+  "validation": "det3_initial1/validation.jpg"
+ }
+}

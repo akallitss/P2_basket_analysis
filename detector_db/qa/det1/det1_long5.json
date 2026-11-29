@@ -1,0 +1,397 @@
+{
+ "schema": "p2-std-qa/1",
+ "made": "2026-11-29 14:22",
+ "code": {
+  "commit": "69809f1",
+  "dirty": false
+ },
+ "run_key": "det1_long5",
+ "det": "det1",
+ "det_name": "P2_1",
+ "run": "p2_det1_long_run_efficiency_7-19-26",
+ "sub_run": "long_run_det1_415_615",
+ "out_base": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615",
+ "operating_point": {
+  "source": "/media/ak271430/LaCie/Extras/Physics/Post-Doc-Saclay/data/Cosmic_Bench/p2_det1_long_run_efficiency_7-19-26/run_config.json",
+  "gas": "Ar/Iso 95/5",
+  "start_time": "2026-07-19 19:24:30",
+  "description": "Bulked at 11-6-26  with footprint on the mesh from the frame gluing",
+  "bulked_from": "Alex+Arnaud",
+  "slot_z_nominal": 702,
+  "mesh_V": 415,
+  "drift_V": 615,
+  "run_time_min": 1440,
+  "drift_field_V_per_cm_nominal_gap": 500.0
+ },
+ "settings": {
+  "profile": "historical",
+  "alignment_fit": "plain least squares",
+  "plane_z_mm": 702.0,
+  "match_r_mm": 40.0,
+  "active_r_mm": 8.4,
+  "dead_guard_mm": 0.0,
+  "edge_guard_mm": null,
+  "cluster_link_mm": 20.0,
+  "drift_gap_mm_assumed": 4.0,
+  "mask_gerber": "P2_BASKET-Mask_M2_V1.gbr",
+  "pillar_lattice": "measured (stage 41): /local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/41_pillar_lattice/summary.txt",
+  "t_window_h": [
+   null,
+   null
+  ],
+  "min_amp": 0.0,
+  "hot_pad_ratio": 5.0,
+  "dead_connectors": [
+   1,
+   2,
+   10
+  ],
+  "n_dead_channels": 0,
+  "n_shorted_channels": 0,
+  "strategy_overrides": {},
+  "m3_cut": {
+   "chi2": 5.0,
+   "min_nclus": 3
+  },
+  "spark_channel": "1:2",
+  "burst_npads": 20
+ },
+ "denominator": {
+  "n_pads_total": 1280,
+  "n_wired": 896,
+  "n_live": 896,
+  "n_excluded": 384,
+  "excluded_fraction": 0.3,
+  "n_excluded_wired": 0,
+  "excluded_wired_fraction": 0.0,
+  "connectors_read": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "connectors_declared_dead": [
+   2
+  ]
+ },
+ "efficiency": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/06_efficiency/efficiency_summary_without_connectors_1_2_10_spark_vetoed.txt",
+  "match_r_mm": 40.0,
+  "eff_within": 0.934,
+  "eff_any_pad": 0.968,
+  "rays_total": 149969,
+  "rays_active": 106018,
+  "fired_not_reco": 0.034,
+  "no_hit": 0.032,
+  "rotation_deg": 89.25,
+  "scale": 0.974,
+  "fit_rmse_mm": 37.4,
+  "median_residual_mm": 5.8,
+  "eff_vs_time_range": [
+   85.6,
+   95.1
+  ]
+ },
+ "accidentals": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/34_clustering_matching/summary.txt",
+  "n": 99832,
+  "eff": 0.9621,
+  "accidental_rate": 0.0112,
+  "eff_corrected": 0.9617
+ },
+ "pointing_sigma_mm": 0.96,
+ "alignment_robust": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/34_clustering_matching/summary.txt",
+  "plane_z": 709.26,
+  "scale": 1.0
+ },
+ "validation": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/12_validation/validation_summary_without_connectors_1_2_10_spark_vetoed.txt",
+  "n_flags": 1,
+  "n_tests": 7,
+  "core_sigma_mm": [
+   4.7,
+   4.7
+  ],
+  "flags": [
+   "odd/even stability"
+  ]
+ },
+ "sparks": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/07_hv_spark_qa/spark_qa_summary_without_connectors_1_2_10.txt",
+  "run_h": 15.57,
+  "n": 88,
+  "per_h": 5.7,
+  "vetoed_fraction": 0.025,
+  "peak_imon_uA": 10.0
+ },
+ "pedestal": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/09_pedestal_qa/pedestal_qa_summary_without_connectors_1_2_10.txt",
+  "rms_median": 5.67,
+  "rms_p90": 5.94,
+  "rms_max": 13.38,
+  "threshold_median": 28.3,
+  "n_noisy": 0,
+  "n_inflated": 6
+ },
+ "occupancy": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/05_detector_deep_qa/deep_qa_summary_without_connectors_1_2_10_spark_vetoed.txt",
+  "hits_per_event": 2.45,
+  "frac_gt10_pads": 0.0149,
+  "dropouts": false
+ },
+ "census": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/std_census/summary.json",
+  "status": "ok",
+  "counts": {
+   "ok": 807,
+   "unwired": 256,
+   "silent": 119,
+   "ok_no_tracks": 74,
+   "hot": 7,
+   "dead_noisy": 6,
+   "weak": 4,
+   "shorted": 4,
+   "dead_low_rate": 3
+  },
+  "n_wired_pads": 1024,
+  "dead_connectors": [
+   2
+  ],
+  "n_dead_channels": 1,
+  "n_shorted_groups": 2,
+  "strategy_overrides": {},
+  "cabling_moved": [],
+  "hot_pads": [
+   510,
+   702,
+   705,
+   1024,
+   1025,
+   1086,
+   1089
+  ],
+  "weak_pads": [
+   {
+    "channel_id": 327,
+    "feu": 6,
+    "channel": 248,
+    "resp": 0.244
+   },
+   {
+    "channel_id": 631,
+    "feu": 6,
+    "channel": 456,
+    "resp": 0.352
+   },
+   {
+    "channel_id": 635,
+    "feu": 6,
+    "channel": 452,
+    "resp": 0.392
+   },
+   {
+    "channel_id": 954,
+    "feu": 7,
+    "channel": 261,
+    "resp": 0.302
+   }
+  ],
+  "alignment": {
+   "plane_z": 710.0,
+   "plane_z_configured": 702.0,
+   "rotation_deg": 89.24426,
+   "scale": 0.99952,
+   "rms_trimmed": 5.13313,
+   "n_used": 82056
+  },
+  "defects_proposed": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/std_census/defects_proposed.json",
+  "compare_config": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/std_census/compare_config.txt"
+ },
+ "attribution": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/std_census/attribution.json",
+  "counts": {
+   "bench": 8,
+   "open": 8
+  },
+  "halves": [],
+  "shorted": [
+   {
+    "members": "7:75 7:77",
+    "verdict": "chamber"
+   },
+   {
+    "members": "7:320 7:322",
+    "verdict": "chamber"
+   }
+  ]
+ },
+ "figures": {
+  "census": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/std_census/census.png",
+  "efficiency_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/06_efficiency/efficiency_map_sliding_without_connectors_1_2_10_spark_vetoed.png",
+  "efficiency_vs_time": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/06_efficiency/efficiency_vs_time_without_connectors_1_2_10.png",
+  "hitmap": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/05_detector_deep_qa/centroid_hitmap_without_connectors_1_2_10_spark_vetoed.png",
+  "map_validation": [
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/02_map_validation/dead_pad_map_without_connectors_1_2_10_spark_vetoed.png",
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/02_map_validation/pad_amplitude_without_connectors_1_2_10_spark_vetoed.png",
+   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/02_map_validation/pad_occupancy_without_connectors_1_2_10_spark_vetoed.png"
+  ],
+  "timing_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/19_timing_surface/timing_map_sliding_without_connectors_1_2_10_spark_vetoed.png",
+  "sparks": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/07_hv_spark_qa/hv_current_vmon_timeline_without_connectors_1_2_10.png",
+  "pedestal": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/09_pedestal_qa/pedestal_mean_map_without_connectors_1_2_10.png",
+  "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/12_validation/validation_alignment_without_connectors_1_2_10_spark_vetoed.png",
+  "drift_gap_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/long_run_det1_415_615/49_deform_decomposition/consistency.png"
+ },
+ "reports": [
+  "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26_final_qa.pdf",
+  "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26_post_drop_final_qa.pdf",
+  "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26_pre_drop_final_qa.pdf"
+ ],
+ "flags": [
+  "live-area efficiency 93.4% < 95%",
+  "1 validation FLAG(s)",
+  "5.7 sparks / h"
+ ],
+ "flag_rules": {
+  "eff_live_min": 0.95,
+  "excluded_pads_max": 0.1,
+  "chamber_defect_pads_max": 0.02,
+  "validation_flags_max": 0,
+  "sparks_per_h_max": 5.0,
+  "ped_rms_median_max": 8.0
+ },
+ "missing": [],
+ "verdict": "attention",
+ "attribution_channels": [
+  {
+   "feu": 6,
+   "channel": 248,
+   "channel_id": 327,
+   "cls": "weak",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
+   "channel": 321,
+   "channel_id": 510,
+   "cls": "hot",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
+   "channel": 510,
+   "channel_id": 577,
+   "cls": "dead_noisy",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
+   "channel": 456,
+   "channel_id": 631,
+   "cls": "weak",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
+   "channel": 452,
+   "channel_id": 635,
+   "cls": "weak",
+   "attribution": "bench"
+  },
+  {
+   "feu": 7,
+   "channel": 1,
+   "channel_id": 702,
+   "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 126,
+   "channel_id": 705,
+   "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 77,
+   "channel_id": 754,
+   "cls": "shorted",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 75,
+   "channel_id": 756,
+   "cls": "shorted",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 261,
+   "channel_id": 954,
+   "cls": "weak",
+   "attribution": "bench"
+  },
+  {
+   "feu": 7,
+   "channel": 322,
+   "channel_id": 1021,
+   "cls": "shorted",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 320,
+   "channel_id": 1023,
+   "cls": "shorted",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 447,
+   "channel_id": 1024,
+   "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 446,
+   "channel_id": 1025,
+   "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 385,
+   "channel_id": 1086,
+   "cls": "hot",
+   "attribution": "bench"
+  },
+  {
+   "feu": 7,
+   "channel": 510,
+   "channel_id": 1089,
+   "cls": "hot",
+   "attribution": "bench"
+  }
+ ],
+ "ingested": "2026-11-29 14:29",
+ "thumbs": {
+  "census": "det1_long5/census.jpg",
+  "efficiency_map": "det1_long5/efficiency_map.jpg",
+  "efficiency_vs_time": "det1_long5/efficiency_vs_time.jpg",
+  "hitmap": "det1_long5/hitmap.jpg",
+  "map_validation_0": "det1_long5/map_validation_0.jpg",
+  "map_validation_1": "det1_long5/map_validation_1.jpg",
+  "map_validation_2": "det1_long5/map_validation_2.jpg",
+  "timing_map": "det1_long5/timing_map.jpg",
+  "sparks": "det1_long5/sparks.jpg",
+  "pedestal": "det1_long5/pedestal.jpg",
+  "validation": "det1_long5/validation.jpg",
+  "drift_gap_map": "det1_long5/drift_gap_map.jpg"
+ }
+}

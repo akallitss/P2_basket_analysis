@@ -1,0 +1,171 @@
+{
+ "id": "det3",
+ "name": "P2_3",
+ "aliases": {
+  "sps": "P2_OUT",
+  "vmm_stand": "P2_IN",
+  "dream_bench": "P2_3"
+ },
+ "bulk": {
+  "site": "Saclay",
+  "date": "2026-07-02",
+  "date_conflict": "run_config description says 25-6-26 (probably a copy error)",
+  "people": "Alex+Enzo",
+  "tension_N_per_cm": "12 (~11)",
+  "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
+  "notes": "Evacuation line; wall cured 2 x 10 min (half the UV lamps); 2 days at ~850 V in air with sparks. Finished 15 Jul."
+ },
+ "geometry": {
+  "pillar_lattice": "not measured",
+  "drift_gap": "not measured"
+ },
+ "status": {
+  "as_of": "2026-11-29",
+  "location": "VMM cosmic stand, P2_IN",
+  "state": "HV off",
+  "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md"
+ },
+ "known_issues": [
+  "drift HV contact (replaced for the beam)",
+  "noisy pad 510 (DREAM bench)",
+  "occasional mesh discharges at high drift field (SPS)"
+ ],
+ "events": [
+  {
+   "date": "2026-07-01",
+   "type": "other",
+   "title": "Bulk postponed one day (mesh came off the new frame)",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-02",
+   "type": "bulked",
+   "title": "Bulked at Saclay (Alex+Enzo), ~12 N/cm, evacuation line",
+   "conflict": "run_config says 25-6-26",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-15",
+   "type": "other",
+   "title": "Finished (window, connectors)",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-16",
+   "type": "cosmic_dream",
+   "title": "Drift scan with det4, far slot: zero field 9.9 %, plateau 93 %; noisy pad 510",
+   "runs": [
+    "det3_driftscan1"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:521, 910; data/Cosmic_Bench/Analysis/DET3_EFFICIENCY.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-16",
+   "type": "cosmic_dream",
+   "title": "Initial run 420/820 (90.6 -> 81.0 % in 2 h), mesh scan 420->345",
+   "runs": [
+    "det3_initial1",
+    "det3_meshscan1"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:521-535",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-16",
+   "type": "defect_found",
+   "title": "Chamber dies over ~4 h",
+   "conflict": "gas / water front (autopsy 19 Jul) vs drift-electrode HV contact (feedback deck, roadmap)",
+   "source": "reports/det_lifetime_autopsy_2026-07/det_lifetime_autopsy.tex:44, 340-352; cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slide 13",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det3_initial1",
+   "date": "2026-07-16",
+   "type": "qa",
+   "title": "Standard QA det3_initial1: 86.0% live area at 420/820 V [attention]",
+   "runs": [
+    "det3_initial1"
+   ],
+   "numbers": {
+    "eff": 0.86,
+    "eff_any": 0.889,
+    "mesh_V": 420,
+    "drift_V": 820
+   },
+   "details": "live-area efficiency 86.0% < 95%",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det3_initial1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det3_initial1 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-07-17",
+   "type": "cosmic_dream",
+   "title": "10 h final run 420/820: dead (3.5 %)",
+   "runs": [
+    "det3_final1"
+   ],
+   "numbers": {
+    "eff": 0.035
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:550",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-18",
+   "type": "xray_fe55",
+   "title": "Fe55 mesh scan on the banco bench (FEU 4), 510->455 V",
+   "runs": [
+    "det3_fe55scan1"
+   ],
+   "conflict": "chamber identity disputed (see det2 entry)",
+   "source": "cosmic_bench_analysis/p2_qa_config.py:955",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-22",
+   "type": "beam_test",
+   "title": "SPS: P2_OUT for the whole test with a new drift HV contact: 95 % at 450/700, 97 % at drift >= 800; 18 ns",
+   "location": "CERN SPS H4",
+   "numbers": {
+    "eff": 0.95
+   },
+   "source": "sps_beam_analysis/chamber_history.py:30; cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-27",
+   "type": "defect_found",
+   "title": "Occasional mesh discharges at high drift field (up to 0.47 uA)",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:443",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-22",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_IN (VMM 2-7), 410/710 then 420/720; c3/c5 top read linear",
+   "location": "Saclay VMM stand",
+   "source": "DAQ_Control_VMM_Beam/docs/HANDOFF_COSMIC_THRESHOLD_SCAN.md:34; cosmic_vmm_analysis/run_metadata_corrections.json; cosmic_vmm_analysis/README.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-19",
+   "type": "cosmic_vmm",
+   "title": "Stand REF runs: 85.2 % found / 9.4 % silent",
+   "numbers": {
+    "found": 0.852,
+    "silent": 0.094
+   },
+   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

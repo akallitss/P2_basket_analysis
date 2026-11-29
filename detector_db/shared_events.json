@@ -1,0 +1,125 @@
+{
+ "events": [
+  {
+   "date": "2026-04-22",
+   "type": "inspection",
+   "title": "Boards and mask pattern checked under the microscope",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 4",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-05-04",
+   "type": "other",
+   "title": "Bulk-lab start-up: 9 dummy bulks, 8 failed (stainless-steel frames); steel frames from 25 Jun",
+   "details": "Dummy bulks 4 May - 18 Jun.",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slides 7-9",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-20",
+   "type": "other",
+   "title": "Chambers mounted and cabled for the SPS; left for CERN on 21 Jul",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 13",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-22",
+   "type": "beam_test",
+   "title": "SPS H4 beam test starts (DREAM, Ar/CO2/iC4H10 93/5/2), connectors 4-7 read",
+   "location": "CERN SPS H4",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:13-25, 177-179",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-29",
+   "type": "beam_test",
+   "title": "SPS: P2 stations moved to VMM read-out (VMM runs 1-67, to 2 Aug)",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:487-",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-08-01",
+   "type": "beam_test",
+   "title": "SPS: gas changed to Ar/CF4/iC4H10 88/10/2 (evening)",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md (Sat \"01/03\" = 01/08)",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-08-02",
+   "type": "beam_test",
+   "title": "SPS beam test ends (logbook stops)",
+   "date_approx": true,
+   "conflict": "CONFERENCE_ROADMAP.md says 23-31 Jul",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-04",
+   "type": "note_published",
+   "title": "MPGD2026 talk",
+   "source": "CONFERENCE_ROADMAP.md:3",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-14",
+   "type": "note_published",
+   "title": "Feedback decks: Saclay chambers (det1-4) and the CERN chamber (det5)",
+   "links": [
+    {
+     "label": "Saclay chambers",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html"
+    },
+    {
+     "label": "CERN chamber",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html"
+    }
+   ],
+   "source": "cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html; cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-09-15",
+   "type": "note_published",
+   "title": "Bulk-lab R&D slides",
+   "links": [
+    {
+     "label": "slides",
+     "href": "https://alexandra-kallitsopoulou.web.cern.ch/notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html"
+    }
+   ],
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-22",
+   "type": "cosmic_vmm",
+   "title": "VMM cosmic stand starts: det3 P2_IN, det2 P2_MID, det1 P2_OUT (flat, SPS spacing)",
+   "details": "410/710 V; Samtec 2 m cables; no external trigger.",
+   "location": "Saclay VMM stand",
+   "source": "DAQ_Control_VMM_Beam/docs/HANDOFF_COSMIC_THRESHOLD_SCAN.md:30-36",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-26",
+   "type": "status_change",
+   "title": "VMM stand: run 112 on, read-out moved to c3-c5, HV 430/730 (P2_IN 420/720)",
+   "source": "cosmic_vmm_analysis/run_metadata_corrections.json",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-10-30",
+   "type": "defect_found",
+   "title": "All three stand chambers lose gain until no signal (from ~22:50 Fri 30 Oct); runs 133-169 void",
+   "details": "Gas or HV suspected; cause not checked.",
+   "source": "cosmic_vmm_analysis/note/part2b.py:483-490",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-11-24",
+   "type": "status_change",
+   "title": "VMM stand: MID<->OUT read-out swap, new DAQ PC (runs 410-424)",
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0-1",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

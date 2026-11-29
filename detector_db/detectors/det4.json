@@ -1,0 +1,125 @@
+{
+ "id": "det4",
+ "name": "P2_4",
+ "aliases": {
+  "sps": "P2_IN (24-26 Jul)",
+  "dream_bench": "P2_4"
+ },
+ "bulk": {
+  "site": "Saclay",
+  "date": "2026-07-09",
+  "date_conflict": "7-15/7-16 run_configs and p2_qa_config say 8-7-26; RND says 8 Jul was the failed 5th board",
+  "people": "Alex+Enzo",
+  "tension_N_per_cm": "12",
+  "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
+  "notes": "Paper accidentally glued on the back during frame gluing."
+ },
+ "geometry": {
+  "pillar_lattice": "not measured",
+  "drift_gap": "not measured"
+ },
+ "status": {
+  "as_of": "2026-11-29",
+  "location": "unknown (not recorded after 26 Jul)",
+  "state": "unknown",
+  "source": "-"
+ },
+ "known_issues": [
+  "leaky drift frame (SPS)",
+  "connector 4 caused overcurrent at SPS"
+ ],
+ "events": [
+  {
+   "date": "2026-07-09",
+   "type": "bulked",
+   "title": "Bulked at Saclay (Alex+Enzo), 12 N/cm",
+   "conflict": "8 or 9 Jul",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html; run_config 7-20",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-15",
+   "type": "cosmic_dream",
+   "title": "P1 long run 480/700: mesh current rises from 2.2 h, trip at 5.72 h; stale pedestals",
+   "runs": [
+    "det4_long1"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:476-498",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-16",
+   "type": "cosmic_dream",
+   "title": "Drift scan (mesh 450) and initial run 430/830 at P1: no muon response (open drift-foil contact suspected)",
+   "runs": [
+    "det4_driftscan1",
+    "det4_initial1"
+   ],
+   "source": "cosmic_bench_analysis/p2_qa_config.py:597, 921; data/Cosmic_Bench/Analysis/DET4_EFFICIENCY.md sec. 4",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-20",
+   "type": "cosmic_dream",
+   "title": "Far slot, connectors 3-6, 8, 9, 10.4 h at 410/610: charging-up 74.7 -> 92.3 %",
+   "runs": [
+    "det4_long2"
+   ],
+   "numbers": {
+    "mesh_V": 410,
+    "drift_V": 610
+   },
+   "source": "cosmic_bench_analysis/p2_qa_config.py:899; data/Cosmic_Bench/Analysis/DET4_EFFICIENCY.md",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "id": "qa:det4_long2",
+   "date": "2026-07-20",
+   "type": "qa",
+   "title": "Standard QA det4_long2: 88.3% live area at 410/610 V [attention]",
+   "runs": [
+    "det4_long2"
+   ],
+   "numbers": {
+    "eff": 0.883,
+    "eff_any": 0.907,
+    "mesh_V": 410,
+    "drift_V": 610
+   },
+   "details": "live-area efficiency 88.3% < 95%; 1 validation FLAG(s)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det4_long2.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det4_long2 (2026-11-29 14:22)",
+   "added": "2026-11-29 14:29"
+  },
+  {
+   "date": "2026-07-24",
+   "type": "beam_test",
+   "title": "SPS P2_IN; connector 4 overcurrent, disconnected (3 of 4 connectors read)",
+   "location": "CERN SPS H4",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:242-243",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-25",
+   "type": "beam_test",
+   "title": "SPS highstat_eff_1 at 450/700: 96 %",
+   "numbers": {
+    "eff": 0.96
+   },
+   "source": "sps_beam_analysis/chamber_history.py; cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html",
+   "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-07-26",
+   "type": "status_change",
+   "title": "Out of the beam; leaky drift frame",
+   "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:366, 459",
+   "added": "seed 2026-11-29"
+  }
+ ]
+}

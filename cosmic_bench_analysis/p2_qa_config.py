@@ -1077,10 +1077,58 @@ if HOT_PAD_RATIO_OVERRIDE:
             _cfg.HOT_PAD_RATIO = _r
 
 
+# --------------------------------------------------------------------------- #
+# Run keys registered as data (detector_db/runs/<key>.json), STD-QA v1
+# --------------------------------------------------------------------------- #
+# A new chamber does not need a Python edit: `p2db.py register-run` writes a JSON file, and get_config()
+# falls back to it for keys that are not in RUNS above (the RUNS entries always win, so no existing key
+# changes). `p2db.py accept-defects` adds the reviewed std_census defect list to the same file.
+DB_RUNS_DIR = os.path.join(REPO_ROOT, 'detector_db', 'runs')
+# The standard profile for new keys: the settings validated on det2_long_repos (27 Nov 2026, stage 37):
+# trimmed alignment, 2 mm guards at dead tiles and at the outer edge, 20 mm cluster link.
+STD_PROFILE = dict(fit_trim_mm=15.0, dead_guard_mm=2.0, edge_guard_mm=2.0, cluster_link_mm=20.0)
+MASKS = {'saclay_v1': MASK_GBR_PATH, 'cern': MASK_GBR_CERN}
+
+
+def _config_from_json(key):
+    path = os.path.join(DB_RUNS_DIR, f'{key}.json')
+    if not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        d = json.load(f)
+    kw = dict(STD_PROFILE) if d.get('profile', 'std-v1') == 'std-v1' else {}
+    kw.update(d.get('config', {}))
+    if 'mask' in d:
+        kw['mask_gbr'] = MASKS[d['mask']]
+    de = d.get('defects', {})
+    kw.setdefault('dead_connectors', tuple(de.get('dead_connectors', ())))
+    kw.setdefault('dead_channels', tuple(tuple(x) for x in de.get('dead_channels', ())))
+    kw.setdefault('shorted_channels', tuple(tuple(tuple(x) for x in g) for g in de.get('shorted_channels', ())))
+    kw.setdefault('noisy_pads', tuple(de.get('noisy_pads', ())))
+    so = de.get('strategy_overrides', {})
+    kw.setdefault('strategy_overrides', {(int(k.split(',')[0]), k.split(',')[1]): v for k, v in so.items()})
+    cfg = _Config(key, run=d['run'], sub_run=d['sub_run'], det_name=d['det_name'],
+                  det_tag=d.get('det_tag'), **kw)
+    cfg.DB_RUN_FILE = path
+    cfg.PROFILE = d.get('profile', 'std-v1')
+    return cfg
+
+
+def all_keys():
+    """Every run key: the Python RUNS and the JSON-registered runs of detector_db/runs/."""
+    import glob as _g
+    js = [os.path.splitext(os.path.basename(p))[0] for p in sorted(_g.glob(os.path.join(DB_RUNS_DIR, '*.json')))]
+    return list(RUNS) + [k for k in js if k not in RUNS]
+
+
 def get_config(key=None) -> _Config:
     key = key or DEFAULT_RUN
     if key not in RUNS:
-        raise KeyError(f'Unknown run key {key!r}. Known: {sorted(RUNS)}')
+        cfg = _config_from_json(key)
+        if cfg is None:
+            raise KeyError(f'Unknown run key {key!r}. Known: {sorted(RUNS)} '
+                           f'(+ {DB_RUNS_DIR}/*.json)')
+        RUNS[key] = cfg
     return RUNS[key]
 
 
