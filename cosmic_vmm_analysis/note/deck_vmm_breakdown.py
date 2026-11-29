@@ -111,6 +111,19 @@ def takeaway(slide, y, t, x=0.6, w=12.1):
     box(slide, x, y, w, 0.5, [[(t, {'b': True, 'c': RED, 'size': 15})]], fill=PALERED, align=PP_ALIGN.LEFT)
 
 
+def plain_note(slide, y, t, x=0.6, w=12.1):
+    text(slide, x, y, w, 0.5, [dict(t='→ ' + t, bullet=False, b=True, c=DARK, size=15)])
+
+
+def steps(slide, k, n, x=10.4):
+    tb = slide.shapes.add_textbox(Inches(x), Inches(1.0), Inches(2.5), Inches(0.3))
+    p = tb.text_frame.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
+    for j in range(1, n + 1):
+        r = p.add_run(); r.text = f' {j} '
+        r.font.name = FONT; r.font.size = Pt(13)
+        r.font.bold = (j == k); r.font.color.rgb = RED if j == k else RGBColor(0xBF, 0xBF, 0xBF)
+
+
 # ------------------------------------------------------------------ title
 for sh in title_slide.shapes:
     if not sh.has_text_frame:
@@ -142,9 +155,9 @@ s = new_slide('Where We Left It on 20 November',
               'det2 records any hit 140-310 ns after the scintillators (1 - silent). REF + gain 3 + gain 6 configurations, '
               '49,482 tagged muons; gain 9 left out. DREAM: det2_long_repos 25 Nov, 430/730 V, connectors 3-5, any hit '
               'anywhere in the event, same angle mix as the stand.')
-stat(s, 0.6, 1.45, 3.7, '86.2 %', 'det2 on the VMM stand:\nmuons that leave a hit')
-stat(s, 4.6, 1.45, 3.7, '95.9 %', 'the same chamber on the DREAM\nbench, same pads, same voltages', color=NAVY)
-stat(s, 8.6, 1.45, 4.2, '13.8 %', 'of the muons leave no hit at all\non the VMM stand ("silent")', color=SLATE)
+stat(s, 0.6, 1.45, 3.7, '86.2 %', 'det2 on the VMM stand:\nmuons that leave a hit', color=DARK)
+stat(s, 4.6, 1.45, 3.7, '95.9 %', 'the same chamber on the DREAM\nbench, same pads, same voltages', color=DARK)
+stat(s, 8.6, 1.45, 4.2, '13.8 %', 'of the muons leave no hit at all\non the VMM stand ("silent")', color=DARK)
 text(s, 0.6, 3.25, 12.1, 2.6, [
     dict(t='What we knew on 20 November', head=True, size=16),
     dict(t='The VMM settings (gain 3 → 9 mV/fC, noise rate 2 → 50 Hz per channel) move the efficiency by a few points at most'),
@@ -154,7 +167,7 @@ text(s, 0.6, 3.25, 12.1, 2.6, [
     dict(t=[('Is the VMM itself losing muons, or can every missing muon be explained by the chamber and the threshold?',
              {'b': True})]),
 ], size=15, space=5)
-takeaway(s, 6.15, 'Method: take the same chamber, read it with DREAM, and explain the VMM losses one test at a time')
+plain_note(s, 6.1, 'Method: take the same chamber, read it with DREAM, and explain the VMM losses one test at a time')
 
 # ------------------------------------------------------------------ 3. the idea
 s = new_slide('The Idea: One Chamber, Two Read-outs',
@@ -163,27 +176,27 @@ s = new_slide('The Idea: One Chamber, Two Read-outs',
               'both at 430/730 V like the stand. Pulse heights of the two electronics are compared in units of the LOCAL '
               'median muon signal (median of the found DREAM muons within 14 mm of the pad), because the gain of det2 '
               'varies by 33 % rms over connectors 3-5. The DREAM spectrum is re-weighted to the stand track angles.')
-box(s, 0.6, 1.45, 5.4, 2.55, [
-    [('VMM cosmic stand', {'b': True, 'size': 18, 'c': WHITE})],
-    [('det2 at P2_MID, 19–22 Nov', {'size': 14, 'c': WHITE})],
-    [('49,482 muons tagged by the two other chambers', {'size': 14, 'c': WHITE})],
-    [('one threshold per channel, set just above its noise', {'size': 14, 'c': WHITE})],
-    [('→ we only know: hit or no hit', {'size': 14, 'c': WHITE, 'b': True})]], fill=NAVY)
+outline(s, 0.6, 1.45, 5.4, 2.55, [
+    [('VMM cosmic stand', {'b': True, 'size': 18})],
+    [('det2 at P2_MID, 19–22 Nov', {'size': 14})],
+    [('49,482 muons tagged by the two other chambers', {'size': 14})],
+    [('one threshold per channel, set just above its noise', {'size': 14})],
+    [('→ we only know: hit or no hit', {'size': 14, 'b': True})]])
 arrow(s, 6.15, 2.72, 7.1, 2.72, color=DARK, width=2.5)
 text(s, 6.0, 2.05, 1.3, 0.5, [dict(t='23 Nov', bullet=False, size=12, c=GREY)], align=PP_ALIGN.CENTER)
-box(s, 7.3, 1.45, 5.4, 2.55, [
-    [('DREAM cosmic bench', {'b': True, 'size': 18, 'c': WHITE})],
-    [('det2, 24–25 Nov, same voltages 430 / 730 V', {'size': 14, 'c': WHITE})],
-    [('13,711 tracks on the same connectors 3–5', {'size': 14, 'c': WHITE})],
-    [('records every pad down to 2.5 % of the typical signal', {'size': 14, 'c': WHITE})],
-    [('→ we see the full signal of every muon', {'size': 14, 'c': WHITE, 'b': True})]], fill=SLATE)
+outline(s, 7.3, 1.45, 5.4, 2.55, [
+    [('DREAM cosmic bench', {'b': True, 'size': 18})],
+    [('det2, 24–25 Nov, same voltages 430 / 730 V', {'size': 14})],
+    [('13,711 tracks on the same connectors 3–5', {'size': 14})],
+    [('records every pad down to 2.5 % of the typical signal', {'size': 14})],
+    [('→ we see the full signal of every muon', {'size': 14, 'b': True})]])
 text(s, 0.6, 4.3, 12.1, 1.7, [
     dict(t='The trick', head=True, size=16),
     dict(t='DREAM tells us how big the signal of each muon is, and where it crossed the chamber'),
     dict(t='Cut the DREAM signals at the VMM threshold → the losses the VMM should have, if it adds nothing of its own'),
     dict(t='Signals are compared as a fraction of the typical (median) muon signal of each pad: the gain changes across det2'),
 ], size=15, space=5)
-takeaway(s, 6.15, 'Whatever the VMM loses beyond this prediction is a loss of the VMM system itself')
+plain_note(s, 6.1, 'Whatever the VMM loses beyond this prediction is a loss of the VMM system itself')
 
 # ------------------------------------------------------------------ 4. test 1: the spectrum
 s = new_slide('Test 1: The Signal of det2, Seen by DREAM',
@@ -224,6 +237,28 @@ text(s, 7.5, 1.3, 5.4, 4.7, [
     dict(t='The thresholds already sit on the noise; a higher VMM gain does not help (20 Nov)', c=GREY),
 ], size=14, space=5)
 takeaway(s, 6.15, 'The threshold alone explains 6 of the 13.8 points')
+
+# ------------------------------------------------------------------ 5b. every setting on the curve
+HP = NUM['hist_points']
+s = new_slide('Every Setting We Tried, on the Same Curve',
+              'Curve: for every stand muon (REF, bad channels excluded) the DREAM probability that its signal is below the '
+              'threshold of its channel, all thresholds shifted together; x = median threshold / median recorded muon '
+              'signal (REF = 0.140 with the pedestals measured on 29 Nov). Grey diamonds: global scan 3-5 Nov (runs '
+              '181-230), thresholds = REF shifted by (K + 12) x 0.8 mV (no trims then: indicative), clean pads. Teal / '
+              'amber: weekend configurations 19-22 Nov, silent share with the six bad channels excluded, x from the median '
+              'threshold of each configuration relative to REF. Points sit 1-3 points above the curve: chain, time window '
+              'and the unattributed 1.6.')
+pic(s, FIG + 'f13_history.png', 0.4, 1.3, w=7.9, name='Fig history')
+text(s, 8.5, 1.3, 4.4, 4.7, [
+    dict(t='How to read it', head=True, size=16),
+    dict(t='Same curve as before, now with every VMM setting of the campaign placed at its real threshold'),
+    dict(t='What the campaign did', head=True, size=16),
+    dict(t=f'3–5 Nov, one threshold per chip: at the noise onset {HP["K0"][1]:.1f} % silent'),
+    dict(t=f'13 Nov, one threshold per channel: down to 14 % of the signal, {HP["REF"][1]:.1f} % silent'),
+    dict(t='Gain 3 / 6 and more noise: 12–15 %, all near the same point'),
+    dict(t='Gain 9: the threshold goes up, 22–23 % silent'),
+], size=14, space=5)
+takeaway(s, 6.15, 'Every setting moved us along the chamber\'s own curve; the noise stops us at ~14 % of the signal')
 
 # ------------------------------------------------------------------ 6. test 3: pillar shadow
 c0, c1, c2 = NUM['cell_0_0.5'], NUM['cell_0.5_1.0'], NUM['cell_1.0_99']
@@ -318,8 +353,80 @@ text(s, 7.8, 1.3, 5.1, 4.7, [
 ], size=14, space=6)
 takeaway(s, 6.15, 'Correction to 20 Nov: "flat in angle" does not exclude the pillars at the VMM threshold')
 
+# ------------------------------------------------------------------ 11. test 8: the chain, one test per slide
+ELEC = 'Test 8: The Electronics Chain, Step by Step'
+
+
+def elec_slide(k, notes, fig, head, question, how, result, take, figw=7.4):
+    s_ = new_slide(ELEC, notes)
+    steps(s_, k, 6)
+    pic(s_, FIG + fig, 0.4, 1.45, w=figw, h=4.5, name='Fig ' + fig)
+    text(s_, figw + 0.6, 1.3, 12.9 - figw - 0.6, 4.75, [
+        dict(t=f'{k}. {head}', head=True, size=17),
+        dict(t='The question', head=True, size=14, c=DARK),
+        dict(t=question),
+        dict(t='How we test it', head=True, size=14, c=DARK),
+        dict(t=how),
+        dict(t='Result', head=True, size=14, c=DARK),
+        dict(t=result, b=True),
+    ], size=14, space=5)
+    takeaway(s_, 6.15, take)
+    return s_
+
+
+elec_slide(1, 'gain <= 6 configurations, bad channels excluded. Time since the previous hit of the predicted channel (any '
+           'hit, from the stand data stream). Muons with the chip hit < 1 us or the channel < 10 us before: 0.5 % of the '
+           'muons, 36 % silent against 12.8 % -> 0.12 point.',
+           'e1_deadtime.png', 'Dead time',
+           'After a hit, a VMM channel needs a short time to be ready again. Does a muon arriving just after another hit get lost?',
+           'Sort the muons by the time since their channel last fired, and count the silent ones in each group.',
+           'Within 10 µs of a previous hit 2 muons in 3 are lost, but only 0.2 % of the muons arrive that soon (0.5 % with the chip within 1 µs): 0.12 point.',
+           'Dead time is real but rare: 0.12 point')
+elec_slide(2, 'Scintillator logic channels on VMM 0: 0:40 = coincidence of 0:41, 0:44, 0:45 (constant height, '
+           'asynchronous to the VMM clock). Whenever 0:40 is recorded, each single is missing in 0.11 % (387,133 '
+           'coincidences, 121 runs, 98 h). Test pulses on one channel per chip (19 Nov) gave 0.15 %.',
+           'e2_scint.png', 'Hits lost in the read-out',
+           'Can a hit be lost between the chip and the disk (buffers, links, the DAQ)?',
+           'The scintillator pulses also enter the VMM: three single paddles and their coincidence. Every time the '
+           'coincidence is recorded, the three singles must be there too.',
+           'A single is missing 0.11 % of the time (387,000 coincidences): 0.11 point.',
+           'The read-out chain loses about 1 hit in 1000', figw=8.1)
+elec_slide(3, 'Found muons: in-time hit within 14.4 mm. Silent muons: no hit 140-310 ns after the scintillators; share '
+           'with a hit near the prediction 1 us before / after the window, against the same share for the other muons '
+           '(chance level). Excess x 13 % silent = 0.5 point.',
+           'e3_window.png', 'Hits outside the time window', 
+           'A hit counts only 140–310 ns after the scintillators. Does the chamber sometimes fire, but too early or too late?',
+           'Left: when the found muons fire. Right: how many silent muons have a hit near the track just before or just '
+           'after the window, compared with chance.',
+           'A few more than chance, mostly late: 0.5 point.',
+           'The time window costs 0.5 point; a wider window would recover part of it', figw=8.1)
+elec_slide(4, 'Hits of pads within 14.4 mm of the prediction, -3.2 ... +3.2 ms around each of the 6,841 silent muons '
+           '(58 runs), folded on the 92.16 us read-out frame. Within +-1 us of a frame multiple: 186 hits for 165 '
+           'expected (+21 +- 13, 0.3 % of the silent muons) -> < 0.05 point.',
+           'e4_wrongtime.png', 'Hits with a wrong time stamp',
+           'Could the hit be recorded, but with a wrong time (for example one read-out frame off), so it falls outside the window?',
+           'Look up to 3 ms around every silent muon for hits near the track, and fold their times on the 92 µs '
+           'read-out frame. Wrong time stamps would pile up at the frame edges (red).',
+           'No pile-up: 186 hits where 165 are expected by chance. Less than 0.05 point.',
+           'Hits are not recorded at the wrong time')
+elec_slide(5, 'iseg NHR log every 5 s (P2_MID only chamber on that supply), mesh 430.00 V median; events = current step '
+           '+0.1 uA or 1 V, 9 per hour. Muons within 10 s after or 5 s before an event (3.4 % of the muons): 12.9 % silent, '
+           'as the rest.',
+           'e5_hv.png', 'High-voltage events',
+           'The mesh current shows spikes (about 9 per hour). Is the chamber blind for a while around them?',
+           'Compare the muons that arrive within 10 s of a spike with all the others.',
+           'Exactly the same silent share (12.9 %): 0.0 point.',
+           'High-voltage spikes do not cost muons', figw=8.1)
+elec_slide(6, 'Silent share against the phase of the muon within the 92.16 us BCID frame, 16 bins. P2_MID flat (chi2/ndf '
+           '1.3). P2_IN not flat (chi2/ndf 6.2), carried by chip 6 (and 5, 7): side finding, backup.',
+           'e6_phase.png', 'Read-out frame phase',
+           'The VMM reads out in frames of 92 µs. Is a muon lost more often at some moment of the frame?',
+           'Sort the muons by their time within the frame and count the silent ones.',
+           'Flat for det2. The test does see a problem when there is one: det3 (P2_IN) varies with the phase.',
+           'det2 does not depend on the read-out phase')
+
 # ------------------------------------------------------------------ 11. test 8: the chain
-s = new_slide('Test 8: Is the Electronics Chain Losing Hits?',
+s = new_slide('Test 8: The Electronics Chain, All Together',
               'Dead time: muons with the chip hit < 1 us or the channel < 10 us before (0.5 % of the muons, 36 % silent). '
               'Read-out chain: scintillator logic pulses on VMM 0 (constant height, random clock phase): when the 3-fold '
               'coincidence 0:40 is recorded, each single-paddle pulse is missing in 0.11 % (387k coincidences, 121 runs). '

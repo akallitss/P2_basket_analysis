@@ -376,5 +376,185 @@ ax.set_ylabel('muons above this signal [%]')
 ax.legend(loc='upper right', fontsize=12)
 save(fig, 'b01_survival.png')
 
+# ------------------------------------------------------------------ 12. history: every stand setting on the DREAM curve
+sys.path.insert(0, os.path.join(HERE, '..'))
+_argv = sys.argv; sys.argv = ['x']
+import det2_audit_breakdown as BRK    # noqa: E402
+sys.argv = _argv
+mp_ = pd.read_csv(os.path.join(HERE, '..', '..', 'Detector_Mapping', 'P2_BASKET', 'P2_BASKET_mapping.csv'))
+lo_ = mp_.connector_number.min()
+pxy = mp_[mp_.connector_number.isin([3 + lo_ - 1, 4 + lo_ - 1, 5 + lo_ - 1])][['channel_id', 'pad_cx', 'pad_cy']]
+pxy = pxy.reset_index(drop=True)
+tl = pd.read_pickle(os.path.join(AUD, 'dream_emu', 'tracks_long.pkl'))
+tl = tl[tl.good & (tl.sd >= 2) & tl.connector_N.isin([3, 4, 5])].copy()
+DR = BRK.Dream(tl, BRK.gain_map(tl, pxy))
+K_VMM, U_REF, U_MED = 0.0274, 4.54, 32.4          # VMM unit per DREAM ADC, REF median threshold and median signal [units]
+MM = pd.read_pickle(os.path.join(AUD, 'breakdown', 'mid_muons.pkl'))
+Rf = MM[(MM.fam == 'REF') & ~MM.badch.astype(bool) & MM.tested.astype(bool)]
+xs_h = np.linspace(0.03, 0.62, 60)
+pred_h = [100 * DR.F((Rf.zT + (U_MED * x - U_REF) / (K_VMM * Rf.m_pred)).clip(lower=0).to_numpy(), Rf.tb.to_numpy()).mean()
+          for x in xs_h]
+NUM['hist_pred_at_ref'] = float(np.interp(0.14, xs_h, pred_h))
+BC = pd.DataFrame(R['by_cfg']).set_index('cfg')
+zref = Rf.zT.median()
+cfg_x = {c: 0.140 * MM[(MM.cfg == c) & ~MM.badch.astype(bool) & MM.tested.astype(bool)].zT.median() / zref for c in BC.index}
+KS = pd.DataFrame(R['kscan'])
+KS['x'] = (U_REF + (KS.K + 12) * 0.8 * 1.11 / 4.5) / U_MED
+fig, ax = plt.subplots(figsize=(9.6, 5.0))
+ax.plot(xs_h, pred_h, color=NAVY, lw=3, label='DREAM data of det2 cut at that threshold')
+ax.plot([0.025], [B['nothing for DREAM either']], 'o', ms=11, color=SLATE)
+ax.annotate('DREAM itself', (0.025, B['nothing for DREAM either']), xytext=(0.035, 1.2), color=SLATE, fontsize=12,
+            fontweight='bold')
+ax.errorbar(KS.x, 100 * KS.silent, yerr=100 * KS.err, fmt='D', ms=8, color=GREY, lw=1.5,
+            label='3–5 Nov: one threshold per chip (global scan)')
+k0 = KS[KS.K == 0].iloc[0]
+ax.annotate('noise onset\n(K = 0)', (k0.x, 100 * k0.silent), xytext=(k0.x + 0.02, 100 * k0.silent - 7), fontsize=11,
+            color=GREY, arrowprops=dict(arrowstyle='->', color=GREY))
+g36 = [c for c in BC.index if c.startswith('g3') or c.startswith('g6')]
+ax.plot([cfg_x[c] for c in g36], [BC.loc[c, 'silent'] for c in g36], 'o', ms=9, color=TEAL,
+        label='19–22 Nov: VMM gain 3 / 6, noise 2–50 Hz')
+g9 = [c for c in BC.index if c.startswith('g9')]
+ax.plot([cfg_x[c] for c in g9], [BC.loc[c, 'silent'] for c in g9], '^', ms=10, color=AMBER, label='19–22 Nov: VMM gain 9')
+ax.plot([0.140], [BC.loc['g4.5 trimmed_Km18', 'silent']], '*', ms=20, color=RED, zorder=6,
+        label='13 Nov: per-channel thresholds (REF), today')
+ax.set_xlim(0, 0.62); ax.set_ylim(0, 45)
+ax.set_xlabel('threshold [fraction of the typical muon signal]')
+ax.set_ylabel('muons with no hit [%]')
+h_, l_ = ax.get_legend_handles_labels()
+order = [l_.index(x) for x in sorted(l_, key=lambda t: ('DREAM' not in t, t[:1] != '3', t[:2] != '13', 'gain 9' in t))]
+ax.legend([h_[i] for i in order], [l_[i] for i in order], loc='upper left', fontsize=11.5)
+save(fig, 'f13_history.png')
+NUM['hist_points'] = dict(K0=[float(k0.x), float(100 * k0.silent)], REF=[0.14, float(BC.loc['g4.5 trimmed_Km18', 'silent'])],
+                          g36=[[cfg_x[c], float(BC.loc[c, 'silent'])] for c in g36],
+                          g9=[[cfg_x[c], float(BC.loc[c, 'silent'])] for c in g9])
+print('history', NUM['hist_points'], 'pred at 0.14', NUM['hist_pred_at_ref'])
+
+# ------------------------------------------------------------------ electronics chain, one figure per test
+G6 = MM[MM.tested.astype(bool) & (MM.gain <= 6) & ~MM.badch.astype(bool) & ~MM.cfg.str.contains('bscan')]
+sil6 = G6.sil.astype(bool)
+# e1 dead time: silent vs time since the previous hit on the same channel
+edges = [0, 1e4, 1e5, 1e6, 1e7, 1e8, np.inf]
+labs = ['< 10 µs', '10–100 µs', '0.1–1 ms', '1–10 ms', '10–100 ms', '> 0.1 s']
+cut = pd.cut(G6.dt_chan, edges, labels=labs, right=False)
+st = sil6.groupby(cut, observed=False).agg(['mean', 'size'])
+fig, ax = plt.subplots(figsize=(8.4, 4.6))
+cols = [RED] + [NAVY] * 5
+ax.bar(range(6), 100 * st['mean'], color=cols, width=0.62)
+for i, (m, n) in enumerate(zip(st['mean'], st['size'])):
+    ax.text(i, 100 * m + 1.2, f'{100 * m:.0f} %', ha='center', fontsize=14, fontweight='bold')
+ax.set_xticks(range(6))
+ax.set_xticklabels([f'{l}\n({100 * n / len(G6):.1f} %)' for l, n in zip(labs, st['size'])], fontsize=12)
+ax.set_ylim(0, 75); ax.set_ylabel('muons with no hit [%]')
+ax.set_xlabel('time since the previous hit on the same channel\n(share of all muons in brackets)')
+ax.grid(axis='x', visible=False)
+save(fig, 'e1_deadtime.png')
+NUM['e1'] = st.reset_index().astype({'dt_chan': str}).values.tolist()
+
+# e2 read-out chain: single paddle pulses missing when the coincidence is recorded (with a sketch of the logic)
+SC = R['scint']
+from matplotlib.patches import FancyBboxPatch
+fig, axs = plt.subplots(1, 2, figsize=(11.0, 4.4), gridspec_kw=dict(width_ratios=[1.25, 1]), constrained_layout=True)
+ax = axs[0]; ax.set_xlim(0, 10); ax.set_ylim(0, 6); ax.axis('off')
+def _bx(x, y, w, h, t, fs=12, bold=False):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.05', fc='white', ec=DARK, lw=1.4))
+    ax.text(x + w / 2, y + h / 2, t, ha='center', va='center', fontsize=fs, fontweight='bold' if bold else None)
+def _ar(x1, y1, x2, y2):
+    ax.annotate('', xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle='->', color=DARK, lw=1.4))
+for i, yy in enumerate((4.6, 3.0, 1.4)):
+    _bx(0.1, yy, 1.9, 0.8, f'paddle {i + 1}')
+    _ar(2.05, yy + 0.4, 6.35, yy + 0.4)
+    _ar(2.05, yy + 0.4, 3.15, 3.4)
+_bx(3.2, 2.9, 1.8, 1.0, 'AND', bold=True)
+_ar(5.05, 3.4, 6.35, 0.75)
+_bx(6.4, 0.3, 3.5, 5.4, '')
+ax.text(8.15, 5.35, 'VMM 0', ha='center', fontsize=13, fontweight='bold')
+for yy, t in ((5.0, 'single 1'), (3.4, 'single 2'), (1.8, 'single 3'), (0.75, 'coincidence')):
+    ax.text(8.15, yy, t, ha='center', va='center', fontsize=12)
+ax = axs[1]
+pl = ['41', '44', '45']
+vals = [100 * SC['loss'][p] for p in pl]
+ax.bar(range(3), vals, color=NAVY, width=0.55)
+for i, v in enumerate(vals):
+    ax.text(i, v + 0.015, f'{v:.2f} %', ha='center', fontsize=15, fontweight='bold')
+ax.set_xticks(range(3)); ax.set_xticklabels(['single 1', 'single 2', 'single 3'], fontsize=13)
+ax.set_ylim(0, 0.4); ax.set_ylabel('missing when the\ncoincidence is recorded [%]')
+ax.grid(axis='x', visible=False)
+save(fig, 'e2_scint.png')
+
+# e3 time window: when do the found muons fire; silent muons with a hit just outside
+WD = R['tests']['window']
+F_ = G6[G6.cls_raw.astype(str).str.contains('found') if G6.cls_raw.dtype == object else G6.t_near.notna()]
+fig, axs = plt.subplots(1, 2, figsize=(10.0, 4.2), gridspec_kw=dict(width_ratios=[1.3, 1]), constrained_layout=True)
+ax = axs[0]
+ax.hist(G6.t_near.dropna(), bins=np.arange(100, 351, 5), color='#9BA3C9')
+ax.axvspan(100, 140, color=GREY, alpha=0.15, lw=0); ax.axvspan(310, 350, color=GREY, alpha=0.15, lw=0)
+ax.axvline(140, color=RED, lw=2); ax.axvline(310, color=RED, lw=2)
+ax.text(225, ax.get_ylim()[1] * 0.92, 'time window\n140–310 ns', ha='center', va='top', color=RED, fontsize=13, fontweight='bold')
+ax.set_xlabel('time of the hit after the scintillators [ns]'); ax.set_ylabel('found muons')
+ax.set_xlim(100, 350); ax.grid(axis='x', visible=False)
+ax = axs[1]
+xb = np.arange(2)
+ax.bar(xb - 0.19, [100 * WD['sil_pre'], 100 * WD['sil_post']], 0.36, color=NAVY, label='silent muons')
+ax.bar(xb + 0.19, [100 * WD['fo_pre'], 100 * WD['fo_post']], 0.36, color='#C9CEDF', label='chance level')
+for i, (a, b) in enumerate(zip([WD['sil_pre'], WD['sil_post']], [WD['fo_pre'], WD['fo_post']])):
+    ax.text(i - 0.19, 100 * a + 0.12, f'{100 * a:.1f}', ha='center', fontsize=13, fontweight='bold')
+    ax.text(i + 0.19, 100 * b + 0.12, f'{100 * b:.1f}', ha='center', fontsize=13)
+ax.set_xticks(xb); ax.set_xticklabels(['too early\n(< 1 µs before)', 'too late\n(< 1 µs after)'], fontsize=12)
+ax.set_ylabel('with a hit near the track [%]'); ax.set_ylim(0, 7)
+ax.legend(loc='upper left', fontsize=12); ax.grid(axis='x', visible=False)
+save(fig, 'e3_window.png')
+
+# e4 wrong time stamp: hits near the track of silent muons, folded on the 92.16 us read-out frame
+SH = R['shift_hist']
+f = np.array(SH['fold_silent'], float)            # 368 bins of 0.25 us over one frame
+nb = len(f); fb = f.reshape(-1, 4).sum(1)        # 1 us bins
+ph = np.arange(len(fb)) + 0.5
+fig, ax = plt.subplots(figsize=(8.6, 4.4))
+ax.bar(ph, fb, width=1.0, color='#9BA3C9')
+ax.bar([ph[0], ph[-1]], [fb[0], fb[-1]], width=1.0, color=RED)
+ax.axhline(fb.mean(), color=DARK, ls='--', lw=1.5)
+ax.text(88, fb.max() * 1.25, 'dashed: chance level', ha='right', fontsize=12)
+ax.set_xlim(0, len(fb)); ax.set_ylim(0, fb.max() * 1.45)
+ax.set_xlabel('time of the hit within the read-out frame, relative to the muon [µs]')
+ax.set_ylabel('hits near the track\n(silent muons, ±3 ms)')
+ax.annotate('a wrong time stamp\nwould pile up here', (1, fb[0]), xytext=(10, fb.max() * 1.25), fontsize=12, color=RED,
+            arrowprops=dict(arrowstyle='->', color=RED))
+ax.grid(axis='x', visible=False)
+save(fig, 'e4_wrongtime.png')
+
+# e5 HV: P2_MID mesh current over the weekend + silent near HV events
+import glob as _glob
+hv = pd.concat([pd.read_csv(p_, usecols=['timestamp', 'P2_MID_Mesh vmon', 'P2_MID_Mesh imon'])
+                for p_ in sorted(_glob.glob(os.path.join(AUD, 'hv', 'ak_hv_run*.csv')))])
+hv['t'] = pd.to_datetime(hv.timestamp)
+hv = hv.sort_values('t')
+HVT = R['tests']['hv']
+fig, axs = plt.subplots(1, 2, figsize=(10.0, 4.0), gridspec_kw=dict(width_ratios=[1.6, 1]), constrained_layout=True)
+ax = axs[0]
+ax.plot(hv.t, hv['P2_MID_Mesh imon'], color=NAVY, lw=0.7)
+ax.set_ylabel('det2 mesh current [µA]'); ax.set_xlabel('19–22 November')
+ax.set_ylim(-0.05, max(0.5, hv['P2_MID_Mesh imon'].quantile(0.9995) * 1.1))
+import matplotlib.dates as mdates
+ax.xaxis.set_major_locator(mdates.DayLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter('%d %b'))
+ax = axs[1]
+ax.bar([0, 1], [100 * HVT['silent'], 100 * HVT['base']], color=[RED, NAVY], width=0.55)
+for i, v in enumerate([HVT['silent'], HVT['base']]):
+    ax.text(i, 100 * v + 0.4, f'{100 * v:.1f} %', ha='center', fontsize=15, fontweight='bold')
+ax.set_xticks([0, 1]); ax.set_xticklabels(['muons within\n10 s of a spike', 'all other\nmuons'], fontsize=12)
+ax.set_ylim(0, 18); ax.set_ylabel('muons with no hit [%]'); ax.grid(axis='x', visible=False)
+save(fig, 'e5_hv.png')
+
+# e6 read-out phase: silent vs phase in the frame, P2_MID and P2_IN
+PH = R['tests']['phase']
+fig, ax = plt.subplots(figsize=(8.6, 4.5))
+nb = len(PH['P2_MID']['silent']); xph = (np.arange(nb) + 0.5) * 92.16 / nb
+ax.plot(xph, 100 * np.array(PH['P2_MID']['silent']), 'o-', color=NAVY, lw=2.5, ms=8, label='det2 (P2_MID)')
+ax.plot(xph, 100 * np.array(PH['P2_IN']['silent']), 's--', color=AMBER, lw=2, ms=7, label='det3 (P2_IN), for comparison')
+ax.set_xlabel('time of the muon within the 92 µs read-out frame [µs]')
+ax.set_ylabel('muons with no hit [%]'); ax.set_ylim(0, 18); ax.set_xlim(0, 92.16)
+ax.legend(loc='lower right', fontsize=12)
+save(fig, 'e6_phase.png')
+
+
 json.dump(NUM, open(os.path.join(OUT, 'deck_numbers.json'), 'w'), indent=1, default=float)
 print(json.dumps(NUM, indent=1, default=float)[:3000])
