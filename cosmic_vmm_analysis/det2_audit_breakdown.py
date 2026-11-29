@@ -81,7 +81,7 @@ class Out:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-def load_vmm(nt_dir, chunks, thr_csv, gm, pads_xy, xcal=None):
+def load_vmm(nt_dir, chunks, thr_csv, gm, pads_xy, xcal=None, pedcsv=None):
     """tested-muon table of the three probes with hit summaries; for P2_MID also thresholds, pad gain, z."""
     M, H, metas = L.load(nt_dir, chunks)
     M = L.add_hit_summary(M, H)
@@ -139,6 +139,18 @@ def load_vmm(nt_dir, chunks, thr_csv, gm, pads_xy, xcal=None):
         for c in ('edge', 'bl_pred'):          # channels without a measured edge: chip median of the configuration
             M[c] = M[c].fillna(M.groupby(['cfg', 'pv'])[c].transform('median'))
         M['bl_hit'] = M.bl_hit.fillna(M.groupby(['cfg', 'pv']).bl_pred.transform('median'))
+    # direct pdo pedestal per gain and channel (pulser run of 29 Nov, det2_audit_pedestal_run.py); chip median where a
+    # channel has none; NaN (-> lever - DELTA) for gains without a measurement
+    M['pd_pred'] = np.nan; M['pd_hit'] = np.nan
+    if pedcsv is not None:
+        P = pd.read_csv(pedcsv)
+        pc_ = {(round(g, 1), int(v), int(c)): x for g, v, c, x in zip(P.gain, P.vmm, P.ch, P.ped)}
+        pm_ = P.groupby(['gain', 'vmm']).ped.median().to_dict()
+        pm_ = {(round(g, 1), int(v)): x for (g, v), x in pm_.items()}
+        g_ = M.gain.round(1).to_numpy()
+        M['pd_pred'] = [pc_.get((g, v, c), pm_.get((g, v), np.nan)) for g, v, c in zip(g_, M.pv, M.pc)]
+        M['pd_hit'] = [pc_.get((g, v, c), pm_.get((g, v), np.nan)) if v == v else np.nan for g, v, c in zip(g_, M.hv, M.hc)]
+        M['pd_hit'] = M.pd_hit.fillna(M.pd_pred)
     return M, H, metas, thr
 
 
@@ -207,8 +219,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--dir', default=DEF_DIR)
     ap.add_argument('--out', default='')
+    ap.add_argument('--pedestal', default=None, help='pedestal_direct.csv of det2_audit_pedestal_run.py (default: DIR/pedestal/ if present)')
+    ap.add_argument('--ped-syst', type=float, default=2.0, help='ADC: systematic range of the direct pedestal (variants +- this)')
     a = ap.parse_args()
     D = a.dir
+    PEDCSV = a.pedestal or os.path.join(D, 'pedestal', 'pedestal_direct.csv')
+    PEDCSV = PEDCSV if os.path.exists(PEDCSV) else None
     O = a.out or os.path.join(D, 'breakdown')
     os.makedirs(O, exist_ok=True)
     out = Out(os.path.join(O, 'summary.txt'))
@@ -252,7 +268,8 @@ def main():
     # ------------------------------------------------------------------ VMM
     xc = os.path.join(D, 'calib', 'x_channels.csv')
     M, H, metas, thr = load_vmm(os.path.join(D, 'ntuple'), os.path.join(D, 'calib', 'chunks.json'),
-                                os.path.join(D, 'calib', 'thr_cfg.csv'), gm, pads_xy, xc if os.path.exists(xc) else None)
+                                os.path.join(D, 'calib', 'thr_cfg.csv'), gm, pads_xy, xc if os.path.exists(xc) else None,
+                                PEDCSV)
     M['sil'] = (M.cls == 3).astype(float)
     Mn = M[~M.tp]
     out(f'\nVMM ntuples: {M.run.nunique()} runs, {len(M)} tagged-muon rows')
@@ -346,6 +363,11 @@ def main():
         if mode == 'nominal':
             uT = C_ADC_MV * T_.dist / T_.geff
             uA = (T_.a_any - B_ADC) / T_.geff
+        elif mode == 'direct':                 # measured pedestal (delta = shift of it, ADC; + lowers the pedestal)
+            bp = T_.pd_pred.fillna(T_.bl_pred - DELTA)
+            bh = T_.pd_hit.fillna(T_.bl_hit - DELTA)
+            uT = (T_.edge - (bp - delta)) / T_.geff
+            uA = (T_.a_any - (bh - delta)) / T_.geff
         else:
             uT = (T_.edge - (T_.bl_pred - delta)) / T_.geff
             uA = (T_.a_any - (T_.bl_hit - delta)) / T_.geff
@@ -362,8 +384,21 @@ def main():
 
     out('scale k (VMM charge unit per DREAM ADC): ratio of the pad-normalised quantiles at survival 0.4 and 0.3, gains 3 / 4.5 / 6')
     CAL = {}
-    for lab, mode, dl in (('measured edges, pedestal = lever - 4.5 ADC', 'measured', DELTA), ('measured edges, lever - 1 ADC', 'measured', 1.0),
-                          ('measured edges, lever - 8 ADC', 'measured', 8.0), ('nominal: 46 ADC, 1.07 ADC/mV x dist_mV', 'nominal', 0.0)):
+    VARS = [('measured edges, pedestal = lever - 4.5 ADC', 'measured', DELTA), ('measured edges, lever - 1 ADC', 'measured', 1.0),
+            ('measured edges, lever - 8 ADC', 'measured', 8.0), ('nominal: 46 ADC, 1.07 ADC/mV x dist_mV', 'nominal', 0.0)]
+    RES['primary'] = VARS[0][0]
+    RES['range_labels'] = [VARS[1][0], VARS[2][0]]
+    if PEDCSV and not T.pd_pred.isna().all():
+        S_ = a.ped_syst
+        VARS = [('measured edges, pedestal measured with the pulser (29 Nov)', 'direct', 0.0),
+                (f'measured edges, pulser pedestal + {S_:g} ADC', 'direct', -S_),
+                (f'measured edges, pulser pedestal - {S_:g} ADC', 'direct', S_)] + VARS
+        RES['primary'] = VARS[0][0]
+        RES['range_labels'] = [VARS[1][0], VARS[2][0]]
+        n_d = int(((T.gain <= 6) & T.pd_pred.notna()).sum())
+        out(f'   direct pedestals from {PEDCSV}: {n_d} of {int((T.gain <= 6).sum())} gain<=6 muons on a channel or chip with a measured pedestal; '
+            f'range +- {S_:g} ADC')
+    for lab, mode, dl in VARS:
         if mode == 'measured' and T.edge.isna().all():
             continue
         uT, uA, k_, ks_ = calibrate(T, mode, dl)
