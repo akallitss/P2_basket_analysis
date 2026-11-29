@@ -33,7 +33,7 @@ def main():
     # 1. budget
     bud = R['budget'][:-1]
     tot = R['budget'][-1]['value']
-    fig, ax = plt.subplots(figsize=(9.5, 2.6))
+    fig, ax = plt.subplots(figsize=(11, 1.9))
     cols = [C['det'], C['thr'], C['bad'], C['small'], C['small'], C['small'], C['small'], C['rest']]
     x = 0
     for (b, c) in zip(bud, cols):
@@ -47,25 +47,25 @@ def main():
     ax.set_xlabel(f'% of the tested muons of det2 on the VMM stand that leave no hit (total {100 * tot:.1f} %)')
     lab = ['chamber: nothing for DREAM either', 'VMM threshold on the low tail', 'pads far above prediction', 'dead time, chain loss, HV, time window', None, None, None, 'not attributed']
     h = [plt.Rectangle((0, 0), 1, 1, color=c) for c, l in zip(cols, lab) if l]
-    ax.legend(h, [l for l in lab if l], ncol=3, loc='upper center', bbox_to_anchor=(0.5, 1.75), frameon=False, fontsize=9)
+    ax.legend(h, [l for l in lab if l], ncol=3, loc='lower left', bbox_to_anchor=(0.0, 1.04), frameon=False, fontsize=9)
     ax.grid(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(O, 'fig_budget.png'), dpi=130)
+    fig.savefig(os.path.join(O, 'fig_budget.png'), dpi=130, bbox_inches='tight')
     plt.close(fig)
 
     # 2. angle
     T = pd.DataFrame(R['by_tan']).iloc[:7]
     xc = [0.025, 0.075, 0.125, 0.175, 0.225, 0.275, 0.35]
-    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    fig, ax = plt.subplots(figsize=(8.6, 4.2))
     ax.errorbar(xc, T.silent, T.err, fmt='o', color=C['vmm'], label='VMM stand: silent', capsize=2)
     ax.errorbar(xc, T.pred, T.dream_err, fmt='s-', color=C['thr'], label='DREAM spectrum cut at the VMM threshold', capsize=2)
     ax.plot(xc, T.pred_DREAM0, 'd--', color=C['dream'], label='DREAM at its own threshold (2.5 % of the median)')
     ax.set_xlabel('tan(theta) of the track')
     ax.set_ylabel('muons without a hit [%]')
     ax.set_ylim(0, 17)
-    ax.legend(frameon=False, fontsize=9)
+    ax.legend(frameon=False, fontsize=9, loc='upper left', bbox_to_anchor=(1.01, 1.0))
     fig.tight_layout()
-    fig.savefig(os.path.join(O, 'fig_angle.png'), dpi=130)
+    fig.savefig(os.path.join(O, 'fig_angle.png'), dpi=130, bbox_inches='tight')
     plt.close(fig)
 
     # 3. closure: predicted vs observed
