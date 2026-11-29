@@ -75,6 +75,7 @@ det5 in September through a different chamber connector).
 | 42 | pillar shadow vs drift field / mesh V | scan + 41 |
 | 43-58 | det2 deformation (drift-gap / gain / delay maps, water, ion transit, det5 gap) | see `AUDIT_det2_deformation_20261127.md`; 49 gives the per-pad drift-gap map |
 | 59 | VMM threshold emulation on DREAM data | det2 audit of 29 Nov |
+| 60 | VMM efficiency outlook: charge model (`p2_charge_mc.py`) fitted to det2, design scans (gap, pillars, gain, threshold) | `STUDY_vmm_efficiency_outlook_20261129.md` |
 | `hv_live_monitor.py`, `hv_trainer.py` | DAQ-side HV tools | not analysis |
 | `m3_comparison.py`, `m3_signal_diagnostic.py`, `run_m3_pipeline.sh` | one-off M3 zero-suppression test of 17 Jun | OLD |
 
