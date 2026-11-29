@@ -91,6 +91,14 @@ VMM 4 ch 9 and VMM 18 ch 10 (`--veto 11:35,18:10,4:9`).
 Tag-and-probe trap: noise firing two chambers at once passes the off-time subtraction and has a cosmic-like tag angle
 distribution (run_76 on the wrong map: 98 % "purity", 2 % efficiency).
 
+## Status (2026-11-29)
+
+The status blocks below are historical. Current entry points, newest first:
+`HANDOFF_det2_vmm_audit_20261129.md` + `AUDIT_det2_vmm_missed_muons_20261129.md` (det2's silent muons on the
+stand accounted for with its DREAM data; scripts `det2_audit_*.py`, per-muon tables of runs 181-230, 268-388,
+391-406), `HANDOFF_swap_20261127.md` (det5 at P2_MID, read-out swap, new DAQ PC), `HANDOFF_analysis_20261122.md`
+(funnel, cuts, re-run recipes). Analysis rules: repo `CLAUDE.md` section 8.
+
 ## Status (2026-10-28)
 
 Muons are seen in run_121 and run_124 (HV P2_IN 420/720, P2_MID/OUT 430/730, c3-c5): straight tracks above the
