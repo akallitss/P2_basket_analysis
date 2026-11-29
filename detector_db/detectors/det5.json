@@ -39,7 +39,8 @@
    "date_approx": true,
    "conflict": "day not recorded",
    "source": "cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html slide 2; Cosmic_Bench_DAQ_Control/run_config.py",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q11"
   },
   {
    "date": "2026-07-27",
@@ -83,7 +84,7 @@
    "id": "qa:det5_initial1",
    "date": "2026-09-08",
    "type": "qa",
-   "title": "Standard QA det5_initial1: 87.6% live area at 420/670 V [attention]",
+   "title": "Standard QA det5_initial1: 87.6% live area at 420/670 V [ok]",
    "runs": [
     "det5_initial1"
    ],
@@ -93,15 +94,15 @@
     "mesh_V": 420,
     "drift_V": 670
    },
-   "details": "live-area efficiency 87.6% < 95%; 1 validation FLAG(s)",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det5_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_initial1 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det5_initial1 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-09-09",
@@ -122,7 +123,7 @@
    "id": "qa:det5_long1",
    "date": "2026-09-09",
    "type": "qa",
-   "title": "Standard QA det5_long1: 87.4% live area at 420/820 V [attention]",
+   "title": "Standard QA det5_long1: 87.4% live area at 420/820 V [ok]",
    "runs": [
     "det5_long1"
    ],
@@ -133,25 +134,37 @@
     "mesh_V": 420,
     "drift_V": 820
    },
-   "details": "live-area efficiency 87.4% < 95%; 25 defective pads not attributed to the bench; 2 validation FLAG(s); 35.2 sparks / h",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det5_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_long1 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det5_long1 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
+   "id": "vmm:night_20261123_P2_MID",
    "date": "2026-11-23",
    "type": "cosmic_vmm",
-   "title": "Stand: 17.0-17.3 % silent",
+   "title": "VMM stand P2_MID, REF (g4.5 trimmed_Km18): 76.5% found, 17.3% silent (9,162 muons)",
    "numbers": {
-    "silent": 0.172
+    "found": 0.7653,
+    "silent": 0.1726,
+    "mesh_V": 430,
+    "drift_V": 730
    },
-   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
-   "added": "seed 2026-11-29"
+   "details": "runs 391-406; read-out VMM 8-13; funnel with current cuts: 17.3 +- 0.4 % silent",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results_det5.json (det5 g4.5 trimmed_Km18); cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 2a",
+   "added": "2026-11-29 15:32"
   },
   {
    "date": "2026-11-23",
@@ -160,6 +173,27 @@
    "location": "Saclay VMM stand",
    "source": "cosmic_vmm_analysis/run_metadata_corrections.json; cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10a-b",
    "added": "seed 2026-11-29"
+  },
+  {
+   "id": "vmm:swap_20261124_P2_MID",
+   "date": "2026-11-24",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_MID, REF (g4.5 trimmed_Km18): 17.0% silent",
+   "numbers": {
+    "silent": 0.17,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "runs 407, 410-424; read-out VMM 14-19 (after the swap); 17.0 +- 0.4 % silent: unchanged by the swap, so not the read-out; only MID is on the iseg NHR supply",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0, 2a",
+   "added": "2026-11-29 15:32"
   },
   {
    "date": "2026-11-24",

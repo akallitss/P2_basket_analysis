@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 14:22",
+ "made": "2026-11-29 15:31",
  "code": {
-  "commit": "69809f1",
-  "dirty": false
+  "commit": "66aedb2",
+  "dirty": true
  },
  "run_key": "det3_initial1",
  "det": "det3",
@@ -183,19 +183,65 @@
   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26_final_qa.pdf"
  ],
  "flags": [
-  "live-area efficiency 86.0% < 95%"
+  "live-area efficiency: 0.86 worse than every reference chamber (worst 0.874, median 0.9085)",
+  "any pad fired: 0.889 worse than every reference chamber (worst 0.907, median 0.9465)"
  ],
  "flag_rules": {
-  "eff_live_min": 0.95,
-  "excluded_pads_max": 0.1,
-  "chamber_defect_pads_max": 0.02,
-  "validation_flags_max": 0,
-  "sparks_per_h_max": 5.0,
-  "ped_rms_median_max": 8.0
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
+  "refs": [
+   "det1_long5",
+   "det2_long_repos",
+   "det4_long2",
+   "det5_long1"
+  ]
  },
  "missing": [
   "34_clustering_matching (accidental subtraction, pointing)"
  ],
+ "acceptance": {
+  "eff_live": {
+   "value": 0.86,
+   "median": 0.9085000000000001,
+   "worst": 0.874,
+   "level": "attention"
+  },
+  "eff_any_pad": {
+   "value": 0.889,
+   "median": 0.9465,
+   "worst": 0.907,
+   "level": "attention"
+  },
+  "readout_defect_fraction": {
+   "value": 0.0,
+   "median": 0.06884765625,
+   "worst": 0.1328125,
+   "level": "ok"
+  },
+  "chamber_defect_fraction": {
+   "value": 0.0,
+   "median": 0.015625,
+   "worst": 0.0244140625,
+   "level": "ok"
+  },
+  "sparks_per_h": {
+   "value": 0.0,
+   "median": 3.4000000000000004,
+   "worst": 35.2,
+   "level": "ok"
+  },
+  "pedestal_rms_median": {
+   "value": 5.63,
+   "median": 5.645,
+   "worst": 5.67,
+   "level": "ok"
+  },
+  "validation_flags": {
+   "value": 0,
+   "median": 1.0,
+   "worst": 2,
+   "level": "ok"
+  }
+ },
  "verdict": "attention",
  "attribution_channels": [
   {
@@ -206,7 +252,7 @@
    "attribution": "bench"
   }
  ],
- "ingested": "2026-11-29 14:29",
+ "ingested": "2026-11-29 15:33",
  "thumbs": {
   "census": "det3_initial1/census.jpg",
   "efficiency_map": "det3_initial1/efficiency_map.jpg",

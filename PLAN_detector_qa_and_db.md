@@ -192,3 +192,14 @@ New for production (from this work):
   would make this independent of the chambers (suggestion).
 - Flags in `qa_summary.json` use provisional thresholds (eff >= 95 %, <= 10 % read-out pads excluded, <= 2 % chamber
   defects, 0 validation flags, <= 5 sparks/h, pedestal RMS <= 8 ADC): the production acceptance criteria are yours to set.
+
+## 8. Decisions of 29 Nov (Alexandra) and what was done with them
+
+| question | answer | done |
+|---|---|---|
+| Q1 standard profile for new chambers | yes | `STD_PROFILE` is the default of every `register-run` key |
+| Q2 dashboard access | owner only for now | deployed to cern-site `notes/unlisted/detectors/` (CERN SSO, owner) |
+| Q3 naming | `P2_PROD_<date of bulking>` | `p2db add-detector --bulk-date D` makes `P2_PROD_YYYYMMDD` (`_b`, `_c` for same-day bulks) |
+| Q4 history | det1 bulked 11 Jun, det3 25 Jun; det1-3 have Fe55 data (not certain); det4 in a box at the cosmic bench since July; conflicts must be recorded and resolvable on the fly | `questions.json` + `p2db question add / list / resolve` (sets the field and moves the event in one command); 16 seed conflicts moved in, answers applied (Q1, Q3 resolved; Q5, Q6, Q9 tentative); a follow-up Q17 opened (which board are the slides' 1-2 Jul rows if det3 was bulked 25 Jun) |
+| Q5 acceptance | use what the current chambers give | `acceptance.json` from the latest long runs of det1, det2, det4, det5: ok / watch / attention vs the reference median and worst, small tolerances; `std_qa_summary.py` flags = attention |
+| Q6 VMM stand | fold it in now | `vmm/<det>/*.json` (7 chamber-periods, 19-25 Nov), `p2db ingest-vmm` (funnel summary) / `add-vmm`; stand page + per-chamber table on the dashboard |

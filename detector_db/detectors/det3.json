@@ -8,8 +8,8 @@
  },
  "bulk": {
   "site": "Saclay",
-  "date": "2026-07-02",
-  "date_conflict": "run_config description says 25-6-26 (probably a copy error)",
+  "date": "2026-06-25",
+  "date_conflict": null,
   "people": "Alex+Enzo",
   "tension_N_per_cm": "12 (~11)",
   "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
@@ -32,19 +32,21 @@
  ],
  "events": [
   {
+   "date": "2026-06-25",
+   "type": "bulked",
+   "title": "Bulked at Saclay (Alex+Enzo), ~12 N/cm, evacuation line",
+   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10",
+   "added": "seed 2026-11-29",
+   "question": "Q3",
+   "resolution": "25 Jun (the run_config description was right) (Alexandra (29 Nov 2026), 2026-11-29)"
+  },
+  {
    "date": "2026-07-01",
    "type": "other",
    "title": "Bulk postponed one day (mesh came off the new frame)",
    "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html",
-   "added": "seed 2026-11-29"
-  },
-  {
-   "date": "2026-07-02",
-   "type": "bulked",
-   "title": "Bulked at Saclay (Alex+Enzo), ~12 N/cm, evacuation line",
-   "conflict": "run_config says 25-6-26",
-   "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q17"
   },
   {
    "date": "2026-07-15",
@@ -80,7 +82,8 @@
    "title": "Chamber dies over ~4 h",
    "conflict": "gas / water front (autopsy 19 Jul) vs drift-electrode HV contact (feedback deck, roadmap)",
    "source": "reports/det_lifetime_autopsy_2026-07/det_lifetime_autopsy.tex:44, 340-352; cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slide 13",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q7"
   },
   {
    "id": "qa:det3_initial1",
@@ -96,15 +99,15 @@
     "mesh_V": 420,
     "drift_V": 820
    },
-   "details": "live-area efficiency 86.0% < 95%",
+   "details": "live-area efficiency: 0.86 worse than every reference chamber (worst 0.874, median 0.9085); any pad fired: 0.889 worse than every reference chamber (worst 0.907, median 0.9465)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det3_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det3_initial1 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det3_initial1 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-07-17",
@@ -128,7 +131,9 @@
    ],
    "conflict": "chamber identity disputed (see det2 entry)",
    "source": "cosmic_bench_analysis/p2_qa_config.py:955",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q6",
+   "resolution": "det1, det2 and det3 have Fe55 data (not certain): consistent with det3 on FEU 4 (Alexandra (29 Nov 2026), 2026-11-29)"
   },
   {
    "date": "2026-07-22",
@@ -157,15 +162,26 @@
    "added": "seed 2026-11-29"
   },
   {
+   "id": "vmm:wknd_20261119_P2_IN",
    "date": "2026-11-19",
    "type": "cosmic_vmm",
-   "title": "Stand REF runs: 85.2 % found / 9.4 % silent",
+   "title": "VMM stand P2_IN, REF (g4.5 trimmed_Km18): 85.0% found, 9.6% silent (11,752 muons)",
    "numbers": {
-    "found": 0.852,
-    "silent": 0.094
+    "found": 0.8497,
+    "silent": 0.0959,
+    "mesh_V": 420,
+    "drift_V": 720
    },
-   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
-   "added": "seed 2026-11-29"
+   "details": "runs 268-388 (REF configuration runs); read-out VMM 2-7",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_IN",
+   "added": "2026-11-29 15:32"
   }
  ]
 }

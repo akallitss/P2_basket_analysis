@@ -1,0 +1,28 @@
+{
+ "schema": "p2-vmm-stand/1",
+ "id": "night_20261123_P2_OUT",
+ "det": "det1",
+ "position": "P2_OUT",
+ "config": "REF (g4.5 trimmed_Km18)",
+ "period": {
+  "from": "2026-11-23",
+  "to": "2026-11-24"
+ },
+ "runs": "391-406",
+ "readout": "VMM 14-19",
+ "hv": {
+  "mesh_V": 430,
+  "drift_V": 730
+ },
+ "n_muons": null,
+ "shares": {
+  "found": null,
+  "silent": 0.08,
+  "far": null,
+  "late": null
+ },
+ "blind_channels": [],
+ "notes": "8.0 +- 0.3 % silent; found share not tabulated",
+ "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 2a",
+ "added": "2026-11-29 15:32"
+}

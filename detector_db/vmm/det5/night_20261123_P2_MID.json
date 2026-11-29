@@ -1,0 +1,31 @@
+{
+ "schema": "p2-vmm-stand/1",
+ "id": "night_20261123_P2_MID",
+ "det": "det5",
+ "position": "P2_MID",
+ "config": "REF (g4.5 trimmed_Km18)",
+ "period": {
+  "from": "2026-11-23",
+  "to": "2026-11-24"
+ },
+ "runs": "391-406",
+ "readout": "VMM 8-13",
+ "hv": {
+  "mesh_V": 430,
+  "drift_V": 730
+ },
+ "n_muons": 9162,
+ "shares": {
+  "found": 0.7653,
+  "silent": 0.1726,
+  "far": 0.0503,
+  "late": 0.0118
+ },
+ "blind_channels": [
+  "Kapton on the c4 adaptation card: VMM 11 ch 27 and 23",
+  "VMM 9 ch 0 and 35, VMM 11 ch 52"
+ ],
+ "notes": "funnel with current cuts: 17.3 +- 0.4 % silent",
+ "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results_det5.json (det5 g4.5 trimmed_Km18); cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 2a",
+ "added": "2026-11-29 15:32"
+}

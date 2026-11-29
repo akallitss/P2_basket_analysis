@@ -10,6 +10,9 @@ shared_events.json            campaign events of several chambers    (p2db add-e
 bench/dream_bench.json        the DREAM bench and its own events     (p2db add-event bench ...)
 bench/dream_bench_channels.json  bench vs chamber attribution        (p2db ingest-bench)
 runs/<key>.json               bench runs registered as data          (p2db register-run / accept-defects)
+vmm/<det>/<id>.json           VMM cosmic-stand periods               (p2db ingest-vmm / add-vmm)
+questions.json                open / tentative / resolved questions  (p2db question add / resolve)
+acceptance.json               limits from the chambers so far        (p2db derive-limits)
 qa/<det>/<key>.json           standard QA records                    (p2db ingest-qa)
 qa/<det>/<key>/*.jpg          thumbnails (git-ignored, re-made by ingest-qa)
 seed/seed_20261129.py         the one-time seed of det1-det5 (provenance; do not re-run)
@@ -20,34 +23,77 @@ Python: `P2_basket_analysis/.venv/bin/python` (no extra packages). Below, `p2db`
 
 ## The procedure for a new chamber (production)
 
+Production chambers are named **`P2_PROD_<YYYYMMDD of bulking>`** (decided 29 Nov 2026); a second chamber bulked the
+same day gets `_b`. `add-detector` makes the name from `--bulk-date`, and the same name is the database id, the
+`det_tag` of its runs and its folder under `Analysis/`.
+
 ```bash
-# 0. the chamber exists
-p2db add-detector det6 --name P2_6 --bulk-date 2026-12-03 --bulk-site Saclay --people "Alex+Enzo" --mask "Saclay V1"
-p2db add-event det6 --date 2026-12-05 --type hv_training --title "HV training in air, 800 V, no sparks" --source "bulk sheet"
+# 0. the chamber exists (name made from the bulk date: P2_PROD_20261203)
+p2db add-detector --bulk-date 2026-12-03 --bulk-site Saclay --people "Alex+Enzo" --mask "Saclay V1"
+p2db add-event P2_PROD_20261203 --date 2026-12-05 --type hv_training --title "HV training in air, 800 V, no sparks" --source "bulk sheet"
 
 # 1. bench runs taken (alignment ~1 h, mesh scan, drift scan, long run >= 8 h); register the long run
-p2db register-run det6_long1 --det det6 --run p2_det6_long_run_12-08-26 --sub-run long_run_det6_430_730 --det-name P2_6
+p2db register-run P2_PROD_20261203_long1 --det P2_PROD_20261203 --run <run dir> --sub-run <sub_run> --det-name <name in run_config>
 #    (--mask cern for CERN-bulked chambers; --plane-z if known; --set match_r=40 at the far slot)
 
 # 2. first look (< 1 min): defects, cabling, alignment, nothing hand-configured
-cosmic_bench_analysis/run_standard_qa.sh det6_long1 --census-only
-#    review <Analysis>/det6/.../std_census/census.png and compare_config.txt; the bench page says which
+cosmic_bench_analysis/run_standard_qa.sh P2_PROD_20261203_long1 --census-only
+#    review <Analysis>/P2_PROD_20261203/.../std_census/census.png and compare_config.txt; the bench page says which
 #    defects are the bench's (do NOT book those on the chamber)
 
 # 3. accept the proposed defect list (dead channels, shorted groups, order overrides), then the full QA
-p2db accept-defects det6_long1
-cosmic_bench_analysis/run_standard_qa.sh det6_long1            # ~1-3 h for a long run
+p2db accept-defects P2_PROD_20261203_long1
+cosmic_bench_analysis/run_standard_qa.sh P2_PROD_20261203_long1          # ~10 min for a 12 h long run
 
 # 4. into the database and onto the dashboard
-p2db ingest-qa det6_long1
+p2db ingest-qa P2_PROD_20261203_long1
 p2db ingest-bench
 p2db build-site
-cd ../../cern-site && make hub && git add -A notes && git commit -m "detector db: det6 standard QA" && scripts/deploy.sh
+cd ../../cern-site && make hub && git add scripts notes/unlisted/detectors notes/index.html notes/notes.json notes/unlisted/index.html \
+   && git commit -m "detector db: P2_PROD_20261203 standard QA" && scripts/deploy.sh && git push
 ```
 
 Scans: register with `--scan mesh|drift` and run `cosmic_bench_analysis/run_p2_pipeline.sh <key> --scan mesh|drift`
 (the standard QA record is for long / initial runs). The bench reads 2 FEUs = 8 of the 10 connectors: a full chamber
 check needs a second cabling (connectors 1 and 10), registered as its own run key.
+
+## Acceptance (what the flags mean)
+
+There are no production criteria yet, so a run is compared with the chambers measured so far (`acceptance.json`,
+`p2db derive-limits`; references = the latest long run of each working chamber: det1_long5, det2_long_repos,
+det4_long2, det5_long1). Per quantity (live-area and any-pad efficiency, defective read-out pads, defective pads not on
+the bench, sparks / h, pedestal RMS, validation FLAGs): **ok** = at least as good as the reference median, **watch** =
+between the median and the worst reference, **attention** = worse than every reference chamber (with a small tolerance,
+`TOLERANCE` in `p2db.py`). `std_qa_summary.py` turns "attention" into the run's flags. Re-derive after adding good
+production chambers (`p2db derive-limits --ref KEY --ref KEY ...`) and fix real criteria when they exist.
+
+## VMM cosmic stand
+
+One record per chamber and stand period in `vmm/<det>/<id>.json` (schema `p2-vmm-stand/1`): position, read-out chips,
+HV, configuration, muons, found / silent / far / late shares (`muon_funnel.py` classes), blind channels, notes, source.
+Each record also puts a `cosmic_vmm` event on the chamber's timeline.
+
+```bash
+# from the funnel summary of a period (lxplus: muon_funnel_summary.py analysis/muon_funnel OUT.json)
+p2db ingest-vmm --funnel OUT.json --group REF --map P2_IN=det3,P2_MID=det5,P2_OUT=det1 --period night_20261123 \
+     --from 2026-11-23 --to 2026-11-24 --hv 430/730 --readout "P2_IN=VMM 2-7,P2_MID=VMM 8-13,P2_OUT=VMM 14-19"
+# or by hand, with a source
+p2db add-vmm swap_20261124_P2_MID --det det5 --position P2_MID --config "REF (g4.5 trimmed_Km18)" --from 2026-11-24 \
+     --silent 0.170 --blind "VMM 17 ch 31" --source "HANDOFF_swap_20261127.md sec. 2a"
+```
+
+## Open questions (conflicting sources, missing facts)
+
+Never guess a date or an identity: write the question down, with what each source says, and resolve it when the
+answer comes. The dashboard's *Open questions* page lists them, each with the command that resolves it.
+
+```bash
+p2db question add det4 --question "det4 bulk date: 8 or 9 Jul?" --about bulk.date --event "Bulked at Saclay" \
+     --says "9 Jul=bulk-lab slides" --says "8 Jul=run_config"
+p2db question list                                   # open + tentative
+p2db question resolve Q4 --answer "9 Jul" --set bulk.date=2026-07-09 --event-date "Bulked at Saclay=2026-07-09"
+p2db question resolve Q5 --answer "probably det2 and det3" --tentative
+```
 
 ## Adding history
 
@@ -74,19 +120,8 @@ Event: `date` (YYYY-MM-DD or YYYY-MM), `type`, `title`, optional `id` (unique, u
 QA record: `std_qa/qa_summary.json` (schema `p2-std-qa/1`, see `cosmic_bench_analysis/std_qa_summary.py`) plus
 `attribution_channels`, `thumbs`, `ingested`.
 
-## Open questions in the seed (29 Nov 2026) -- please answer, then `p2db set` / `add-event`
+## Seed provenance
 
-1. det1 bulk date: 10 Jun (bulk-lab slides) or 11 Jun (run_config "Bulked at 11-6-26")?
-2. det1 mesh-HV contact repair: which day between 10 and 19 Jul, by whom?
-3. det3 bulk date: 2 Jul (slides, Fe55 config) or 25 Jun (run_config, probably copied from det2)?
-4. det4 bulk date: 8 or 9 Jul (the slides say 8 Jul was the failed 5th board)?
-5. Fe55 run of 18 Jul: which chambers were on FEU 3 / FEU 4 (run_config: det2 / det3; chamber_history.py disputes it)?
-6. det3's death on 16 Jul: gas / water front (autopsy) or drift-electrode contact (feedback deck)? Was the contact found open?
-7. SPS 26 Jul Kapton at P2_IN: on det4 or det2?
-8. Locations between campaigns: det1-3 from ~2 Aug to 22 Oct; det4 after 26 Jul; det5 from 10 Sep to 23 Nov.
-   Which chamber was used for the 29 Sep - 7 Oct cable-length study?
-9. det5: bulk date, bulk sheet, mask Gerber version, frame height (the measured drift gap is 6.0-6.75 mm).
-10. Microscope check of the 3 mm pillar pitch on any Saclay board (all bulk sheets say 4 mm).
-11. 30 Oct gain loss on the stand: gas or HV?
-12. Soldering / window-gluing / HV-in-air records for det1, det3, det4, det5.
-13. The 2025 prototypes (SPS TbSPS25 "P2 Large", "P2 Small 1 & 3", DREAM "P2_SPS25"): add as chambers?
+`seed/seed_20261129.py` (det1-det5, shared and bench events), `seed/questions_20261129.sh` (the seed's conflicts as
+questions + Alexandra's answers of 29 Nov: det1 bulked 11 Jun, det3 25 Jun, det4 stored in a box at the cosmic bench
+since July, Fe55 chambers tentative), `seed/vmm_20261129.sh` (the stand periods of 19-25 Nov). Do not re-run them.

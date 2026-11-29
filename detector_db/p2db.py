@@ -15,13 +15,20 @@ Commands:
   add-event <det|shared|bench> --date YYYY-MM-DD --type T --title "..." [--details ..] [--run KEY]..
                                          [--link LABEL=URL].. [--source ..] [--approx] [--location ..]
   set <det> <field.path> <value>         e.g. set det2 status.location "DREAM bench P1"
-  add-detector <det> --name P2_6 [--bulk-date D] [--bulk-site S] [--people P] [--mask M]
+  remove-event <det> --match "title part" --reason ".."   (git keeps the history)
+  add-detector --bulk-date D [--bulk-site S] [--people P] [--mask M]   -> P2_PROD_<YYYYMMDD> (prototypes: <det> --name)
   register-run <key> --det det6 --run <run dir name> --sub-run <sub_run> --det-name P2_6 [--mask saclay_v1|cern]
                                          [--plane-z Z] [--profile std-v1|historical] [--set k=v]..
   accept-defects <key>                   copy std_census/defects_proposed.json into runs/<key>.json
                                          (for a Python RUNS key: print the snippet for p2_qa_config.py)
   ingest-qa <key>                        copy qa_summary.json + thumbnails, add/refresh the 'qa' event
   ingest-bench                           copy the std_bench_channels result into bench/
+  question add <det> --question ".." [--about bulk.date] [--says "claim=source"].. [--event "title part"]
+  question list [--all]                  open (and tentative) questions
+  question resolve Q3 --answer ".." [--set bulk.date=2026-06-11] [--event-date "Bulked=2026-06-11"] [--tentative]
+  derive-limits [--ref KEY]..            acceptance from the chambers measured so far (acceptance.json)
+  add-vmm <id> --det .. --position P2_MID --config .. --from D [--found --silent --far --late --n] --source ..
+  ingest-vmm --funnel OUT.json --map P2_IN=det3,P2_MID=det5,P2_OUT=det1 --period ID --from D [--group REF]
   check                                  validate every file
   build-site [--out DIR]                 static dashboard (default: ../../cern-site/notes/unlisted/detectors)
 """
@@ -188,7 +195,22 @@ def cmd_set(a):
     print(f'{a.det}.{a.field} = {v!r}')
 
 
+def production_name(bulk_date):
+    """P2_PROD_<YYYYMMDD of bulking>; a second chamber bulked the same day gets _b, then _c ..."""
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', bulk_date or ''):
+        sys.exit('a production chamber needs --bulk-date YYYY-MM-DD (its name is P2_PROD_<date of bulking>)')
+    base = 'P2_PROD_' + bulk_date.replace('-', '')
+    name, i = base, 0
+    while os.path.exists(det_path(name)):
+        i += 1
+        name = f'{base}_{"bcdefghij"[i - 1]}'
+    return name
+
+
 def cmd_add_detector(a):
+    if not a.det:
+        a.det = production_name(a.bulk_date)
+    a.name = a.name or a.det
     p = det_path(a.det)
     if os.path.exists(p):
         sys.exit(f'{a.det} exists')
@@ -307,6 +329,7 @@ def cmd_ingest_qa(a):
                 if os.path.isfile(pth) and _thumb(pth, dst):
                     thumbs[nm] = os.path.relpath(dst, os.path.join(DB, 'qa', det))
         r['thumbs'] = thumbs
+        r['acceptance'] = evaluate(r)
         _save(os.path.join(DB, 'qa', det, f'{key}.json'), r)
         # timeline event, idempotent on its id
         p, d = target(det)
@@ -349,6 +372,277 @@ def cmd_ingest_bench(a):
         _thumb(os.path.join(src, 'bench_channels.png'), os.path.join(DB, 'bench', 'bench_channels.jpg'), width=1600)
     print(f'bench: {sum(r["verdict"] == "bench" for r in out["bench_channels"])} bench channels, '
           f'{len(out["halves"])} half verdicts, {len(out["shorted_groups"])} shorted-group rows')
+
+
+# --------------------------------------------------------------------------- open questions
+# Conflicting sources and missing facts are recorded as questions (questions.json) instead of being guessed. A question
+# can point at a field (`about`, e.g. bulk.date) and at an event (title substring); resolving it can set fields and move
+# event dates in the same command, and leaves the answer (who, when) on the question and on the event.
+Q_PATH = os.path.join(DB, 'questions.json')
+
+
+def questions():
+    return _load(Q_PATH, dict(questions=[]))['questions']
+
+
+def _save_q(qs):
+    _save(Q_PATH, dict(questions=qs))
+
+
+def _set_field(d, field, value):
+    o = d
+    keys = field.split('.')
+    for k in keys[:-1]:
+        o = o.setdefault(k, {})
+    try:
+        v = json.loads(value)
+    except ValueError:
+        v = value
+    o[keys[-1]] = v
+    return v
+
+
+def _match_events(d, match):
+    return [e for e in d.get('events', []) if match.lower() in e['title'].lower()]
+
+
+def cmd_q_add(a):
+    qs = questions()
+    qid = f'Q{1 + max([int(q["id"][1:]) for q in qs] or [0])}'
+    q = dict(id=qid, det=a.det, about=a.about or '', question=a.question,
+             says=[dict(claim=s.split('=', 1)[0].strip(), source=(s.split('=', 1)[1].strip() if '=' in s else ''))
+                   for s in a.says or []],
+             status='open', opened=_now(), opened_by=a.by or os.environ.get('USER', ''))
+    if a.event:
+        p, d = target(a.det)
+        ev = _match_events(d, a.event)
+        if len(ev) != 1:
+            sys.exit(f'--event {a.event!r} matches {len(ev)} events of {a.det}; make it unique')
+        ev[0]['question'] = qid
+        q['event'] = ev[0]['title']
+        _save(p, d)
+    qs.append(q)
+    _save_q(qs)
+    print(f'{qid} [{a.det}] {a.question}')
+
+
+def cmd_q_list(a):
+    for q in questions():
+        if a.all or q['status'] != 'resolved':
+            print(f"{q['id']:4s} {q['status']:9s} [{q['det']}] {q['question']}")
+            for s in q.get('says', []):
+                print(f"            - {s['claim']}  ({s['source']})")
+            if q.get('answer'):
+                print(f"            answer: {q['answer']}  ({q.get('resolved_by', '')}, {q.get('resolved', '')})")
+
+
+def cmd_q_resolve(a):
+    qs = questions()
+    q = next((x for x in qs if x['id'] == a.id), None)
+    if q is None:
+        sys.exit(f'no question {a.id}')
+    applied = []
+    if a.set or a.event_date:
+        p, d = target(q['det'])
+        for sv in a.set or []:
+            f, v = sv.split('=', 1)
+            applied.append(f'{f} = {_set_field(d, f, v)!r}')
+        for ed in a.event_date or []:
+            m, date = ed.rsplit('=', 1)
+            ev = _match_events(d, m)
+            if len(ev) != 1:
+                sys.exit(f'--event-date {m!r} matches {len(ev)} events of {q["det"]}')
+            applied.append(f'event "{ev[0]["title"]}" date {ev[0]["date"]} -> {date}')
+            ev[0]['date'] = date
+            ev[0].pop('date_approx', None)
+        for e in d.get('events', []):
+            if e.get('question') == a.id:
+                e['resolution'] = f'{a.answer} ({a.by or os.environ.get("USER", "")}, {dt.date.today()})'
+                if not a.tentative:
+                    e.pop('conflict', None)
+        d['events'] = _sort_events(d.get('events', []))
+        _save(p, d)
+    else:
+        p, d = target(q['det'])
+        hit = False
+        for e in d.get('events', []):
+            if e.get('question') == a.id:
+                e['resolution'] = f'{a.answer} ({a.by or os.environ.get("USER", "")}, {dt.date.today()})'
+                if not a.tentative:
+                    e.pop('conflict', None)
+                hit = True
+        if hit:
+            _save(p, d)
+    q.update(status='tentative' if a.tentative else 'resolved', answer=a.answer, resolved=_now(),
+             resolved_by=a.by or os.environ.get('USER', ''), applied=applied)
+    _save_q(qs)
+    print(f'{a.id} {q["status"]}: {a.answer}' + ''.join(f'\n   {x}' for x in applied))
+
+
+# --------------------------------------------------------------------------- acceptance from the chambers we have
+# No production criteria exist yet (29 Nov 2026), so a new chamber is compared with the chambers measured so far:
+# per quantity the reference median and the worst reference value. ok = at least as good as the median, watch =
+# between the median and the worst, attention = worse than every reference chamber.
+ACC_PATH = os.path.join(DB, 'acceptance.json')
+DEFAULT_REFS = ['det1_long5', 'det2_long_repos', 'det4_long2', 'det5_long1']
+
+
+def _metric_values(r):
+    e, den = r.get('efficiency') or {}, r.get('denominator') or {}
+    att = (r.get('attribution') or {}).get('counts', {})
+    nw = (r.get('census') or {}).get('n_wired_pads')
+    ch = att.get('chamber', 0) + att.get('open', 0) + att.get('bench+chamber', 0)
+    return dict(
+        eff_live=e.get('eff_within'), eff_any_pad=e.get('eff_any_pad'),
+        readout_defect_fraction=(sum((r.get('census') or {}).get('counts', {}).get(c, 0) for c in
+                                     ('silent', 'dead_low_rate', 'dead_noisy', 'shorted', 'weak')) / nw) if nw else None,
+        chamber_defect_fraction=(ch / nw) if nw and r.get('attribution') else None,
+        sparks_per_h=(r.get('sparks') or {}).get('per_h'),
+        pedestal_rms_median=(r.get('pedestal') or {}).get('rms_median'),
+        validation_flags=(r.get('validation') or {}).get('n_flags'))
+
+
+METRICS = dict(eff_live=('higher', 'live-area efficiency'), eff_any_pad=('higher', 'any pad fired'),
+               readout_defect_fraction=('lower', 'defective read-out pads (census, bench included)'),
+               chamber_defect_fraction=('lower', 'defective pads not on the bench'),
+               sparks_per_h=('lower', 'sparks per hour'), pedestal_rms_median=('lower', 'pedestal RMS median [ADC]'),
+               validation_flags=('lower', 'validation FLAGs'))
+# a difference smaller than this is not a difference (the reference spread can be tiny, e.g. pedestals 5.62-5.67 ADC)
+TOLERANCE = dict(eff_live=0.005, eff_any_pad=0.005, readout_defect_fraction=0.005, chamber_defect_fraction=0.005,
+                 sparks_per_h=1.0, pedestal_rms_median=0.5, validation_flags=0)
+
+
+def acceptance():
+    return _load(ACC_PATH)
+
+
+def evaluate(r, acc=None):
+    acc = acc or acceptance()
+    if not acc:
+        return None
+    out = {}
+    vals = _metric_values(r)
+    for m, spec in acc['metrics'].items():
+        v = vals.get(m)
+        if v is None or spec.get('median') is None:
+            continue
+        hi = spec['better'] == 'higher'
+        tol = spec.get('tolerance', 0)
+        better_eq = (lambda x, y: x >= y - tol) if hi else (lambda x, y: x <= y + tol)
+        lvl = 'ok' if better_eq(v, spec['median']) else ('watch' if better_eq(v, spec['worst']) else 'attention')
+        out[m] = dict(value=v, median=spec['median'], worst=spec['worst'], level=lvl)
+    return out
+
+
+def cmd_derive_limits(a):
+    refs = a.ref or DEFAULT_REFS
+    qa = qa_records()
+    missing = [k for k in refs if k not in qa]
+    if missing:
+        sys.exit(f'not ingested: {missing}')
+    M = {}
+    for m, (better, label) in METRICS.items():
+        vals = {k: _metric_values(qa[k])[m] for k in refs}
+        v = [x for x in vals.values() if x is not None]
+        if not v:
+            continue
+        v.sort()
+        med = v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])
+        M[m] = dict(better=better, label=label, values=vals, median=med, worst=(min(v) if better == 'higher' else max(v)),
+                    tolerance=TOLERANCE.get(m, 0))
+    acc = dict(made=_now(), refs=refs, metrics=M,
+               rule='ok: at least as good as the reference median; watch: between the median and the worst reference; '
+                    'attention: worse than every reference chamber (each comparison with a small tolerance, TOLERANCE). References = the latest long run of each chamber '
+                    'measured so far (mixed settings profiles: historical and std-v1).')
+    _save(ACC_PATH, acc)
+    for m, s in M.items():
+        print(f'{m:26s} median {s["median"]:.4g}  worst {s["worst"]:.4g}  ({s["better"]} is better)')
+    # refresh the stored evaluations
+    for k, r in qa.items():
+        r['acceptance'] = evaluate(r, acc)
+        _save(os.path.join(DB, 'qa', r['det'], f'{k}.json'), r)
+
+
+# --------------------------------------------------------------------------- VMM cosmic stand
+# One record per chamber and stand period (position, read-out, HV, threshold configuration): the shares of the
+# scintillator-tagged muons predicted on the chamber that are found / silent / far / near-but-late (muon_funnel.py
+# classes, as in the CERN note "Where do the missed muons go?"). From a muon_funnel_summary.py JSON (ingest-vmm) or by
+# hand with a source (add-vmm).
+VMM_DIR = os.path.join(DB, 'vmm')
+PKEYS = ['found', 'probe_silent', 'probe_far', 'probe_near_late']
+
+
+def vmm_records():
+    out = []
+    for p in sorted(glob.glob(os.path.join(VMM_DIR, '*', '*.json'))):
+        out.append(_load(p))
+    return out
+
+
+def _save_vmm(rec):
+    _save(os.path.join(VMM_DIR, rec['det'], f'{rec["id"]}.json'), rec)
+    p, d = target(rec['det'])
+    s = rec['shares']
+    parts = [f"{s[k]:.1%} {k}" for k in ('found', 'silent') if s.get(k) is not None]
+    title = (f"VMM stand {rec['position']}, {rec['config']}: {', '.join(parts)}"
+             + (f" ({rec['n_muons']:,} muons)" if rec.get('n_muons') else ''))
+    ev = dict(id=f'vmm:{rec["id"]}', date=rec['period']['from'], type='cosmic_vmm', title=title,
+              numbers={k: v for k, v in dict(found=s['found'], silent=s['silent'], mesh_V=(rec.get('hv') or {}).get('mesh_V'),
+                                             drift_V=(rec.get('hv') or {}).get('drift_V')).items() if v is not None},
+              details=f"runs {rec.get('runs', '?')}; read-out {rec.get('readout', '?')}" +
+                      (f"; {rec['notes']}" if rec.get('notes') else ''),
+              location='Saclay VMM stand', links=[dict(label='stand page', href='vmm.html')],
+              source=rec['source'], added=_now())
+    d['events'] = _sort_events([x for x in d.get('events', []) if x.get('id') != ev['id']] + [ev])
+    _save(p, d)
+
+
+def _hv(s):
+    if not s:
+        return None
+    m, dr = s.split('/')
+    return dict(mesh_V=int(m), drift_V=int(dr))
+
+
+def cmd_add_vmm(a):
+    rec = dict(schema='p2-vmm-stand/1', id=a.id, det=a.det, position=a.position, config=a.config,
+               period={'from': a.date_from, 'to': a.date_to}, runs=a.runs, readout=a.readout, hv=_hv(a.hv),
+               n_muons=a.n, shares=dict(found=a.found, silent=a.silent, far=a.far, late=a.late),
+               blind_channels=a.blind or [], notes=a.notes, source=a.source, added=_now())
+    _save_vmm(rec)
+    print(f'vmm {a.id} -> {a.det}')
+
+
+def cmd_ingest_vmm(a):
+    F = _load(a.funnel)
+    g = F['groups'][a.group]
+    m = dict(x.split('=') for x in a.map.split(','))
+    ro = dict(x.split('=') for x in a.readout.split(',')) if a.readout else {}
+    runs = sorted(set(g['runs']))
+    for probe, det in m.items():
+        on = g['probes'][probe]['on']
+        n = sum(on.get(k, 0) for k in PKEYS)
+        if not n:
+            continue
+        sh = {k.replace('probe_', '').replace('near_late', 'late'): on.get(k, 0) / n for k in PKEYS}
+        rec = dict(schema='p2-vmm-stand/1', id=f'{a.period}_{probe}', det=det, position=probe, config=a.group if
+                   a.group != 'REF' else 'REF (g4.5 trimmed_Km18)', period={'from': a.date_from, 'to': a.date_to},
+                   runs=f'{runs[0]}-{runs[-1]} ({len(runs)} runs)', readout=ro.get(probe), hv=_hv(a.hv), n_muons=n,
+                   shares=dict(found=sh['found'], silent=sh['silent'], far=sh['far'], late=sh['late']),
+                   probe_radius_mm=g['probes'][probe].get('probe_r'), margin_mm=g['probes'][probe].get('margin_mm'),
+                   blind_channels=[], notes=a.notes, source=f'{a.funnel} group {a.group}', added=_now())
+        _save_vmm(rec)
+        print(f'{rec["id"]} -> {det}: n {n}, found {sh["found"]:.3f}, silent {sh["silent"]:.3f}')
+
+
+def cmd_remove_event(a):
+    p, d = target(a.det)
+    ev = _match_events(d, a.match)
+    if len(ev) != 1:
+        sys.exit(f'{a.match!r} matches {len(ev)} events of {a.det}; make it unique')
+    d['events'].remove(ev[0])
+    _save(p, d)
+    print(f'removed from {a.det}: {ev[0]["date"]} {ev[0]["title"]}  (reason: {a.reason})')
 
 
 def cmd_check(a):
@@ -402,7 +696,7 @@ def cmd_build_site(a):
     import p2db_site
     p2db_site.build(a.out, dict(detectors=detectors(), shared=shared(), bench=bench(), qa=qa_records(),
                                 bench_channels=_load(os.path.join(DB, 'bench', 'dream_bench_channels.json')),
-                                db=DB))
+                                questions=questions(), acceptance=acceptance(), vmm=vmm_records(), db=DB))
 
 
 def main():
@@ -416,9 +710,12 @@ def main():
     s.add_argument('--title', required=True); s.add_argument('--details'); s.add_argument('--location')
     s.add_argument('--conflict'); s.add_argument('--run', action='append'); s.add_argument('--link', action='append')
     s.add_argument('--source'); s.add_argument('--approx', action='store_true'); s.set_defaults(f=cmd_add_event)
+    s = sp.add_parser('remove-event'); s.add_argument('det'); s.add_argument('--match', required=True)
+    s.add_argument('--reason', required=True); s.set_defaults(f=cmd_remove_event)
     s = sp.add_parser('set'); s.add_argument('det'); s.add_argument('field'); s.add_argument('value')
     s.set_defaults(f=cmd_set)
-    s = sp.add_parser('add-detector'); s.add_argument('det'); s.add_argument('--name', required=True)
+    s = sp.add_parser('add-detector', help='production chamber: give only --bulk-date, the name is P2_PROD_<date>')
+    s.add_argument('det', nargs='?'); s.add_argument('--name')
     s.add_argument('--bulk-date'); s.add_argument('--bulk-site'); s.add_argument('--people'); s.add_argument('--mask')
     s.add_argument('--location'); s.set_defaults(f=cmd_add_detector)
     s = sp.add_parser('register-run'); s.add_argument('key'); s.add_argument('--det', required=True)
@@ -431,6 +728,32 @@ def main():
     s = sp.add_parser('ingest-qa'); s.add_argument('keys', nargs='+'); s.set_defaults(f=cmd_ingest_qa)
     sp.add_parser('ingest-bench').set_defaults(f=cmd_ingest_bench)
     sp.add_parser('check').set_defaults(f=cmd_check)
+    s = sp.add_parser('question', help='open questions: add / list / resolve')
+    qp = s.add_subparsers(dest='qcmd', required=True)
+    q = qp.add_parser('add'); q.add_argument('det'); q.add_argument('--question', required=True)
+    q.add_argument('--about'); q.add_argument('--says', action='append', help='"claim=source", repeat per source')
+    q.add_argument('--event', help='title substring of the event it concerns'); q.add_argument('--by')
+    q.set_defaults(f=cmd_q_add)
+    q = qp.add_parser('list'); q.add_argument('--all', action='store_true'); q.set_defaults(f=cmd_q_list)
+    q = qp.add_parser('resolve'); q.add_argument('id'); q.add_argument('--answer', required=True)
+    q.add_argument('--set', action='append', help='field=value on the detector, e.g. bulk.date=2026-06-11')
+    q.add_argument('--event-date', action='append', help='"title substring=YYYY-MM-DD"')
+    q.add_argument('--tentative', action='store_true', help='answered, but not certain'); q.add_argument('--by')
+    q.set_defaults(f=cmd_q_resolve)
+    s = sp.add_parser('derive-limits'); s.add_argument('--ref', action='append'); s.set_defaults(f=cmd_derive_limits)
+    s = sp.add_parser('add-vmm'); s.add_argument('id'); s.add_argument('--det', required=True)
+    s.add_argument('--position', required=True); s.add_argument('--config', required=True)
+    s.add_argument('--from', dest='date_from', required=True); s.add_argument('--to', dest='date_to')
+    s.add_argument('--runs'); s.add_argument('--readout'); s.add_argument('--hv'); s.add_argument('--n', type=int)
+    for k in ('found', 'silent', 'far', 'late'):
+        s.add_argument('--' + k, type=float)
+    s.add_argument('--blind', action='append'); s.add_argument('--notes'); s.add_argument('--source', required=True)
+    s.set_defaults(f=cmd_add_vmm)
+    s = sp.add_parser('ingest-vmm'); s.add_argument('--funnel', required=True); s.add_argument('--group', default='REF')
+    s.add_argument('--map', required=True, help='P2_IN=det3,P2_MID=det5,P2_OUT=det1')
+    s.add_argument('--period', required=True); s.add_argument('--from', dest='date_from', required=True)
+    s.add_argument('--to', dest='date_to'); s.add_argument('--readout'); s.add_argument('--hv'); s.add_argument('--notes')
+    s.set_defaults(f=cmd_ingest_vmm)
     s = sp.add_parser('build-site'); s.add_argument('--out', default=DEFAULT_SITE); s.set_defaults(f=cmd_build_site)
     a = ap.parse_args()
     sys.path.insert(0, DB)

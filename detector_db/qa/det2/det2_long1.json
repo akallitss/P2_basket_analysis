@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 14:22",
+ "made": "2026-11-29 15:31",
  "code": {
-  "commit": "69809f1",
-  "dirty": false
+  "commit": "66aedb2",
+  "dirty": true
  },
  "run_key": "det2_long1",
  "det": "det2",
@@ -213,19 +213,64 @@
   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/p2_det1_det2_long_run_mesh_scan_7-9-26_final_qa.pdf"
  ],
  "flags": [
-  "live-area efficiency 90.3% < 95%"
+  "pedestal RMS median [ADC]: 6.19 worse than every reference chamber (worst 5.67, median 5.645)"
  ],
  "flag_rules": {
-  "eff_live_min": 0.95,
-  "excluded_pads_max": 0.1,
-  "chamber_defect_pads_max": 0.02,
-  "validation_flags_max": 0,
-  "sparks_per_h_max": 5.0,
-  "ped_rms_median_max": 8.0
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
+  "refs": [
+   "det1_long5",
+   "det2_long_repos",
+   "det4_long2",
+   "det5_long1"
+  ]
  },
  "missing": [
   "34_clustering_matching (accidental subtraction, pointing)"
  ],
+ "acceptance": {
+  "eff_live": {
+   "value": 0.903,
+   "median": 0.9085000000000001,
+   "worst": 0.874,
+   "level": "watch"
+  },
+  "eff_any_pad": {
+   "value": 0.931,
+   "median": 0.9465,
+   "worst": 0.907,
+   "level": "watch"
+  },
+  "readout_defect_fraction": {
+   "value": 0.014322916666666666,
+   "median": 0.06884765625,
+   "worst": 0.1328125,
+   "level": "ok"
+  },
+  "chamber_defect_fraction": {
+   "value": 0.014322916666666666,
+   "median": 0.015625,
+   "worst": 0.0244140625,
+   "level": "ok"
+  },
+  "sparks_per_h": {
+   "value": 0.7,
+   "median": 3.4000000000000004,
+   "worst": 35.2,
+   "level": "ok"
+  },
+  "pedestal_rms_median": {
+   "value": 6.19,
+   "median": 5.645,
+   "worst": 5.67,
+   "level": "attention"
+  },
+  "validation_flags": {
+   "value": 0,
+   "median": 1.0,
+   "worst": 2,
+   "level": "ok"
+  }
+ },
  "verdict": "attention",
  "attribution_channels": [
   {
@@ -306,7 +351,7 @@
    "attribution": "bench+chamber"
   }
  ],
- "ingested": "2026-11-29 14:29",
+ "ingested": "2026-11-29 15:33",
  "thumbs": {
   "census": "det2_long1/census.jpg",
   "efficiency_map": "det2_long1/efficiency_map.jpg",

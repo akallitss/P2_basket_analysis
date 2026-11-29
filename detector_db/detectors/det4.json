@@ -20,9 +20,9 @@
  },
  "status": {
   "as_of": "2026-11-29",
-  "location": "unknown (not recorded after 26 Jul)",
-  "state": "unknown",
-  "source": "-"
+  "location": "Saclay cosmic bench room, stored in a box",
+  "state": "stored since July (after the SPS beam test), not powered",
+  "source": "Alexandra (29 Nov 2026)"
  },
  "known_issues": [
   "leaky drift frame (SPS)",
@@ -30,12 +30,22 @@
  ],
  "events": [
   {
+   "date": "2026-07",
+   "type": "status_change",
+   "title": "Stored in a box at the cosmic bench after the SPS test",
+   "date_approx": true,
+   "location": "Saclay cosmic bench room",
+   "source": "Alexandra (29 Nov 2026)",
+   "added": "2026-11-29 15:30 ak271430"
+  },
+  {
    "date": "2026-07-09",
    "type": "bulked",
    "title": "Bulked at Saclay (Alex+Enzo), 12 N/cm",
    "conflict": "8 or 9 Jul",
    "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html; run_config 7-20",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q4"
   },
   {
    "date": "2026-07-15",
@@ -76,7 +86,7 @@
    "id": "qa:det4_long2",
    "date": "2026-07-20",
    "type": "qa",
-   "title": "Standard QA det4_long2: 88.3% live area at 410/610 V [attention]",
+   "title": "Standard QA det4_long2: 88.3% live area at 410/610 V [ok]",
    "runs": [
     "det4_long2"
    ],
@@ -86,15 +96,15 @@
     "mesh_V": 410,
     "drift_V": 610
    },
-   "details": "live-area efficiency 88.3% < 95%; 1 validation FLAG(s)",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det4_long2.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det4_long2 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det4_long2 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-07-24",

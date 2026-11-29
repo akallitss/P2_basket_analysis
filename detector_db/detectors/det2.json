@@ -92,15 +92,15 @@
     "mesh_V": 430,
     "drift_V": 600
    },
-   "details": "live-area efficiency 90.3% < 95%",
+   "details": "pedestal RMS median [ADC]: 6.19 worse than every reference chamber (worst 5.67, median 5.645)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det2_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_long1 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det2_long1 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-07-18",
@@ -111,7 +111,9 @@
    ],
    "conflict": "run_config says det2 = P2_OUT; chamber_history.py:13 says contradicted by the logbook; gain-map correlation r = 0.81 supports det2",
    "source": "cosmic_bench_analysis/p2_qa_config.py:947",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q5",
+   "resolution": "det1, det2 and det3 have Fe55 data (not certain): consistent with the run_config labels (FEU 3 det2, FEU 4 det3); det1 has its own Fe55 run (9 Sep) (Alexandra (29 Nov 2026), 2026-11-29)"
   },
   {
    "date": "2026-07-22",
@@ -181,6 +183,28 @@
    "added": "seed 2026-11-29"
   },
   {
+   "id": "vmm:wknd_20261119_P2_MID",
+   "date": "2026-11-19",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_MID, REF (g4.5 trimmed_Km18): 80.2% found, 13.2% silent (14,390 muons)",
+   "numbers": {
+    "found": 0.8019,
+    "silent": 0.1317,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "runs 268-388 (REF configuration runs); read-out VMM 8-13; silent 13.8 % (all configurations) = 4.1 chamber + 7.2 threshold tail + 1.1 pads + small (audit 29 Nov)",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_MID; cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md",
+   "added": "2026-11-29 15:32"
+  },
+  {
    "date": "2026-11-23",
    "type": "status_change",
    "title": "Off the stand (det5 replaces it), onto the DREAM bench P1; test run 440/740",
@@ -225,8 +249,8 @@
      "href": "qa/det2_initial2.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_initial2 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det2_initial2 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-11-25",
@@ -248,7 +272,7 @@
    "id": "qa:det2_long_repos",
    "date": "2026-11-25",
    "type": "qa",
-   "title": "Standard QA det2_long_repos: 95.9% live area at 430/730 V [attention]",
+   "title": "Standard QA det2_long_repos: 95.9% live area at 430/730 V [ok]",
    "runs": [
     "det2_long_repos"
    ],
@@ -259,15 +283,15 @@
     "mesh_V": 430,
     "drift_V": 730
    },
-   "details": "24 defective pads not attributed to the bench",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det2_long_repos.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_long_repos (2026-11-29 14:23)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det2_long_repos (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-11-26",

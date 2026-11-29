@@ -1,0 +1,30 @@
+{
+ "schema": "p2-vmm-stand/1",
+ "id": "swap_20261124_P2_MID",
+ "det": "det5",
+ "position": "P2_MID",
+ "config": "REF (g4.5 trimmed_Km18)",
+ "period": {
+  "from": "2026-11-24",
+  "to": "2026-11-25"
+ },
+ "runs": "407, 410-424",
+ "readout": "VMM 14-19 (after the swap)",
+ "hv": {
+  "mesh_V": 430,
+  "drift_V": 730
+ },
+ "n_muons": null,
+ "shares": {
+  "found": null,
+  "silent": 0.17,
+  "far": null,
+  "late": null
+ },
+ "blind_channels": [
+  "Kapton redone on card H8: VMM 17 ch 31 (c4 top strip 97) cut"
+ ],
+ "notes": "17.0 +- 0.4 % silent: unchanged by the swap, so not the read-out; only MID is on the iseg NHR supply",
+ "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0, 2a",
+ "added": "2026-11-29 15:32"
+}

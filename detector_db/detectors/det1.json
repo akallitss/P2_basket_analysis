@@ -8,8 +8,8 @@
  },
  "bulk": {
   "site": "Saclay",
-  "date": "2026-06-10",
-  "date_conflict": "RND says 10/06, run_config says Bulked at 11-6-26",
+  "date": "2026-06-11",
+  "date_conflict": null,
   "people": "Alex+Arnaud",
   "tension_N_per_cm": "~12",
   "mask": "Saclay V1 (bulk sheet says Mask_M2_V2)",
@@ -33,12 +33,13 @@
  ],
  "events": [
   {
-   "date": "2026-06-10",
+   "date": "2026-06-11",
    "type": "bulked",
    "title": "Bulked at Saclay (Alex+Arnaud), ~12 N/cm",
-   "conflict": "10 Jun (RND) vs 11 Jun (run_config description)",
    "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html slide 10; Cosmic_Bench_DAQ_Control/run_config.py",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q1",
+   "resolution": "11 Jun (Alexandra (29 Nov 2026), 2026-11-29)"
   },
   {
    "date": "2026-06-25",
@@ -86,15 +87,15 @@
     "mesh_V": 420,
     "drift_V": 600
    },
-   "details": "live-area efficiency 54.0% < 95%; 3 validation FLAG(s)",
+   "details": "live-area efficiency: 0.54 worse than every reference chamber (worst 0.874, median 0.9085); any pad fired: 0.645 worse than every reference chamber (worst 0.907, median 0.9465); validation FLAGs: 3 worse than every reference chamber (worst 2, median 1)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det1_long.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_long (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det1_long (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-07-01",
@@ -171,7 +172,8 @@
    "date_approx": true,
    "details": "Exact date not recorded; between 10 and 19 Jul (\"repaired det1\" first logged 19 Jul).",
    "source": "cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slide 13; commit 802e5e8",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q2"
   },
   {
    "date": "2026-07-19",
@@ -196,7 +198,7 @@
    "id": "qa:det1_long5",
    "date": "2026-07-19",
    "type": "qa",
-   "title": "Standard QA det1_long5: 93.4% live area at 415/615 V [attention]",
+   "title": "Standard QA det1_long5: 93.4% live area at 415/615 V [ok]",
    "runs": [
     "det1_long5"
    ],
@@ -207,21 +209,21 @@
     "mesh_V": 415,
     "drift_V": 615
    },
-   "details": "live-area efficiency 93.4% < 95%; 1 validation FLAG(s); 5.7 sparks / h",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det1_long5.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_long5 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det1_long5 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "id": "qa:det1_initial1",
    "date": "2026-07-19",
    "type": "qa",
-   "title": "Standard QA det1_initial1: 94.7% live area at 430/740 V [attention]",
+   "title": "Standard QA det1_initial1: 94.7% live area at 430/740 V [ok]",
    "runs": [
     "det1_initial1"
    ],
@@ -231,15 +233,15 @@
     "mesh_V": 430,
     "drift_V": 740
    },
-   "details": "live-area efficiency 94.7% < 95%; 6.3 sparks / h",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det1_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_initial1 (2026-11-29 14:22)",
-   "added": "2026-11-29 14:29"
+   "source": "std_qa/qa_summary.json of det1_initial1 (2026-11-29 15:31)",
+   "added": "2026-11-29 15:33"
   },
   {
    "date": "2026-07-22",
@@ -301,7 +303,8 @@
    ],
    "conflict": "chamber not named in the files; det1 probable",
    "source": "cable_length/cable_length_study.py:1-30",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q10"
   },
   {
    "date": "2026-10-22",
@@ -319,15 +322,68 @@
    "added": "seed 2026-11-29"
   },
   {
+   "id": "vmm:wknd_20261119_P2_OUT",
    "date": "2026-11-19",
    "type": "cosmic_vmm",
-   "title": "Stand REF runs: 87.8 % found / 8.4 % silent",
+   "title": "VMM stand P2_OUT, REF (g4.5 trimmed_Km18): 87.8% found, 8.4% silent (10,154 muons)",
    "numbers": {
-    "found": 0.878,
-    "silent": 0.084
+    "found": 0.8781,
+    "silent": 0.0841,
+    "mesh_V": 430,
+    "drift_V": 730
    },
-   "source": "cern-site notes/unlisted/2026-11-19-where-do-the-missed-muons-go-the-vmm-cosmic-stand-step-by-step.html sec. 10c",
-   "added": "seed 2026-11-29"
+   "details": "runs 268-388 (REF configuration runs); read-out VMM 14-19",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_OUT",
+   "added": "2026-11-29 15:32"
+  },
+  {
+   "id": "vmm:night_20261123_P2_OUT",
+   "date": "2026-11-23",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_OUT, REF (g4.5 trimmed_Km18): 8.0% silent",
+   "numbers": {
+    "silent": 0.08,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "runs 391-406; read-out VMM 14-19; 8.0 +- 0.3 % silent; found share not tabulated",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 2a",
+   "added": "2026-11-29 15:32"
+  },
+  {
+   "id": "vmm:swap_20261124_P2_OUT",
+   "date": "2026-11-24",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_OUT, REF (g4.5 trimmed_Km18): 8.0% silent",
+   "numbers": {
+    "silent": 0.08,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "runs 407, 410-424; read-out VMM 8-13 (after the swap); 8.0 +- 0.3 % silent, unchanged",
+   "location": "Saclay VMM stand",
+   "links": [
+    {
+     "label": "stand page",
+     "href": "vmm.html"
+    }
+   ],
+   "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 2a",
+   "added": "2026-11-29 15:32"
   },
   {
    "date": "2026-11-24",

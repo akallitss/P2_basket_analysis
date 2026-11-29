@@ -87,6 +87,11 @@ background:var(--bg-elev);color:var(--fg);cursor:pointer}
 .warnbox{border-left:3px solid var(--warn);background:var(--warn-bg);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:.9rem}
 .note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:.9rem}
 ul.tight{margin:4px 0;padding-left:20px}ul.tight li{margin:2px 0}
+pre.cmd{font-family:var(--mono);font-size:.8rem;background:var(--code-bg);padding:6px 8px;border-radius:6px;
+white-space:pre-wrap;margin:6px 0 0;position:relative}
+button.copy{font:inherit;font-size:.75rem;margin-left:8px;padding:.05em .6em;border-radius:6px;border:1px solid var(--border);
+background:var(--bg-elev);color:var(--fg);cursor:pointer}
+.lvl-ok{color:var(--ok)}.lvl-watch{color:var(--warn)}.lvl-attention{color:var(--bad);font-weight:650}
 footer{margin-top:40px;font-size:.8rem;color:var(--fg-faint);border-top:1px solid var(--border);padding-top:10px}
 @media (max-width:600px){.feed li{grid-template-columns:1fr}.big{font-size:1.35rem}}
 """
@@ -107,7 +112,8 @@ def tchip(t):
 def page(title, body, rel, desc='', sub=True, crumb=''):
     vis = '<meta name="visibility" content="subpage">' if sub else ''
     nav = (f'<nav><a href="{rel}index.html">Chambers</a><a href="{rel}feed.html">Activity</a>'
-           f'<a href="{rel}bench.html">DREAM bench</a></nav>')
+           f'<a href="{rel}bench.html">DREAM bench</a><a href="{rel}vmm.html">VMM stand</a>'
+           f'<a href="{rel}questions.html">Open questions</a></nav>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title>
 <meta name="description" content="{E(desc)}"><meta name="category" content="Detector R&amp;D">
@@ -154,12 +160,26 @@ def event_li(e, rel, show_det=True):
     if e.get('links'):
         bits.append(' · '.join(f'<a href="{E(link_href(l["href"], rel))}">{E(l["label"])}</a>' for l in e['links']))
     if e.get('conflict'):
-        bits.append('<span style="color:var(--warn)">⚠ sources disagree: ' + E(e['conflict']) + '</span>')
+        q = f' (<a href="{rel}questions.html#{E(e["question"])}">{E(e["question"])}</a>)' if e.get('question') else ''
+        bits.append('<span style="color:var(--warn)">⚠ sources disagree: ' + E(e['conflict']) + '</span>' + q)
+    elif e.get('question') and not e.get('resolution'):
+        bits.append(f'<span style="color:var(--warn)">? open question <a href="{rel}questions.html#{E(e["question"])}">{E(e["question"])}</a></span>')
+    if e.get('resolution'):
+        bits.append(f'<span style="color:var(--ok)">✓ {E(e["resolution"])}</span>' +
+                    (f' (<a href="{rel}questions.html#{E(e["question"])}">{E(e["question"])}</a>)' if e.get('question') else ''))
     src = f'<span class="faint">source: {E(e.get("source", ""))}</span>'
     date = E(e['date']) + ('~' if e.get('date_approx') else '')
     return (f'<li data-det="{E(det)}" data-type="{E(e["type"])}"><div class="date">{date}</div><div>'
             f'<div>{dlab if show_det else ""}{tchip(e["type"])} <span class="title">{E(e["title"])}</span></div>'
             f'<div class="meta">{"<br>".join(bits)}{"<br>" if bits else ""}{src}</div></div></li>')
+
+
+def vmm_line(D, det):
+    recs = sorted([v for v in D.get('vmm', []) if v['det'] == det], key=lambda v: v['period']['from'])
+    if not recs:
+        return '–'
+    v = recs[-1]
+    return E(f'{v["position"]}, {v["period"]["from"]}: {pct(v["shares"].get("silent"))} silent')
 
 
 def latest_qa(D, det):
@@ -172,6 +192,82 @@ def latest_qa(D, det):
 def attribution_counts(r):
     c = (r.get('attribution') or {}).get('counts', {})
     return c.get('bench', 0), c.get('chamber', 0) + c.get('bench+chamber', 0), c.get('open', 0)
+
+
+COPY_JS = """<script>document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+const t=document.getElementById(b.dataset.for).innerText;navigator.clipboard.writeText(t).then(()=>{b.textContent='copied';
+setTimeout(()=>b.textContent='copy',1200)});}));</script>"""
+
+
+def resolve_cmd(q):
+    hint = ''
+    if q.get('about'):
+        hint = f' --set {q["about"]}=…'
+    if q.get('event') and 'date' in (q.get('about') or ''):
+        words = q['event'].split()
+        part = ' '.join(words[:3]).rstrip(',;:(')
+        hint += f' --event-date "{part}=YYYY-MM-DD"'
+    return f'cd P2_basket_analysis/detector_db\n../.venv/bin/python p2db.py question resolve {q["id"]} --answer "…"{hint} [--tentative]'
+
+
+def questions_block(qs, rel, dets=None, with_cmd=True):
+    out = []
+    for q in qs:
+        if dets is not None and q['det'] not in dets:
+            continue
+        st = q['status']
+        cls = {'open': 'v-attention', 'tentative': 'v-none', 'resolved': 'v-ok'}[st]
+        says = ''.join(f'<li>{E(x["claim"])} <span class="faint">— {E(x["source"])}</span></li>' for x in q.get('says', []))
+        det = (f'<a href="{rel}det/{E(q["det"])}.html">{E(q["det"])}</a>' if q['det'] not in ('shared', 'bench')
+               else E(q['det']))
+        ans = (f'<div class="small" style="color:var(--ok)">answer: {E(q["answer"])} <span class="faint">({E(q.get("resolved_by", ""))}, '
+               f'{E(q.get("resolved", ""))})</span>' + ''.join(f'<br>applied: {E(x)}' for x in q.get('applied', [])) + '</div>') \
+            if q.get('answer') else ''
+        cmd = ''
+        if with_cmd and st != 'resolved':
+            cid = f'cmd-{q["id"]}'
+            cmd = (f'<div class="small muted" style="margin-top:6px">resolve from the terminal <button class="copy" data-for="{cid}">copy</button></div>'
+                   f'<pre class="cmd" id="{cid}">{E(resolve_cmd(q))}</pre>')
+        out.append(f'<div class="card" id="{E(q["id"])}" style="margin-bottom:10px"><h3>{E(q["id"])} {chip(st, cls)} '
+                   f'<span class="muted small">{det}{(" · " + E(q["about"])) if q.get("about") else ""}</span></h3>'
+                   f'<div>{E(q["question"])}</div><ul class="tight small">{says}</ul>'
+                   f'{("<div class=small>event: " + E(q["event"]) + "</div>") if q.get("event") else ""}{ans}{cmd}</div>')
+    return ''.join(out)
+
+
+LVL = {'ok': '✓ ok', 'watch': '◐ watch', 'attention': '✗ attention'}
+
+
+def acceptance_table(r, D):
+    acc = r.get('acceptance') or {}
+    if not acc:
+        return '<p class="muted small">No reference comparison (run <code>p2db.py derive-limits</code>).</p>'
+    A = D.get('acceptance') or {}
+    rows = ''.join(f'<tr><td>{E((A.get("metrics", {}).get(m) or {}).get("label", m))}</td><td class="num">{v["value"]:.4g}</td>'
+                   f'<td class="num">{v["median"]:.4g}</td><td class="num">{v["worst"]:.4g}</td>'
+                   f'<td class="lvl-{v["level"]}">{LVL[v["level"]]}</td></tr>' for m, v in acc.items())
+    return (f'<div class="tbl"><table><thead><tr><th>quantity</th><th class="num">this run</th><th class="num">reference median</th>'
+            f'<th class="num">worst reference</th><th>level</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="small muted">References: {E(", ".join(A.get("refs", [])))}. {E(A.get("rule", ""))}</p>')
+
+
+def vmm_table(recs, rel, with_det=True):
+    rows = []
+    for v in sorted(recs, key=lambda v: (v['period']['from'], v['position'])):
+        s = v['shares']
+        rows.append(f'<tr>{("<td><a href=" + chr(34) + rel + "det/" + E(v["det"]) + ".html" + chr(34) + ">" + E(v["det"]) + "</a></td>") if with_det else ""}'
+                    f'<td style="white-space:nowrap">{E(v["period"]["from"])}<br>→ {E(v["period"].get("to") or "")}</td><td>{E(v["position"])}</td>'
+                    f'<td class="small">{E(v.get("readout") or "")}</td>'
+                    f'<td class="num">{(str((v.get("hv") or {}).get("mesh_V", "–")) + "/" + str((v.get("hv") or {}).get("drift_V", "–")))}</td>'
+                    f'<td class="num">{v["n_muons"] if v.get("n_muons") else "–"}</td>'
+                    + ''.join(f'<td class="num">{pct(s.get(k))}</td>' for k in ('found', 'silent', 'far', 'late')) +
+                    f'<td class="small">{E(v.get("runs") or "")}</td>'
+                    f'<td class="small">{E("; ".join(v.get("blind_channels") or []))}{("<br>" + E(v["notes"])) if v.get("notes") else ""}'
+                    f'<br><span class="faint">{E(v["source"])}</span></td></tr>')
+    head = ('<th>chamber</th>' if with_det else '') + ('<th>period</th><th>position</th><th>read-out</th><th class="num">mesh/drift V</th>'
+                                                        '<th class="num">muons</th><th class="num">found</th><th class="num">silent</th>'
+                                                        '<th class="num">far</th><th class="num">late</th><th>runs</th><th>blind channels, notes, source</th>')
+    return f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
 # --------------------------------------------------------------------------------------------- pages
@@ -193,6 +289,7 @@ def build_index(D):
 <div class="stats"><div><div class="big">{eff}</div><div class="lab">live-area efficiency{(' · ' + E(q['run_key'])) if q else ''}</div></div>
 <div><div class="big">{c + o if q else '–'}</div><div class="lab">chamber / open defects (+{b} bench)</div></div></div>
 <dl class="kv"><dt>where</dt><dd>{E(st.get('location', '?'))}</dd><dt>state</dt><dd>{E(st.get('state', '?'))}</dd>
+<dt>VMM stand</dt><dd>{vmm_line(D, k)}</dd>
 <dt>last</dt><dd>{E(last['date']) + ' · ' + E(last['title']) if last else '–'}</dd></dl></div>""")
     rows = []
     for k, d in dets.items():
@@ -207,6 +304,8 @@ def build_index(D):
 <td class="num">{(r.get('sparks') or {}).get('per_h', '–')}</td><td>{E(r['settings']['profile'])}</td>
 <td>{chip(r['verdict'], 'v-' + r['verdict'])}</td></tr>""")
     recent = ''.join(event_li(dict(e, _qa_keys=qa_keys), '') for e in evs[:18])
+    nq = sum(q['status'] == 'open' for q in D.get('questions', []))
+    nt = sum(q['status'] == 'tentative' for q in D.get('questions', []))
     n_qa = len(D['qa'])
     body = f"""<p class="muted">Every P2 chamber, what was done with it and its standard DREAM-bench QA.
 {len(dets)} chambers · {n_qa} standard QA runs · {len(evs)} events · last activity {E(evs[0]['date']) if evs else '–'}.</p>
@@ -220,6 +319,8 @@ alignment + 2 mm guards; <code>historical</code> = the July settings (numbers no
 <div class="tbl"><table><thead><tr><th>chamber</th><th>run</th><th>date</th><th class="num">mesh/drift V</th><th class="num">eff</th>
 <th class="num">eff corr.</th><th class="num">any pad</th><th class="num">pads excl.</th><th class="num">chamber</th><th class="num">open</th>
 <th class="num">bench</th><th class="num">sparks/h</th><th>profile</th><th>verdict</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<div class="note">{nq} open and {nt} tentative <a href="questions.html">questions</a> about the history (conflicting
+sources, missing facts). Answer them with <code>p2db.py question resolve</code>; each question page gives the command.</div>
 <h2>Recent activity <span class="small"><a href="feed.html">all →</a></span></h2><ul class="feed">{recent}</ul>"""
     return page('P2 detector database', body, '', desc='All P2 chambers, their history and standard cosmic-bench QA',
                 sub=False)
@@ -291,6 +392,7 @@ def build_det(D, k, d):
 <div><div class="big">{pct(e.get('eff_any_pad'))}</div><div class="lab">any pad</div></div>
 <div><div class="big">{cc}/{oo}/{bb}</div><div class="lab">defects chamber / open / bench</div></div></div>
 {('<div class="small" style="color:var(--warn)">' + E('; '.join(r['flags'])) + '</div>') if r['flags'] else ''}
+<div class="small">vs the chambers so far: {' · '.join(f'<span class="lvl-{v["level"]}">{E(m.replace("_", " "))} {LVL[v["level"]].split()[0]}</span>' for m, v in (r.get('acceptance') or {}).items())}</div>
 <div>{im}</div></div>""")
     links = []
     for e in d.get('events', []):
@@ -303,9 +405,11 @@ def build_det(D, k, d):
     body = f"""{facts}
 <h2>Known issues</h2><ul class="tight">{issues or '<li class="muted">none recorded</li>'}</ul>
 <h2>Standard DREAM-bench QA</h2>{''.join(qrows) or '<p class="muted">No standard QA run ingested yet.</p>'}
+<h2>VMM cosmic stand</h2>{vmm_table([v for v in D.get('vmm', []) if v['det'] == k], rel, with_det=False) if any(v['det'] == k for v in D.get('vmm', [])) else '<p class="muted">Never on the VMM stand.</p>'}
+<h2>Open questions</h2>{questions_block([q for q in D.get('questions', []) if q['status'] != 'resolved'], rel, dets={k}) or '<p class="muted">none</p>'}
 <h2>Timeline</h2><ul class="feed">{tl}</ul>
 <p class="small muted">Plus {len(shared)} campaign events shared by all chambers on the <a href="{rel}feed.html">activity page</a>.</p>
-<h2>Bespoke analyses and notes</h2><ul class="tight">{''.join(links) or '<li class="muted">none linked</li>'}</ul>"""
+<h2>Bespoke analyses and notes</h2><ul class="tight">{''.join(links) or '<li class="muted">none linked</li>'}</ul>{COPY_JS}"""
     return page(f'{k} · {d.get("name", "")}', body, rel, desc=f'P2 chamber {k}', crumb=f'<a href="{rel}index.html">chambers</a> / {E(k)}')
 
 
@@ -343,6 +447,7 @@ def build_qa(D, r):
 <div><div class="big">{e.get('rays_active', '–')}</div><div class="lab">tracks in the live area</div></div></div>
 {('<h2>Flags</h2><ul class="tight">' + flags + '</ul><p class="small muted">Provisional thresholds: ' + E(json.dumps(r.get('flag_rules'))) + '</p>') if flags else ''}
 {('<div class="warnbox">Not available for this run: <ul class="tight">' + miss + '</ul></div>') if miss else ''}
+<h2>Against the chambers measured so far</h2>{acceptance_table(r, D)}
 <h2>Figures</h2><div class="figs">{figs}</div>
 <h2>Read-out defects (std_census, no hand config)</h2>
 <p class="small">Classes {E(json.dumps(c.get('counts', {})))}. Proposed: {len(c.get('dead_connectors', []))} dead connectors, {c.get('n_dead_channels', '–')} dead channels,
@@ -399,10 +504,40 @@ different chambers is the bench. Made by <code>std_bench_channels.py</code> ({E(
     return page('DREAM cosmic bench', body, '', desc='Read-out channel health of the DREAM cosmic bench', crumb='the bench itself')
 
 
+def build_vmm(D):
+    recs = D.get('vmm', [])
+    periods = {}
+    for v in recs:
+        periods.setdefault((v['period']['from'], v['id'].rsplit('_P2_', 1)[0]), []).append(v)
+    body = f"""<p class="muted">The Saclay VMM cosmic stand: three P2 chambers flat at the SPS spacing (P2_IN / P2_MID / P2_OUT,
+z = 320 / 630 / 940 mm), scintillator trigger, VMM3a read-out. Per chamber and period: the scintillator-tagged muons predicted
+on the chamber that are found / silent (no hit) / far / near but late (<code>muon_funnel.py</code> classes, REF electronics unless
+stated). A silent share compares between chambers only at the same threshold and on the same day (repo CLAUDE.md section 8).</p>
+{vmm_table(recs, '')}
+<p class="small muted">Add a period: <code>p2db.py ingest-vmm --funnel &lt;muon_funnel_summary.py OUT.json&gt; --map P2_IN=det3,P2_MID=det5,P2_OUT=det1
+--period &lt;id&gt; --from YYYY-MM-DD</code>, or by hand with <code>p2db.py add-vmm</code>.</p>"""
+    return page('VMM cosmic stand', body, '', desc='P2 chambers on the VMM cosmic stand', crumb=f'{len(recs)} chamber-periods')
+
+
+def build_questions(D):
+    qs = D.get('questions', [])
+    o = [q for q in qs if q['status'] == 'open']
+    t = [q for q in qs if q['status'] == 'tentative']
+    r = [q for q in qs if q['status'] == 'resolved']
+    body = f"""<p class="muted">Conflicting sources and missing facts are written down here instead of being guessed. Add one with
+<code>p2db.py question add &lt;det|shared&gt; --question "…" --says "claim=source" [--event "title part"] [--about bulk.date]</code>;
+resolve it with the command under each question (it can set the field and move the event date at the same time).</p>
+<h2>Open ({len(o)})</h2>{questions_block(o, '')}
+<h2>Answered, not certain ({len(t)})</h2>{questions_block(t, '')}
+<h2>Resolved ({len(r)})</h2>{questions_block(r, '', with_cmd=False)}{COPY_JS}"""
+    return page('Open questions', body, '', desc='Open questions about the P2 chambers history', crumb=f'{len(o)} open')
+
+
 def build(out, D):
     os.makedirs(os.path.join(out, 'det'), exist_ok=True)
     os.makedirs(os.path.join(out, 'qa'), exist_ok=True)
-    files = {'index.html': build_index(D), 'feed.html': build_feed(D), 'bench.html': build_bench(D)}
+    files = {'index.html': build_index(D), 'feed.html': build_feed(D), 'bench.html': build_bench(D),
+             'vmm.html': build_vmm(D), 'questions.html': build_questions(D)}
     for k, d in D['detectors'].items():
         files[f'det/{k}.html'] = build_det(D, k, d)
     for key, r in D['qa'].items():

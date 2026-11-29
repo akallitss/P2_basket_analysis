@@ -1,0 +1,28 @@
+{
+ "schema": "p2-vmm-stand/1",
+ "id": "wknd_20261119_P2_OUT",
+ "det": "det1",
+ "position": "P2_OUT",
+ "config": "REF (g4.5 trimmed_Km18)",
+ "period": {
+  "from": "2026-11-19",
+  "to": "2026-11-23"
+ },
+ "runs": "268-388 (REF configuration runs)",
+ "readout": "VMM 14-19",
+ "hv": {
+  "mesh_V": 430,
+  "drift_V": 730
+ },
+ "n_muons": 10154,
+ "shares": {
+  "found": 0.8781,
+  "silent": 0.0841,
+  "far": 0.0338,
+  "late": 0.004
+ },
+ "blind_channels": [],
+ "notes": null,
+ "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_OUT",
+ "added": "2026-11-29 15:32"
+}

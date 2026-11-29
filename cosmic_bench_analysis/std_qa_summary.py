@@ -36,7 +36,7 @@ import p2_mapping as pmap      # noqa: E402
 
 SCHEMA = 'p2-std-qa/1'
 
-# provisional acceptance flags (to be agreed for production)
+# provisional acceptance flags: FALLBACK only, used when detector_db/acceptance.json does not exist
 FLAG_RULES = dict(eff_live_min=0.95, excluded_pads_max=0.10, chamber_defect_pads_max=0.02,
                   validation_flags_max=0, sparks_per_h_max=5.0, ped_rms_median_max=8.0)
 
@@ -302,9 +302,23 @@ def main():
     rec = dict(schema=SCHEMA, made=time.strftime('%Y-%m-%d %H:%M'), code=git_state(),
                run_key=cfg.KEY, det=cfg.DET_TAG, det_name=cfg.DET_NAME, run=cfg.RUN, sub_run=cfg.SUB_RUN,
                out_base=B, operating_point=operating_point(cfg), settings=settings(cfg),
-               denominator=den, **S, flags=flags, flag_rules=FLAG_RULES, missing=missing,
-               verdict=('incomplete' if 'std_census' in missing or '06_efficiency' in missing
-                        else ('attention' if flags else 'ok')))
+               denominator=den, **S, flags=flags, flag_rules=FLAG_RULES, missing=missing)
+    # Acceptance from the chambers measured so far (detector_db/acceptance.json, `p2db.py derive-limits`): a flag is a
+    # quantity worse than every reference chamber. The provisional FLAG_RULES above are the fallback without that file.
+    acc_path = os.path.join(qa.REPO_ROOT, 'detector_db', 'acceptance.json')
+    if os.path.isfile(acc_path):
+        sys.path.insert(0, os.path.join(qa.REPO_ROOT, 'detector_db'))
+        import p2db
+        ev = p2db.evaluate(rec, json.load(open(acc_path))) or {}
+        flags = [f for f in flags if f.startswith('census without')]
+        for m, v in ev.items():
+            if v['level'] == 'attention':
+                flags.append(f'{p2db.METRICS[m][1]}: {v["value"]:.4g} worse than every reference chamber '
+                             f'(worst {v["worst"]:.4g}, median {v["median"]:.4g})')
+        rec.update(flags=flags, flag_rules=dict(source=acc_path, refs=json.load(open(acc_path))['refs']),
+                   acceptance=ev)
+    rec['verdict'] = ('incomplete' if 'std_census' in missing or '06_efficiency' in missing
+                      else ('attention' if flags else 'ok'))
     with open(os.path.join(out, 'qa_summary.json'), 'w') as f:
         json.dump(_round(rec), f, indent=1, default=lambda o: o.item() if isinstance(o, np.generic) else str(o))
     print(f'[std_qa] {cfg.KEY}: verdict {rec["verdict"]}; flags {flags or "-"}; missing {missing or "-"}')

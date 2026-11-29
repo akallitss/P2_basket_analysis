@@ -1,0 +1,31 @@
+{
+ "schema": "p2-vmm-stand/1",
+ "id": "wknd_20261119_P2_MID",
+ "det": "det2",
+ "position": "P2_MID",
+ "config": "REF (g4.5 trimmed_Km18)",
+ "period": {
+  "from": "2026-11-19",
+  "to": "2026-11-23"
+ },
+ "runs": "268-388 (REF configuration runs)",
+ "readout": "VMM 8-13",
+ "hv": {
+  "mesh_V": 430,
+  "drift_V": 730
+ },
+ "n_muons": 14390,
+ "shares": {
+  "found": 0.8019,
+  "silent": 0.1317,
+  "far": 0.0589,
+  "late": 0.0076
+ },
+ "blind_channels": [
+  "VMM 10 ch 29, 43, 59, 60, 62 and VMM 11 ch 48: bad on the read-out side (same with det5)",
+  "VMM 9 ch 19-63 blind before the sl 1 bit of 13 Nov"
+ ],
+ "notes": "silent 13.8 % (all configurations) = 4.1 chamber + 7.2 threshold tail + 1.1 pads + small (audit 29 Nov)",
+ "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_MID; cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md",
+ "added": "2026-11-29 15:32"
+}

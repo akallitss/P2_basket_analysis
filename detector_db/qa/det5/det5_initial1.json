@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 14:22",
+ "made": "2026-11-29 15:31",
  "code": {
-  "commit": "69809f1",
-  "dirty": false
+  "commit": "66aedb2",
+  "dirty": true
  },
  "run_key": "det5_initial1",
  "det": "det5",
@@ -195,24 +195,54 @@
   "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/12_validation/validation_alignment_without_connectors_9_10_spark_vetoed.png"
  },
  "reports": [],
- "flags": [
-  "live-area efficiency 87.6% < 95%",
-  "1 validation FLAG(s)"
- ],
+ "flags": [],
  "flag_rules": {
-  "eff_live_min": 0.95,
-  "excluded_pads_max": 0.1,
-  "chamber_defect_pads_max": 0.02,
-  "validation_flags_max": 0,
-  "sparks_per_h_max": 5.0,
-  "ped_rms_median_max": 8.0
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
+  "refs": [
+   "det1_long5",
+   "det2_long_repos",
+   "det4_long2",
+   "det5_long1"
+  ]
  },
  "missing": [
   "34_clustering_matching (accidental subtraction, pointing)",
   "07_hv_spark_qa",
   "09_pedestal_qa (needs hits_root/)"
  ],
- "verdict": "attention",
+ "acceptance": {
+  "eff_live": {
+   "value": 0.876,
+   "median": 0.9085000000000001,
+   "worst": 0.874,
+   "level": "watch"
+  },
+  "eff_any_pad": {
+   "value": 0.928,
+   "median": 0.9465,
+   "worst": 0.907,
+   "level": "watch"
+  },
+  "readout_defect_fraction": {
+   "value": 0.0625,
+   "median": 0.06884765625,
+   "worst": 0.1328125,
+   "level": "ok"
+  },
+  "chamber_defect_fraction": {
+   "value": 0.0185546875,
+   "median": 0.015625,
+   "worst": 0.0244140625,
+   "level": "ok"
+  },
+  "validation_flags": {
+   "value": 1,
+   "median": 1.0,
+   "worst": 2,
+   "level": "ok"
+  }
+ },
+ "verdict": "ok",
  "attribution_channels": [
   {
    "feu": 6,
@@ -663,7 +693,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-11-29 14:29",
+ "ingested": "2026-11-29 15:33",
  "thumbs": {
   "census": "det5_initial1/census.jpg",
   "efficiency_pads": "det5_initial1/efficiency_pads.jpg",

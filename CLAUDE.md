@@ -218,6 +218,11 @@ Source: `PLAN_detector_qa_and_db.md`, `cosmic_bench_analysis/STAGES.md`, `detect
 - The bench reads 8 of 10 connectors per run; say which ones next to any whole-chamber statement.
 - New stages of the standard procedure carry the `std_` prefix; numbered stages are studies.
 - The database is the place for history: add events with `p2db add-event` (with a source), never by editing the site.
+- Production chambers are `P2_PROD_<YYYYMMDD of bulking>` (`p2db add-detector --bulk-date`); det1-det5 keep their names.
+- When sources disagree or a fact is missing, record it (`p2db question add`) instead of choosing; resolve with
+  `p2db question resolve` (use `--tentative` for "I think" answers).
+- QA flags compare a run with the chambers measured so far (`detector_db/acceptance.json`), not with fixed cuts; re-derive
+  the limits (`p2db derive-limits`) when good production chambers are added.
 
 ## 10. Incidence angle of P2/BASKET signal electrons on the wheels (29 Nov 2026) — default numbers
 

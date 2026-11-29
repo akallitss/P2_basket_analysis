@@ -51,7 +51,8 @@
    "date_approx": true,
    "conflict": "CONFERENCE_ROADMAP.md says 23-31 Jul",
    "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q16"
   },
   {
    "date": "2026-09-04",
@@ -112,7 +113,8 @@
    "title": "All three stand chambers lose gain until no signal (from ~22:50 Fri 30 Oct); runs 133-169 void",
    "details": "Gas or HV suspected; cause not checked.",
    "source": "cosmic_vmm_analysis/note/part2b.py:483-490",
-   "added": "seed 2026-11-29"
+   "added": "seed 2026-11-29",
+   "question": "Q13"
   },
   {
    "date": "2026-11-24",

@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 14:22",
+ "made": "2026-11-29 15:31",
  "code": {
-  "commit": "69809f1",
-  "dirty": false
+  "commit": "66aedb2",
+  "dirty": true
  },
  "run_key": "det5_long1",
  "det": "det5",
@@ -281,22 +281,62 @@
   "drift_gap_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/49_deform_decomposition/consistency.png"
  },
  "reports": [],
- "flags": [
-  "live-area efficiency 87.4% < 95%",
-  "25 defective pads not attributed to the bench",
-  "2 validation FLAG(s)",
-  "35.2 sparks / h"
- ],
+ "flags": [],
  "flag_rules": {
-  "eff_live_min": 0.95,
-  "excluded_pads_max": 0.1,
-  "chamber_defect_pads_max": 0.02,
-  "validation_flags_max": 0,
-  "sparks_per_h_max": 5.0,
-  "ped_rms_median_max": 8.0
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
+  "refs": [
+   "det1_long5",
+   "det2_long_repos",
+   "det4_long2",
+   "det5_long1"
+  ]
  },
  "missing": [],
- "verdict": "attention",
+ "acceptance": {
+  "eff_live": {
+   "value": 0.874,
+   "median": 0.9085000000000001,
+   "worst": 0.874,
+   "level": "watch"
+  },
+  "eff_any_pad": {
+   "value": 0.925,
+   "median": 0.9465,
+   "worst": 0.907,
+   "level": "watch"
+  },
+  "readout_defect_fraction": {
+   "value": 0.0703125,
+   "median": 0.06884765625,
+   "worst": 0.1328125,
+   "level": "ok"
+  },
+  "chamber_defect_fraction": {
+   "value": 0.0244140625,
+   "median": 0.015625,
+   "worst": 0.0244140625,
+   "level": "watch"
+  },
+  "sparks_per_h": {
+   "value": 35.2,
+   "median": 3.4000000000000004,
+   "worst": 35.2,
+   "level": "watch"
+  },
+  "pedestal_rms_median": {
+   "value": 5.61,
+   "median": 5.645,
+   "worst": 5.67,
+   "level": "ok"
+  },
+  "validation_flags": {
+   "value": 2,
+   "median": 1.0,
+   "worst": 2,
+   "level": "watch"
+  }
+ },
+ "verdict": "ok",
  "attribution_channels": [
   {
    "feu": 6,
@@ -803,7 +843,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-11-29 14:29",
+ "ingested": "2026-11-29 15:33",
  "thumbs": {
   "census": "det5_long1/census.jpg",
   "efficiency_map": "det5_long1/efficiency_map.jpg",

@@ -1,0 +1,331 @@
+{
+ "questions": [
+  {
+   "id": "Q1",
+   "det": "det1",
+   "about": "bulk.date",
+   "question": "det1 bulk date: 10 or 11 Jun?",
+   "says": [
+    {
+     "claim": "10 Jun",
+     "source": "bulk-lab R&D slides, slide 10"
+    },
+    {
+     "claim": "11 Jun",
+     "source": "run_config description 'Bulked at 11-6-26'"
+    }
+   ],
+   "status": "resolved",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Bulked at Saclay (Alex+Arnaud), ~12 N/cm",
+   "answer": "11 Jun",
+   "resolved": "2026-11-29 15:30",
+   "resolved_by": "Alexandra (29 Nov 2026)",
+   "applied": [
+    "bulk.date = '2026-06-11'",
+    "bulk.date_conflict = None",
+    "event \"Bulked at Saclay (Alex+Arnaud), ~12 N/cm\" date 2026-06-10 -> 2026-06-11"
+   ]
+  },
+  {
+   "id": "Q2",
+   "det": "det1",
+   "about": "",
+   "question": "det1 mesh-HV contact repair: which day between 10 and 19 Jul, by whom?",
+   "says": [
+    {
+     "claim": "not recorded; 'repaired det1' first logged 19 Jul",
+     "source": "commit 802e5e8"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Mesh-HV contact redone"
+  },
+  {
+   "id": "Q3",
+   "det": "det3",
+   "about": "bulk.date",
+   "question": "det3 bulk date: 2 Jul or 25 Jun?",
+   "says": [
+    {
+     "claim": "2 Jul",
+     "source": "bulk-lab R&D slides, Fe55 run_config"
+    },
+    {
+     "claim": "25 Jun",
+     "source": "run_config description 'Bulked at 25-6-26'"
+    }
+   ],
+   "status": "resolved",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Bulked at Saclay (Alex+Enzo), ~12 N/cm, evacuation line",
+   "answer": "25 Jun (the run_config description was right)",
+   "resolved": "2026-11-29 15:30",
+   "resolved_by": "Alexandra (29 Nov 2026)",
+   "applied": [
+    "bulk.date = '2026-06-25'",
+    "bulk.date_conflict = None",
+    "event \"Bulked at Saclay (Alex+Enzo), ~12 N/cm, evacuation line\" date 2026-07-02 -> 2026-06-25"
+   ]
+  },
+  {
+   "id": "Q4",
+   "det": "det4",
+   "about": "bulk.date",
+   "question": "det4 bulk date: 8 or 9 Jul?",
+   "says": [
+    {
+     "claim": "9 Jul",
+     "source": "bulk-lab R&D slides (8 Jul = the failed 5th board)"
+    },
+    {
+     "claim": "8 Jul",
+     "source": "7-15 / 7-16 run_configs, p2_qa_config"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Bulked at Saclay (Alex+Enzo), 12 N/cm"
+  },
+  {
+   "id": "Q5",
+   "det": "det2",
+   "about": "",
+   "question": "18 Jul Fe55 run: which chambers were on FEU 3 and FEU 4?",
+   "says": [
+    {
+     "claim": "FEU 3 det2 (P2_OUT), FEU 4 det3 (P2_MID)",
+     "source": "run_config of the run"
+    },
+    {
+     "claim": "contradicted by the logbook",
+     "source": "sps_beam_analysis/chamber_history.py:13"
+    },
+    {
+     "claim": "det2 on FEU 3 supported by the gain-map correlation r",
+     "source": "0.81=AUDIT_det2_deformation sec. 9"
+    }
+   ],
+   "status": "tentative",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Fe55 mesh scan on the banco bench (FEU 3, connectors 4-7), 420->365 V",
+   "answer": "det1, det2 and det3 have Fe55 data (not certain): consistent with the run_config labels (FEU 3 det2, FEU 4 det3); det1 has its own Fe55 run (9 Sep)",
+   "resolved": "2026-11-29 15:30",
+   "resolved_by": "Alexandra (29 Nov 2026)",
+   "applied": []
+  },
+  {
+   "id": "Q6",
+   "det": "det3",
+   "about": "",
+   "question": "18 Jul Fe55 run: was det3 the chamber on FEU 4?",
+   "says": [
+    {
+     "claim": "yes",
+     "source": "run_config of the run"
+    },
+    {
+     "claim": "disputed",
+     "source": "sps_beam_analysis/chamber_history.py:13"
+    }
+   ],
+   "status": "tentative",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Fe55 mesh scan on the banco bench (FEU 4), 510->455 V",
+   "answer": "det1, det2 and det3 have Fe55 data (not certain): consistent with det3 on FEU 4",
+   "resolved": "2026-11-29 15:30",
+   "resolved_by": "Alexandra (29 Nov 2026)",
+   "applied": []
+  },
+  {
+   "id": "Q7",
+   "det": "det3",
+   "about": "",
+   "question": "det3's death on 16 Jul: gas / water front or drift-electrode HV contact? Was the contact found open?",
+   "says": [
+    {
+     "claim": "gas / water front",
+     "source": "lifetime autopsy, 19 Jul"
+    },
+    {
+     "claim": "drift-electrode contact",
+     "source": "feedback deck slide 13, roadmap"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Chamber dies over ~4 h"
+  },
+  {
+   "id": "Q8",
+   "det": "det4",
+   "about": "",
+   "question": "SPS 26 Jul: the Kapton at P2_IN, on det4 or det2? Which run (mesh_drift_scan_up_1) is which chamber?",
+   "says": [
+    {
+     "claim": "unconfirmed",
+     "source": "sps_beam_analysis/chamber_history.py:39-48"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q9",
+   "det": "shared",
+   "about": "",
+   "question": "Where were det1, det2, det3 between the SPS test (~2 Aug) and the VMM stand (22 Oct), and det5 between 10 Sep and 23 Nov?",
+   "says": [
+    {
+     "claim": "not recorded",
+     "source": "history compilation 29 Nov"
+    }
+   ],
+   "status": "tentative",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "answer": "det4: stored in a box at the cosmic bench since July, after the SPS test. det1-3 and det5: still open",
+   "resolved": "2026-11-29 15:30",
+   "resolved_by": "Alexandra (29 Nov 2026)",
+   "applied": []
+  },
+  {
+   "id": "Q10",
+   "det": "det1",
+   "about": "",
+   "question": "Which chamber was used for the 29 Sep - 7 Oct cable-length study?",
+   "says": [
+    {
+     "claim": "det1 probable, not named in the files",
+     "source": "cable_length/cable_length_study.py"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Cable-length study (Hitachi vs Samtec), Fe55, 400-420/750 V"
+  },
+  {
+   "id": "Q11",
+   "det": "det5",
+   "about": "bulk.date",
+   "question": "det5: bulk date, bulk sheet, mask Gerber version, frame height (drift gap measured 6.0-6.75 mm)",
+   "says": [
+    {
+     "claim": "July, day not recorded",
+     "source": "CERN chamber feedback deck slide 2"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Bulked at CERN (ref 3717-A) on a CEA board and mesh"
+  },
+  {
+   "id": "Q12",
+   "det": "shared",
+   "about": "",
+   "question": "Microscope check of the 3 mm small-pillar pitch on a Saclay board (every bulk sheet says Mask_M2_V2, 4 mm)",
+   "says": [
+    {
+     "claim": "3.0 mm measured from the data",
+     "source": "AUDIT_det2_pillar_lattice"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q13",
+   "det": "shared",
+   "about": "",
+   "question": "30 Oct gain loss of the three stand chambers: gas or HV?",
+   "says": [
+    {
+     "claim": "not checked",
+     "source": "cosmic_vmm_analysis/note/part2b.py:483-490"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "All three stand chambers lose gain until no signal (from ~22:50 Fri 30 Oct); runs 133-169 void"
+  },
+  {
+   "id": "Q14",
+   "det": "shared",
+   "about": "",
+   "question": "Soldering, window-gluing and HV-in-air records for det1, det3, det4, det5",
+   "says": [
+    {
+     "claim": "only det2's are in the slides",
+     "source": "bulk-lab R&D slides"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q15",
+   "det": "shared",
+   "about": "",
+   "question": "Add the 2025 prototypes (SPS TbSPS25 'P2 Large', 'P2 Small 1 & 3', DREAM 'P2_SPS25') as chambers?",
+   "says": [
+    {
+     "claim": "vmm_mapping.py:23-73; sps_beam_analysis/sps_config.py:576-596",
+     "source": ""
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q16",
+   "det": "shared",
+   "about": "",
+   "question": "End of the SPS beam test: 2 Aug (logbook) or 31 Jul (roadmap)?",
+   "says": [
+    {
+     "claim": "2 Aug",
+     "source": "logbook stops Sun 2 Aug"
+    },
+    {
+     "claim": "23-31 Jul",
+     "source": "CONFERENCE_ROADMAP.md"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "SPS beam test ends (logbook stops)"
+  },
+  {
+   "id": "Q17",
+   "det": "det3",
+   "about": "",
+   "question": "If det3 was bulked on 25 Jun, which board are the slides' 1 Jul (bulk postponed, mesh came off) and 2 Jul (bulk, ~12 N/cm, evacuation line, half the UV lamps) rows? Are the det3 bulk details (people, tension, curing) from that row right?",
+   "says": [
+    {
+     "claim": "det3's bulk details were taken from the 2 Jul row",
+     "source": "seed 29 Nov"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-11-29 15:30",
+   "opened_by": "ak271430",
+   "event": "Bulk postponed one day (mesh came off the new frame)"
+  }
+ ]
+}

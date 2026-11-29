@@ -1,0 +1,103 @@
+{
+ "made": "2026-11-29 15:31",
+ "refs": [
+  "det1_long5",
+  "det2_long_repos",
+  "det4_long2",
+  "det5_long1"
+ ],
+ "metrics": {
+  "eff_live": {
+   "better": "higher",
+   "label": "live-area efficiency",
+   "values": {
+    "det1_long5": 0.934,
+    "det2_long_repos": 0.959,
+    "det4_long2": 0.883,
+    "det5_long1": 0.874
+   },
+   "median": 0.9085000000000001,
+   "worst": 0.874,
+   "tolerance": 0.005
+  },
+  "eff_any_pad": {
+   "better": "higher",
+   "label": "any pad fired",
+   "values": {
+    "det1_long5": 0.968,
+    "det2_long_repos": 0.968,
+    "det4_long2": 0.907,
+    "det5_long1": 0.925
+   },
+   "median": 0.9465,
+   "worst": 0.907,
+   "tolerance": 0.005
+  },
+  "readout_defect_fraction": {
+   "better": "lower",
+   "label": "defective read-out pads (census, bench included)",
+   "values": {
+    "det1_long5": 0.1328125,
+    "det2_long_repos": 0.0673828125,
+    "det4_long2": 0.009114583333333334,
+    "det5_long1": 0.0703125
+   },
+   "median": 0.06884765625,
+   "worst": 0.1328125,
+   "tolerance": 0.005
+  },
+  "chamber_defect_fraction": {
+   "better": "lower",
+   "label": "defective pads not on the bench",
+   "values": {
+    "det1_long5": 0.0078125,
+    "det2_long_repos": 0.0234375,
+    "det4_long2": 0.005208333333333333,
+    "det5_long1": 0.0244140625
+   },
+   "median": 0.015625,
+   "worst": 0.0244140625,
+   "tolerance": 0.005
+  },
+  "sparks_per_h": {
+   "better": "lower",
+   "label": "sparks per hour",
+   "values": {
+    "det1_long5": 5.7,
+    "det2_long_repos": 1.1,
+    "det4_long2": 0.5,
+    "det5_long1": 35.2
+   },
+   "median": 3.4000000000000004,
+   "worst": 35.2,
+   "tolerance": 1.0
+  },
+  "pedestal_rms_median": {
+   "better": "lower",
+   "label": "pedestal RMS median [ADC]",
+   "values": {
+    "det1_long5": 5.67,
+    "det2_long_repos": 5.62,
+    "det4_long2": 5.67,
+    "det5_long1": 5.61
+   },
+   "median": 5.645,
+   "worst": 5.67,
+   "tolerance": 0.5
+  },
+  "validation_flags": {
+   "better": "lower",
+   "label": "validation FLAGs",
+   "values": {
+    "det1_long5": 1,
+    "det2_long_repos": 0,
+    "det4_long2": 1,
+    "det5_long1": 2
+   },
+   "median": 1.0,
+   "worst": 2,
+   "tolerance": 0
+  }
+ },
+ "rule": "ok: at least as good as the reference median; watch: between the median and the worst reference; attention: worse than every reference chamber (each comparison with a small tolerance, TOLERANCE). References = the latest long run of each chamber measured so far (mixed settings profiles: historical and std-v1)."
+}
