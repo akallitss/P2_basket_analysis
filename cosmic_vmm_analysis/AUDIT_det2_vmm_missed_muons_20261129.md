@@ -167,7 +167,7 @@ Silent share of det2 on the stand against the prediction per muon (gain ≤ 6, b
 |---|---|
 | dead time | muons with the chip hit < 1 µs or the channel < 10 µs before: 0.5 % of the muons, 36 % silent → 0.12 points |
 | read-out chain, asynchronous pulses | whenever the 3-fold coincidence 0:40 is recorded, each single-paddle logic pulse (0:41, 0:44, 0:45; constant height, random clock phase) is missing in 0.10-0.12 % (252k coincidences); 0.03 % of the coincidence hits carry a glitched time stamp |
-| hits at a wrong time | hits of pads within 14.4 mm of the prediction, ±3.2 ms, folded on the 92.16 µs frame: 127 for 123 expected at multiples of the frame for the silent muons (42 of 58 runs at the time of writing) → < 0.1 points |
+| hits at a wrong time | hits of pads within 14.4 mm of the prediction, ±3.2 ms, folded on the 92.16 µs frame: 186 for 165 expected at multiples of the frame for the 6,841 silent muons of all 58 runs (+21 ± 13, i.e. 0.3 % of the silent muons) → < 0.05 points |
 | BCID frame phase, marker phase | P2_MID flat (χ²/ndf 1.3 and 0.8), P2_OUT flat; **P2_IN not** (see section 8) |
 | HV (iseg, 5 s log) | mesh 430.00 V median, 9 events per hour (current +0.1 µA or 1 V); muons within 10 s after / 5 s before: 12.9 % silent against 12.9 % |
 | time clustering | P(silent │ previous muon silent) 12.8 % against 13.0 %; 17 REF runs 10.2-15.9 %, χ²/ndf 2.0 |
