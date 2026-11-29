@@ -22,6 +22,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stand_tests as ST  # noqa: E402  (the test cards, shared with the stand note)
+
 TITLE = 'det2 with VMM and with DREAM: where the missed muons go'
 DATE = '2026-11-29'
 STATUS_DATE = '29 Nov 2026'
@@ -36,10 +39,17 @@ AUDIT = dict(
     dream_rule_adc=28, dream_noise=5.9,
     gain_rms=0.33,              # rms of ln(local median) over connectors 3-5 (summary.txt: 0.332)
     stand_pointing=4.7, stand_radius=14.4, stand_margin=5.5, bench_pointing=0.7,
-    delta=4.5, delta_lo=1.0, delta_hi=8.0,          # pedestal = lever - delta, ADC
-    ped_direct=[(('pulser-triggered neighbour', 'read-out, VMM 2 (41 channels)'), 5.0, 1.0),
-                (('pulser-triggered neighbour', 'read-out, VMM 3 (42 channels)'), 1.2, 1.1),
+    delta=1.1, delta_lo=-0.4, delta_hi=2.6,         # lever - pedestal, ADC: measured 29 Nov on VMM 8-13 (gain 4.5), +- 1.5
+    delta_old=4.5,                                   # what was assumed before the pulser run of 29 Nov (range 1-8)
+    # lever - direct pedestal [ADC], error of the median; 29 Nov from pedestal/summary.txt (det2_audit_pedestal_run.py),
+    # 16 Nov converted to the per-configuration lever (K-scan lever - b_lever = 0.8 / 1.8 ADC on VMM 2 / 3)
+    ped_direct=[(('29 Nov, VMM 8–13 (det2\'s chips)', 'gain 4.5, 380 channels'), 1.1, 0.35),
+                (('29 Nov, VMM 8–13', 'gain 3'), 0.9, 0.4),
+                (('29 Nov, VMM 8–13', 'gain 6'), 0.7, 0.45),
+                (('16 Nov, VMM 2 (P2_IN)', 'old DAQ PC'), 4.1, 1.0),
+                (('16 Nov, VMM 3 (P2_IN)', 'old DAQ PC'), -0.6, 1.1),
                 (('same test pulse at gain 4.5', 'and gain 9 (12 channels)'), 10.0, 4.0)],
+    ped_hv200=0.2, ped_sig0=2.97, ped_sig200=4.45, ped_stab='+0.6 / +0.8', edge_shift=-0.7,
     slope_mid=1.11,             # ADC per monitor-mV, P2_MID
     lever_chips=[45, 45, 41, 43, 52, 47],           # lever pedestal, chip medians VMM 8-13 (calib/chip_calib.csv if present)
     x_old=0.11, x_in=0.125, x_out=0.22, x_g9='0.25–0.29',
@@ -146,6 +156,8 @@ def load(results_dir):
     R5 = json.load(open(p5)) if os.path.exists(p5) else None
     up = os.path.dirname(os.path.abspath(results_dir).rstrip('/'))
     E = {}
+    pc_ = os.path.join(up, 'pedestal', 'pedestal_card.json')
+    E['pedcard'] = json.load(open(pc_)) if os.path.exists(pc_) else None
     sp = os.path.join(up, 'dream_emu', 'spectra.csv')
     E['curve'] = None
     if os.path.exists(sp):
@@ -337,7 +349,10 @@ VAR = {'measured edges, pedestal = lever - 4.5 ADC': 'adopted: pedestal = lever 
        'measured edges, lever - 8 ADC': 'pedestal = lever − 8 ADC',
        'nominal: 46 ADC, 1.07 ADC/mV x dist_mV': 'old recipe: 46 ADC, 1.07 ADC/mV',
        'DREAM pad within 22 mm (not anywhere in the event)': 'DREAM: largest pad within 22 mm',
-       'DREAM spectrum of 24 Nov (same voltages, other day)': 'DREAM spectrum of 24 Nov'}
+       'DREAM spectrum of 24 Nov (same voltages, other day)': 'DREAM spectrum of 24 Nov',
+       'measured edges, pedestal measured with the pulser (29 Nov)': 'adopted: pedestal measured with the pulser (29 Nov)',
+       'measured edges, pulser pedestal + 1.5 ADC': 'pulser pedestal + 1.5 ADC',
+       'measured edges, pulser pedestal - 1.5 ADC': 'pulser pedestal − 1.5 ADC'}
 K0, K1, K8, KN = list(VAR)[:4]
 
 
@@ -352,7 +367,10 @@ def tanmid(lab):
 
 # ---------------------------------------------------------------- derived numbers used in several places
 def derive(R, R5, E):
-    D = {}
+    global K0, K1, K8
+    K0 = R.get('primary', K0)                       # the calibration the budget uses (results.json says which)
+    K1, K8 = R.get('range_labels', [K1, K8])        # its range: smaller / larger threshold term
+    D = {'pulser': K0.startswith('measured edges, pedestal measured')}
     b = [x['value'] for x in R['budget']]
     D['b'] = b
     D['tot'] = b[8]
@@ -670,7 +688,7 @@ def adc_svg(E, D):
 def pedestal_svg():
     rows = AUDIT['ped_direct']
     n = len(rows)
-    f = Fr((-2, 18), (-0.6, n + 0.1), w=560, h=250, m=dict(l=190, b=46, t=32), yt=[], xt=[0, 4, 8, 12, 16],
+    f = Fr((-2, 18), (-0.6, n + 0.1), w=560, h=60 + 38 * n, m=dict(l=200, b=46, t=32), yt=[], xt=[0, 4, 8, 12, 16],
            title='How far the true pedestal lies below the lever value', xl='lever pedestal minus direct pedestal [ADC]')
     f.band(AUDIT['delta_lo'], AUDIT['delta_hi'], 'cham', 0.16)
     f.vline(AUDIT['delta'], 'cham', dash=None, width=2)
@@ -682,7 +700,8 @@ def pedestal_svg():
         f.add(f'<text class="lab" x="{f.m["l"] - 12}" y="{f.Y(y) - 2:.1f}" text-anchor="end">{esc(lab[0])}</text>'
               f'<text class="lab" x="{f.m["l"] - 12}" y="{f.Y(y) + 12:.1f}" text-anchor="end">{esc(lab[1])}</text>')
         f.text(18, y, f'{num(v)} ± {num(e)}', 'lab', 'end', dx=0, dy=4)
-    f.text(AUDIT['delta_hi'], n + 0.1, f'adopted {num(AUDIT["delta"])}, range {num(AUDIT["delta_lo"], 0)}–{num(AUDIT["delta_hi"], 0)}', 'lab', 'start', dx=8, dy=16)
+    f.vline(AUDIT['delta_old'], 'muted', dash='4 3', width=1.2)
+    f.text(AUDIT['delta_hi'], n + 0.1, f'measured {num(AUDIT["delta"])} ± 1.5 (assumed before: {num(AUDIT["delta_old"])}, dashed)', 'lab', 'start', dx=8, dy=16)
     return f.done()
 
 
@@ -1271,7 +1290,7 @@ def body(R, R5, E):
             + f'<tr class="sum"><td>total silent</td><td>{pc(tot)}</td><td class="l"></td></tr></table></div>')
     S.append(f"""
 <section class="sec" style="border-top:0">
-  <p class="status"><b>Update / status, {STATUS_DATE}.</b> First complete version. The numbers are from <code>det2_audit_breakdown.py</code>
+  <p class="status"><b>Update / status, {STATUS_DATE}.</b> {"Updated in the afternoon of 29 Nov: the pedestal of the VMM chips that read det2 was measured with the test pulser (section 3). It is 1.1 ADC, not 4.5, below the earlier estimate, so the VMM threshold sits at " + num(100 * x0, 0) + " % of the muon signal instead of 17 %, and " + pc(b[7]) + " points instead of 0.7 are left unattributed. Every test of the stand now has its own card (section 7). " if D["pulser"] else "First complete version. "}The numbers are from <code>det2_audit_breakdown.py</code>
   (its <code>results.json</code>); the page is generated from that file and is rebuilt when the tables are refreshed.</p>
   <p class="kicker">The answer in one screen</p>
   <p><b>det2</b> sat in the middle position (P2_MID) of the VMM cosmic stand until 23 November. There, {pc(tot)} % of the muons that the two
@@ -1281,11 +1300,12 @@ def body(R, R5, E):
   <div class="kpis">{kpis}</div>
   <figure style="max-width:860px"><div class="chart">{budget_svg(R, D)}</div></figure>
   {btab}
-  <div class="take"><b>Is the VMM itself producing inefficiency?</b> Only through its threshold and a handful of bad channels. {num(100 * (b[0] + b[1]), 0)} of the
+  <div class="take"><b>Is the VMM itself producing inefficiency?</b> Mostly through its threshold, plus a handful of bad channels. {num(100 * (b[0] + b[1]), 0)} of the
   {pc(tot)} points are the chamber's own signal spectrum, read once at a threshold of {num(100 * xd)} % of the median signal (DREAM, {pc(b[0])} lost) and once
-  at {num(100 * x0, 0)} % (VMM, {pc(b[0] + b[1])} lost). No further loss mechanism is needed.</div>
-  <p>Two things limit this statement, and both are spelled out in <a href="#meaning">section 9</a>: the pedestal of the VMM pulse-height scale on the P2_MID chips is known
-  to ±3.5 ADC only (about 1 point of silent muons per 3 ADC), and the chamber itself changed by {num(100 * (tt["pred"] - tt["pred_align"]))} points between 24 and
+  at {num(100 * x0, 0)} % (VMM, {pc(b[0] + b[1])} lost). {pc(b[7])} points ({num(100 * D["na_lo"])} … {num(100 * D["na_hi"])}) are left over, spread evenly over angles, chips and pads.
+  det5, read by the same chips at the same position, shows a leftover of the same size. That is about as large as det2's own change between two days on the bench, so it is not yet
+  a measured loss of the VMM; a common excess of about 2 points at P2_MID is possible.</div>
+  <p>Two things limit this statement, and both are spelled out in <a href="#meaning">section 9</a>: {"the pedestal of the VMM pulse-height scale on the P2_MID chips, measured with the test pulser on 29 November, to ±1.5 ADC (about 1 point of silent muons per 3 ADC)" if D["pulser"] else "the pedestal of the VMM pulse-height scale on the P2_MID chips is known to ±3.5 ADC only (about 1 point of silent muons per 3 ADC)"}, and the chamber itself changed by {num(100 * (tt["pred"] - tt["pred_align"]))} points between 24 and
   25 November on the bench at identical voltages.</p>
   <ol class="toc">
     <li><a href="#setups">The two set-ups and the idea</a></li>
@@ -1294,7 +1314,7 @@ def body(R, R5, E):
     <li><a href="#closure">Prediction against observation</a></li>
     <li><a href="#spectra">The two pulse-height spectra on one axis</a></li>
     <li><a href="#pads">Pad by pad</a></li>
-    <li><a href="#not">What the remaining difference is not</a></li>
+    <li><a href="#not">Every test, one card each</a></li>
     <li><a href="#det5">det5 at the same position, as a control</a></li>
     <li><a href="#meaning">What it means, and how firm it is</a></li>
     <li><a href="#side">Side findings, code and data</a></li>
@@ -1403,7 +1423,7 @@ def body(R, R5, E):
     </div>
     <div>
       <p><b>Why the loss becomes flat in angle.</b> At DREAM's threshold an inclined track spreads its charge sideways and escapes the dead core of a pillar, so the loss falls
-      steeply with angle. At a 17 % threshold the ring out to 1 mm matters, and it hardly fades with angle; the low tail far from pillars does not fade at all. {ang_txt}</p>
+      steeply with angle. At a threshold of {num(100 * x0, 0)} % the ring out to 1 mm matters, and it hardly fades with angle; the low tail far from pillars does not fade at all. {ang_txt}</p>
       <p>The stand analysis of 20–22 November argued "the loss is flat in angle, so it is not a geometric hole". That was right about the threshold tail and wrong as an
       argument against pillars.</p>
       <p><b>The chamber is not the same every day.</b> The alignment run of 24 November, at identical voltages, has a median signal {num(100 * (al["median_found"] / lg["median_found"] - 1), 0)} % higher
@@ -1443,17 +1463,21 @@ def body(R, R5, E):
         settings it slides linearly with the set threshold, {AUDIT["slope_mid"]} ADC per monitor-mV on P2_MID.</li>
         <li><b>The pedestal is not one number.</b> Sliding the edge back by the set distance gives a "lever" pedestal per channel: chip medians {" / ".join(str(v) for v in lev)} ADC for VMM 8–13,
         with ±6–8 ADC between channels of a chip.</li>
-        <li><b>The lever value is a few ADC too high.</b> The only direct pedestals (pulser-triggered read-out of the neighbours, 16 November) exist for two chips of P2_IN, and a third method
-        uses the same test pulse at two gains. All three put the true pedestal below the lever value (chart). Adopted: pedestal = lever − {num(AUDIT["delta"])} ADC, range {num(AUDIT["delta_lo"], 0)}–{num(AUDIT["delta_hi"], 0)}.
-        No direct pedestal exists for any P2_MID channel: this is the dominant uncertainty of the page.</li>
+        <li><b>The pedestal is now measured on det2's own chips.</b> On 29 November the internal test pulser was fired on every third channel of all chips, with the neighbour
+        read-out on: a neighbour read out at the pulse time carries no signal, so its ADC is the pedestal (two pulse heights, extrapolated to zero to remove the small crosstalk).
+        On VMM 8–13 the true pedestal lies {num(AUDIT["delta"])} ADC below the lever value (gain 3, 4.5, 6: 0.9 / 1.1 / 0.7), not {num(AUDIT["delta_old"])} as estimated before from two
+        P2_IN chips (chart). Each channel now uses its own measured pedestal.</li>
+        <li><b>What it refers to.</b> The pedestal belongs to the chip: VMM 8–13 with their cards and cables, which since the read-out swap of 24 November read det1 at P2_OUT.
+        With all chambers at 200 V it moves by {sgn(AUDIT["ped_hv200"])} ADC (the noise grows from {num(AUDIT["ped_sig0"], 1)} to {num(AUDIT["ped_sig200"], 1)} ADC); on two other chips it moved by
+        {AUDIT["ped_stab"]} ADC between 16 and 29 November, and today's threshold edges sit {num(AUDIT["edge_shift"], 1)} ADC from the weekend ones. Adopted range: ±1.5 ADC.</li>
       </ol>
     </div>
-    {chart(pedestal_svg(), 'Three measurements of the offset between the lever pedestal and a direct one, with the adopted value (violet line) and range (band). Values from the calibration summary of the audit.')}
+    {chart(pedestal_svg(), 'Lever pedestal minus measured pedestal. Top three: the pulser run of 29 November on the chips that read det2 (380 channels; bars: error of the median). Below: the earlier estimates. Violet: the adopted value with ±1.5 ADC; dashed: the 4.5 ADC assumed before.')}
   </div>
   <p>With that pedestal the P2_MID threshold sits at <b>x = {num(x0, 3)} of the median recorded muon pulse height</b> ({num(cal[K0]["uT_med"], 1)} charge units for a median of {num(cal[K0].get("uA_med", 33.3), 1)}),
-  {num(D["x1"], 3)} if the offset is {num(AUDIT["delta_lo"], 0)} ADC and {num(D["x8"], 3)} if it is {num(AUDIT["delta_hi"], 0)}. It is the same for REF, gain 3 and gain 6, because the thresholds are set by the noise
-  and stay at the same charge. The earlier {AUDIT["x_old"]} (signal over threshold of 9) assumed a pedestal of 40 ADC for every channel and 1.07 ADC/mV without the {num(AUDIT["delta"])} ADC offset.
-  At gain 9 the threshold is at {AUDIT["x_g9"]}. For comparison, in REF: P2_IN {AUDIT["x_in"]}, P2_OUT {AUDIT["x_out"]}.</p>
+  {num(D["x1"], 3)} if the pedestal is 1.5 ADC higher and {num(D["x8"], 3)} if it is 1.5 ADC lower. It is the same for REF, gain 3 and gain 6, because the thresholds are set by the noise
+  and stay at the same charge. Before the pulser run this page said 0.17 (pedestal = lever − 4.5 ADC); the 20 November estimate {AUDIT["x_old"]} assumed a pedestal of 40 ADC for every channel.
+  At gain 9 the threshold is at {AUDIT["x_g9"]}. For comparison, in REF: P2_IN {AUDIT["x_in"]}, P2_OUT {AUDIT["x_out"]} (still with the old pedestal estimate; not redone with the measured pedestals).</p>
   {table(['calibration', 'k', 'median threshold', 'median amplitude', 'x', 'threshold term', 'not attributed'], crow, cls='t num nw',
          foot='k: VMM charge units per DREAM ADC. Threshold and recorded amplitude in VMM charge units; x is their ratio. The last two columns are the corresponding lines of the budget, in points: '
               'what the threshold explains moves, the total does not.')}
@@ -1504,7 +1528,7 @@ def body(R, R5, E):
       <p><b>Per configuration.</b> For REF, gain 3 and gain 6 the silent share is {num(min(c["silent"] for c in c6))}–{num(max(c["silent"] for c in c6))} %, the prediction
       {num(min(c["pred"] for c in c6))}–{num(max(c["pred"] for c in c6))} %, and the difference {sgn(min(c["residual"] for c in c6))} … {sgn(max(c["residual"] for c in c6))} points.
       Gain 9 lies {num(min(c["residual"] for c in c9))}–{num(max(c["residual"] for c in c9))} points above the prediction: the known late hits and busy channels of that setting.</p>
-      <p><b>Per chip</b> (VMM {chips[0]["pv"]}–{chips[-1]["pv"]}): {" / ".join(sgn(c["residual"]) for c in chips)} points. The chip pedestals are not known to better than ±4 ADC, which is more than a point each.</p>
+      <p><b>Per chip</b> (VMM {chips[0]["pv"]}–{chips[-1]["pv"]}): {" / ".join(sgn(c["residual"]) for c in chips)} points. The chip pedestals are measured to ±1.5 ADC, about half a point each.</p>
     </div>
   </div>
   {table(['tan θ', 'muons', 'stand: silent [%]', 'DREAM sees nothing [%]', 'predicted at the measured threshold [%]', 'difference'], trow)}
@@ -1514,7 +1538,7 @@ def body(R, R5, E):
                   key('vmm', 'd', hollow=True, label='threshold scan of 3–5 Nov'), key('vmm', 's', label='det5 at the same position, connector 5')))}
     <div>
       <p><b>The threshold scan of 3–5 November</b> gives a long lever arm: the global threshold was moved by K DAC counts (0.8 mV each) and the prediction uses the REF thresholds shifted by (K + 12) × 0.8 mV.
-      On pads without masked, dead or blind neighbours: {kline}. The stand's silent share follows det2's bench spectrum from x = 0.17 to 0.6 with the right slope.
+      On pads without masked, dead or blind neighbours: {kline}. The stand's silent share follows det2's bench spectrum from x = {num(x0, 2)} to 0.6 with the right slope.
       Below K = 0 it falls by only {AUDIT["k_scan_low_err"]} points ({AUDIT["k_scan_low"]} % for K −16 … −4; predicted 2–3), and the found share does not move ({AUDIT["found_low"]} against {AUDIT["found_k0"]} %).</p>
       {chart(kscan_svg(R), 'Threshold scan, clean pads only. The scan had no per-channel trims: indicative.',
              legend(key('vmm', 'c', label='stand: silent'), key('thr', 's', label='predicted'))) if ks else ''}
@@ -1533,8 +1557,8 @@ def body(R, R5, E):
       the true pad for a third of the muons), which flattens any dependence on z<sub>T</sub>, as the chart shows. The <b>mean difference</b> ({sgn(100 * fit["mean_resid"])} points) is the robust number, not the slope.</p>
     </div>
   </div>
-  <div class="take"><b>Take-away:</b> by angle, by configuration, over a threshold scan from x = 0.17 to 0.6{", and for a second chamber" if g5 else ""}, the stand's silent share is the bench spectrum of the chamber cut at
-  the measured VMM threshold, plus 1 to 2 points.</div>
+  <div class="take"><b>Take-away:</b> by angle, by configuration, over a threshold scan from x = {num(x0, 2)} to 0.6{", and for a second chamber" if g5 else ""}, the stand's silent share is the bench spectrum of the chamber cut at
+  the measured VMM threshold, plus {num(min(c["residual"] for c in c6))} to {num(max(c["residual"] for c in c6))} points (bad channels left out).</div>
 """))
 
     # ------------------------------------------------------------ 5 spectra
@@ -1655,9 +1679,12 @@ def body(R, R5, E):
     n_in = sum(v['n'] for v in T['phase_in_chip'].values())
     c6_ = T['phase_in_chip'].get('6')
     fold = fold_svg(R)
-    S.append(sec('not', '7 · Cross-checks', 'What the remaining difference is not', f"""
-  <p>After the chamber, the threshold and the pads, {pc(D["minor"] + b[7])} points are left. Each of the usual suspects was tested on the same muons. The third column says how many points of the
-  silent share the effect explains.</p>
+    S.append(sec('not', '7 · Cross-checks', 'Every test, one card each', f"""
+  <p>Every effect that could make a muon silent was tested on the same muons: the chamber, the threshold, single channels, the read-out, the
+  timing, the HV, the sample. Each card gives the question, how it was tested, the few numbers that decide it, and how many points of the
+  {pc(tot)} % it explains. After the chamber, the threshold and the pads, {pc(D["minor"] + b[7])} points are left.</p>
+  {ST.fragment(R, E.get('pedcard'), R5=R5)}
+  <details><summary><b>The detailed numbers and plots behind the cards</b></summary>
   {table(['test', 'result', 'points'], rows7, left=(1,))}
   <div class="grid3">
     {chart(phase_svg(ph["P2_MID"]["silent"], tt["n"], "P2_MID (det2): flat", 12), 'Silent share [%] in 16 bins of the frame phase. Line: mean. Band: expected statistical scatter of one bin (equal occupancy assumed).')}
@@ -1669,6 +1696,7 @@ def body(R, R5, E):
     {chart(edge_svg(R), 'Difference between the stand and the prediction against the distance from an edge. Horizontal bars: bin width; vertical: statistics.',
            legend(key('vmm', 'c', label='det2 prediction to the edge of the read-out area'), key('muted', 's', hollow=True, label='nearer tag to the edge of its chamber')))}
   </div>
+  </details>
   <p><b>The "far" class is not a det2 loss.</b> Of its {pc(mc["far"])} %, {AUDIT["far_tail"]} points are the tail of the pointing (hits 14.4–20 mm away); the rest are muon-like hits 20–600 mm away,
   twice as frequent when a tag chamber has a second hit, that is, two-particle events. They do not add silent muons.</p>
   <div class="take"><b>Take-away:</b> timing, dead time and the read-out chain together explain {pc(D["minor"])} points. Nothing else was found: no HV effect, no clustering in time, no wrongly dated hits, no dependence on the frame phase in det2.</div>
@@ -1678,7 +1706,7 @@ def body(R, R5, E):
     if R5:
         G = R5['groups']
         g34 = G.get('connectors 3-4 (chips 8-11), all pads')
-        d5 = R5['4.5']
+        d5 = R5.get(R5.get('primary', '4.5'), R5['4.5'])
         grow = [(k.replace('3-4', '3–4'), ti(g['n']), f'{pc(g["silent"])} ± {pc(g["err"])}', pc(g['pred']), sgn(100 * (g['silent'] - g['pred']))) for k, g in G.items()]
         dd = R['det5']
         S.append(sec('det5', '8 · A control', 'det5 at the same position', f"""
@@ -1690,13 +1718,15 @@ def body(R, R5, E):
            legend(key('vmm', 'c', label='det5 on the VMM stand: silent'), key('thr', 's', label='predicted from the DREAM spectrum of det5 and the thresholds')))}
     <div>
       {table(['pads', 'muons', 'silent [%]', 'predicted [%]', 'diff.'], grow)}
-      <p><b>Connector 5</b> (chips 12, 13) agrees: {pc(g5["silent"])} ± {pc(g5["err"])} % silent against {pc(g5["pred"])} % predicted.</p>
+      <p><b>Connector 5</b> (chips 12, 13, good contacts): {pc(g5["silent"])} ± {pc(g5["err"])} % silent against {pc(g5["pred"])} % predicted, {sgn(100 * (g5["silent"] - g5["pred"]))} points: the same size as det2's leftover.</p>
       <p><b>Connectors 3–4</b> do not: {pc(g34["silent"])} % against {pc(g34["pred"])} %. Here {R5["bad_pads"]["n"]} pads more than 4σ above the prediction carry {pc(R5["bad_pads"]["excess"])} points,
       on runs of neighbouring channels (10:38–62 mostly, 9:22–38, 11:45–63). These are contacts on det5's connectors 3–4 (the Kapton card): the read-out swap of 24 November showed that the loss
       stayed with det5 and not with the electronics.</p>
     </div>
   </div>
-  <div class="take"><b>Take-away:</b> where det5's contacts are good, the bench spectrum cut at the threshold predicts its silent share too. The MID position as such does not lose muons.</div>
+  <div class="take"><b>Take-away:</b> where det5's contacts are good, its own bench spectrum cut at the threshold predicts all but {sgn(100 * (g5["silent"] - g5["pred"]))} points of its silent share,
+  the same leftover as det2. Two chambers on the same chips at the same position: a common excess of about 2 points at P2_MID (the position, its HV supply, the VMM chips, or the day) is possible and not
+  yet resolved. det5's reference run is 2.5 months older than its stand data.</div>
 """))
 
     # ------------------------------------------------------------ 9 meaning
@@ -1710,7 +1740,8 @@ def body(R, R5, E):
     <div>
       <p><b>Is the VMM itself producing inefficiency?</b> Its threshold is: {num(100 * b[1], 0)} of the {pc(tot)} points exist only because the VMM discriminates at {num(100 * x0, 0)} % of the median signal where
       DREAM records down to {num(100 * xd)} %. Six channels are bad on the read-out side ({pc(R["bad_excess"]["excess_six"])} points). Dead time, chain losses and timing together are {pc(D["minor"])} points.
-      There is no evidence of a further loss: {pc(b[7])} points are unattributed, {num(100 * D["na_lo"])} to {sgn(100 * D["na_hi"])} for the pedestal range.</p>
+      {pc(b[7])} points are unattributed ({num(100 * D["na_lo"])} to {num(100 * D["na_hi"])} for the pedestal range), uniform in angle, chip and pad. det5 at the same position has a leftover of the same
+      size. It is not a measured VMM loss yet: det2 itself changed by more than that between two bench days.</p>
       <p><b>Can the rest be explained?</b> Yes. {pc(b[0])} points are the chamber as DREAM sees it (on the bench's own angle mix {num(db[0]["total"])}: small pillars {num(db[0]["small_pillars"])}, big pillars {num(db[0]["big_pillars"], 2)},
       zero-signal floor {num(db[0]["tail_far"])}, hit only far from the track {num(db[0]["distant"])}). The {pc(b[1])} threshold points are the chamber's low tail: about {num(av["small_pillars"] - db[0]["small_pillars"])} pillar soft edge and
       {num(av["tail_far"] - db[0]["tail_far"])} low charge tail far from pillars (bench budget between DREAM's rule and x = {num(x0, 3)}, interpolated).</p>
@@ -1725,8 +1756,8 @@ def body(R, R5, E):
   </div>
   <h3>The two limits</h3>
   <ol>
-    <li><b>The pedestal of the P2_MID chips</b> is known to ±3.5 ADC, and 3 ADC move the split by about 1 point: threshold term {pc(D["thr_lo"])}–{pc(D["thr_hi"])}, unattributed {num(100 * D["na_lo"])} … {sgn(100 * D["na_hi"])}.
-    <i>What closes it:</i> a 10-minute run with neighbour read-out and the test pulse on every third channel of chips 8–13, as was done for chips 2–3 on 16 November. No HV needed.</li>
+    <li><b>The pedestal of the P2_MID chips</b> was measured on 29 November with the test pulser (section 3), to ±1.5 ADC: threshold term {pc(D["thr_lo"])}–{pc(D["thr_hi"])}, unattributed {num(100 * D["na_lo"])} … {num(100 * D["na_hi"])}.
+    This limit is now smaller than the next one.</li>
     <li><b>The state of the chamber.</b> On the bench, at identical voltages, det2 lost {num(100 * (tt["pred"] - tt["pred_align"]))} points less at the VMM threshold on 24 November than on 25 November.
     With the 24 November spectrum as reference the unattributed part would be {pc(v24["rest"], 2)} points instead of {pc(b[7], 2)}. A difference of this size between stand and bench is therefore not a measurement
     of the electronics. <i>What closes it:</i> a DREAM run of det2 with a hygrometer reading, or simply the next bench run, tells which state is the usual one.</li>
@@ -1770,7 +1801,7 @@ def body(R, R5, E):
     <div>
       <h3 style="margin-top:0">Still open</h3>
       <ul>
-        <li>The pdo pedestal of chips 8–13 and the usual state of the chamber (section 9).</li>
+        <li>The usual state of the chamber (section 9), and whether the ~2-point leftover seen on det2 and det5 belongs to the P2_MID position or to the day.</li>
         <li>Chip 10 channels 29, 43, 59, 60, 62 and 11:48: look at the hybrid and adaptation card; they followed the electronics from det2 to det5.</li>
         <li>The frame-phase dependence of P2_IN chip 6.</li>
         <li>det1 and det3 at P2_OUT and P2_IN were not compared quantitatively: their DREAM runs are from July at other voltages.</li>
@@ -1792,7 +1823,7 @@ def body(R, R5, E):
           ('<code>note/det2_vmm_audit_page.py</code>', 'this page')], cls='t')}
       <p class="muted small">Outputs: <code>…/data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/</code> (<code>ntuple/</code>, <code>calib/</code>, <code>wk2/</code>, <code>dream_emu/</code>, <code>det5/</code>, <code>hv/</code>,
       <code>shift/</code>, <code>scint/</code>, <code>breakdown/</code>). Assumptions behind every number: the funnel cuts of the stand analysis; DREAM tracks at least 2 mm inside the live area with the trimmed alignment,
-      vetoed events out; the measured 3.0 mm pillar lattice; a non-uniform drift gap; pedestal = lever − {num(AUDIT["delta"])} ADC; k = {num(cal[K0]["k"], 3)}.</p>
+      vetoed events out; the measured 3.0 mm pillar lattice; a non-uniform drift gap; pedestal of each channel measured with the test pulser on 29 Nov (±1.5 ADC); k = {num(cal[K0]["k"], 3)}.</p>
       <p class="muted small">Related notes: <a href="{STAND_NOTE}">the VMM cosmic stand, step by step</a> (classes and funnel), <a href="{BENCH_NOTE}">chasing det2's lost muons</a> (bench efficiency),
       <a href="{DEFORM_NOTE}">how det2 is bent</a> (drift gap and gain map).</p>
 """))
