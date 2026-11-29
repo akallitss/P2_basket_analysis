@@ -1,5 +1,11 @@
 # Handoff: VMM cosmic efficiency - where the inefficiency comes from (20 Nov 2026, ~16:00)
 
+> **SUPERSEDED on the silent muons of P2_MID (29 Nov 2026).** See `AUDIT_det2_vmm_missed_muons_20261129.md` and
+> `HANDOFF_det2_vmm_audit_20261129.md`: with det2's own DREAM data the silent share is accounted for (4.1 chamber +
+> 7.2 VMM threshold on the low-amplitude tail + 1.1 pads + 0.7 dead time / chain / window + 0.7 not attributed). The
+> threshold is at 0.17 of the median muon signal, not 0.11; "8-10 points leave no signal and are not explained" and
+> "flat in angle, so not the pillars" below do not hold. The funnel, its cuts and the re-run recipes are unchanged.
+
 Single entry point for the next session. It follows `HANDOFF_analysis_20261119d.md` (still valid for the rules, the
 read-out / dead-time / spark results and the EOS layout) and supersedes it where they differ.
 
