@@ -7,7 +7,7 @@ A muon crosses the drift gap g at slope (tx, ty). Per track:
                      cosmic momenta)
   drift              transverse diffusion sigma = D_T sqrt(z) (wet gas 0.6 % water, Magboltz, D_T = 0.042 sqrt(cm)
                      at 700-750 V/cm, i.e. 0.133 mm per sqrt(mm)); arrival time z / v_d
-  small pillars      triangular lattice (pitch p, diameter D); an electron that arrives within r_d = D/2 + delta of
+  small pillars      triangular (default) or square lattice (pitch p, diameter D); an electron that arrives within r_d = D/2 + delta of
                      a pillar centre is lost; optional soft zone: gain x (1 - a exp(-(r - r_d) / lam)) outside r_d
   avalanche          Polya (gamma, shape 1 + theta) per electron; track gain exp(lnG + N(0, s_smear))
   pads               square pads of PAD mm (random offset); the amplitude of a pad is the peak of
@@ -52,11 +52,12 @@ def kernel(tp=180.0, t_ion=T_ION, dt=DT_BIN, n=3, length=1200.0):
     return h / h.max()
 
 
-def lattice_vectors(pitch, angle_deg=-0.33):
-    """Triangular lattice; det2's measured a1 = (3.0007, -0.0171) mm -> angle -0.33 deg."""
+def lattice_vectors(pitch, angle_deg=-0.33, kind='hex'):
+    """Triangular ('hex') or square lattice; det2's measured a1 = (3.0007, -0.0171) mm -> angle -0.33 deg."""
     a = np.deg2rad(angle_deg)
     a1 = pitch * np.array([np.cos(a), np.sin(a)])
-    a2 = pitch * np.array([np.cos(a + np.pi / 3), np.sin(a + np.pi / 3)])
+    b = a + (np.pi / 2 if kind == 'square' else np.pi / 3)
+    a2 = pitch * np.array([np.cos(b), np.sin(b)])
     return a1, a2
 
 
@@ -108,7 +109,7 @@ def simulate(tracks, par, geom, rng, tp=180.0, nc=3.0, v_d=V_D, d_t=D_T, t_ion=T
     out_d_true = np.full(N, np.nan)
     out_d_meas = np.full(N, np.nan)
     if geom.get('pitch'):
-        a1, a2 = lattice_vectors(geom['pitch'])
+        a1, a2 = lattice_vectors(geom['pitch'], kind=geom.get('lattice', 'hex'))
         r_d = geom['diam'] / 2 + par['r_off']
         de = nearest_dist(xe, ye, a1, a2)
         w = np.where(de < r_d, 0.0, w)

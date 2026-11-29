@@ -13,9 +13,12 @@ det2 bench audits (pillar lattice, deformation). Three parts:
      2 mm), which was not used in the fit.
   C. DESIGN SCANS with the model, read out with the stand's own thresholds: every stand muon of det2 (gain <= 6,
      good channels) carries its channel's absolute threshold t = zT x (local DREAM median / chamber median); a design
-     is scored by the mean over those muons of P(amplitude < t | angle). Drift gap 3-8 mm (time spread from the
-     measured 0.16 x drift time), small-pillar diameter 0.3-0.8 mm x pitch 2-6 mm, gain (mesh voltage), gain
-     uniformity, threshold scale (noise), and combinations.
+     is scored by the mean over those muons of P(amplitude < t | angle) for the stand's angle mix, and for the P2 signal
+     electrons by simulating tracks with the weighted P2 incidence sample (p2_kinematics/reference: median 13 deg,
+     radial; CLAUDE.md section 10) against the thresholds of all stand muons. Drift gap 3-8 mm (time spread from the
+     measured 0.16-0.17 x drift time); small pillars >= 0.5 mm drawn (the shop minimum; +0.05 mm lamination growth) on
+     the V3B_final test patterns (square 2.0 = CERN, hex 3.47 / 4.11 held, hex 4.91 / 5.93 detached on the test board)
+     and hex 3.0 / 4.5; gain (mesh voltage), gain uniformity, threshold scale (noise), and combinations.
 
 Two model variants are carried everywhere (they fit the det2 data about equally well and differ in what the low
 tail far from pillars is): 'tail' = non-Gaussian tail of the reference pointing (the tail is pillar charge loss of
@@ -45,6 +48,14 @@ GAP_SCALE = 1.11            # dry-gas mm of stage 49 -> best-estimate true mm (d
 X_VMM, X_LO, X_HI = 0.166, 0.143, 0.189
 X_DREAM = 0.026
 DET2_DIAM = 0.8             # drawn small-pillar diameter (Gerber); the pitch is the measured 3.0 mm
+GROWTH = 0.05               # lamination growth of a pillar (V3B_final zone report: 0.50 drawn -> 0.55 effective)
+P2_SAMPLE = os.path.join(os.path.dirname(HERE), 'p2_kinematics', 'reference', 'incidence_events_B85_baseline.csv')
+# small-pillar patterns: (label, lattice, pitch, drawn diameter, status from the V3B_final test board)
+V3B = [('CERN 0.5 sq 2.0', 'square', 2.0, 0.5, 'held (zone c1-2, CERN bulk layout)'),
+       ('0.5 hex 3.47', 'hex', 3.47, 0.5, 'held (zone c3-4)'),
+       ('0.5 hex 4.11', 'hex', 4.11, 0.5, 'held (zone c9-10)'),
+       ('0.5 hex 4.91', 'hex', 4.91, 0.5, 'detached (zone c7-8)'),
+       ('0.5 hex 5.93', 'hex', 5.93, 0.5, 'detached (zone c5-6)')]
 DET2_PITCH = 3.003
 DISTANT = 0.009             # DREAM: no pad >= thr within 22 mm but one elsewhere (0.79-0.96 pts): counts as found on the stand
 BIG_PILLARS = 0.005         # big pillars at the VMM thresholds, connectors 3-5 (stage 59 budget 0.50-0.52)
@@ -53,9 +64,9 @@ VMM_TERMS = dict(pads=0.011, pads_chamber=0.002, dead=0.0012, chain=0.0011, wind
 STAND_SILENT = 0.1383       # REF + gain 3 + gain 6, 49,482 muons
 STAND_PRED = 0.1130         # audit: DREAM spectrum at the measured thresholds, gain <= 6, bad channels out
 K_ANG = [(0, 5, 0.156), (5, 10, 0.160), (10, 15, 0.166), (15, 20, 0.174), (20, 90, 0.173)]   # s68 / T_d, stage 52
+K_P2 = 0.168                # s68 / T_d at the P2 median of 13 deg (stage 52: 0.166 at 10-15, 0.174 at 15-20)
 V_D750 = 4.0 / 120.0        # mm/ns: a true 4.0 mm gap drifts in 120 ns at 750 V/cm (stage 52)
 TANB = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.6]
-P2_TAN = (np.tan(np.radians(10)), np.tan(np.radians(20)))   # P2 signal electrons on the wheels: 10-20 deg (kinematics model, 29 Nov)
 THB = [0, 5, 10, 15, 20, 90]
 DB = [0, .5, 1, 1.25, 1.5, 2.0]
 XS_FIT = [0.026, 0.06, 0.11, 0.2, 0.3]
@@ -108,10 +119,12 @@ def mc_par(p):
 
 
 def r_off_for(p, diam, rule):
-    """dead radius offset delta for a pillar of diameter diam: 'const' keeps r_d - D/2, 'prop' scales r_d with D."""
-    if rule == 'const':
-        return p['r_off']
-    r_d = (DET2_DIAM / 2 + p['r_off']) * diam / DET2_DIAM
+    """offset r_d - diam/2 for a pillar of DRAWN diameter diam. The fit gives det2's dead radius r_d = 0.4 + r_off; with the
+    lamination growth det2's pillars are 0.85 mm. 'const': the ring outside the (grown) pillar is the same width;
+    'prop': r_d scales with the grown diameter."""
+    r_det2 = DET2_DIAM / 2 + p['r_off']
+    d_eff, d2_eff = diam + GROWTH, DET2_DIAM + GROWTH
+    r_d = d_eff / 2 + (r_det2 - d2_eff / 2) if rule == 'const' else r_det2 * d_eff / d2_eff
     return r_d - diam / 2
 
 
@@ -152,12 +165,39 @@ def score(amp_rel, tan_mc, muons, scale=1.0, sel=None):
     return out / n
 
 
-def seeds_from(g, muons, n, rng, gap=None, lnG_scale=1.0, lnG=None, gap_scale=GAP_SCALE):
+_P2 = None
+
+
+def p2_angles(n, rng, orient='random'):
+    """P2 signal electrons on the BASKET wheels (p2_kinematics, real map P2_calc_V2_07T at B_85, wheels -2.7/-3.0/-3.3 m):
+    weighted per-electron sample of the radial and tangential angle. orient='random': radial direction at a random angle
+    to the pillar lattice; 'row': radial along a lattice row."""
+    global _P2
+    if _P2 is None:
+        d = pd.read_csv(P2_SAMPLE)
+        _P2 = (np.tan(np.radians(d.alpha_r_deg.values)), np.tan(np.radians(d.alpha_phi_deg.values)), d.weight.values / d.weight.sum())
+    tr, tp_, w = _P2
+    i = rng.choice(len(w), n, p=w)
+    a, b = tr[i], tp_[i]
+    if orient == 'random':
+        ph = rng.random(n) * 2 * np.pi
+        return a * np.cos(ph) - b * np.sin(ph), a * np.sin(ph) + b * np.cos(ph)
+    return a, b
+
+
+def score_all(amp_rel, t_sorted, scale=1.0):
+    """mean over simulated tracks of P(threshold > amp), thresholds drawn from all stand muons (angle-independent)."""
+    return 1.0 - np.searchsorted(t_sorted * scale, amp_rel, side='right').mean() / len(t_sorted)
+
+
+def seeds_from(g, muons, n, rng, gap=None, lnG_scale=1.0, lnG=None, gap_scale=GAP_SCALE, p2=None):
     """tracks for a design: angles of stand muons, gap and gain map of det2 (or a uniform gap / scaled gain spread)."""
     im = rng.integers(0, len(muons), n)
     ig = rng.integers(0, len(g), n)
     tx = muons.tx.values[im]
     ty = muons.ty.values[im]
+    if p2:
+        tx, ty = p2_angles(n, rng, p2)
     gp = g.gap.values[ig] * gap_scale if gap is None else np.full(n, float(gap))
     lg = g.lnG.values[ig]
     lg = (lg - np.median(g.lnG.values)) * lnG_scale + np.median(g.lnG.values) if lnG is None else np.full(n, lnG)
@@ -307,7 +347,7 @@ def validate(p, g, tag):
 
 
 def validate_det5(p, tag, rules=('const', 'prop')):
-    """det5_long1 (CERN bulk, 0.5 mm pillars on 2 mm drawn, gap 6.4 mm true, gain map rms 0.217, 625 V/cm)."""
+    """det5_long1 (CERN bulk 3717-A, 0.5 mm pillars on a 2.0 x 2.0 mm SQUARE grid (V3B_final zone 1 reference), gap 6.4 mm true, gain map rms 0.217, 625 V/cm)."""
     d5 = pd.read_pickle(os.path.join(AUD, 'det5', 'dream_det5_c345_clean.pkl'))
     M5 = median_found(d5.a_near.values)
     xs = [0.11, 0.166, 0.25, 0.35]
@@ -320,7 +360,7 @@ def validate_det5(p, tag, rules=('const', 'prop')):
     for rule in rules:
         for gap in (6.0, 6.4, 6.75):
             seeds['gap'] = np.full(n, gap)
-            s = run_mc(p, seeds, dict(pitch=2.0, diam=0.5), seed=9, rule=rule)
+            s = run_mc(p, seeds, dict(pitch=2.0, diam=0.5, lattice='square'), seed=9, rule=rule)
             a = s['amp']
             Mm = median_found(a)
             out[f'{rule}_{gap}'] = {str(x): 100 * float(np.mean(a < x * Mm)) for x in [0.026] + xs}
@@ -333,38 +373,45 @@ def validate_det5(p, tag, rules=('const', 'prop')):
 
 # ------------------------------------------------------------------ part C
 class Scorer:
-    """design -> predicted stand silent share (chamber + threshold part, with the stand's thresholds)."""
+    """design -> predicted silent share (chamber + threshold part) with the stand's own thresholds, for the stand's angle
+    mix ('chamber', 'vert' = tan < 0.1) and for the P2 signal-electron angles ('p2': weighted kinematics sample, median 13 deg,
+    radial; scored against the thresholds of all stand muons, which do not depend on angle)."""
 
-    def __init__(self, p, g, muons, n=120000, seed=21):
-        self.p, self.g, self.mu, self.n = p, g, muons, n
+    def __init__(self, p, g, muons, n=120000, n_p2=100000, seed=21):
+        self.p, self.g, self.mu, self.n, self.n_p2 = p, g, muons, n, n_p2
         self.rng_seed = seed
+        self.t_sorted = np.sort(muons.t_abs.values)
         sd, tans = seeds_from(g, muons, n, np.random.default_rng(seed))
         s = run_mc(p, sd, dict(pitch=DET2_PITCH, diam=DET2_DIAM), seed=seed, tp=200.0)
         self.M0 = median_found(s['amp'])
         self.ref = self._score(s['amp'], tans)
         # calibration of the det2 model prediction onto the audit's DREAM-spectrum prediction (11.30 %)
         self.offset = STAND_PRED - self.ref['all']
-        self.ref_p2 = self.ref['p2']
         log(f'   scorer: det2 model, stand thresholds: {100 * self.ref["all"]:.2f} % (audit DREAM prediction 11.30) -> offset {100 * self.offset:+.2f}')
 
     def _score(self, amp, tans, scale=1.0):
         a = amp / self.M0
         vert = lambda m: m.tan < 0.1
-        p2 = lambda m: (m.tan >= P2_TAN[0]) & (m.tan < P2_TAN[1])
         return dict(all=score(a, tans, self.mu, scale) - DISTANT + BIG_PILLARS,
-                    vert=score(a, tans, self.mu, scale, vert) - DISTANT + BIG_PILLARS,
-                    p2=score(a, tans, self.mu, scale, p2) - DISTANT + BIG_PILLARS)
+                    vert=score(a, tans, self.mu, scale, vert) - DISTANT + BIG_PILLARS)
 
-    def design(self, gap=None, pitch=DET2_PITCH, diam=DET2_DIAM, rule='const', gain=1.0, lnG_scale=1.0, scale=1.0,
-               gap_scale=GAP_SCALE, seed=None, ion=1.0):
-        sd, tans = seeds_from(self.g, self.mu, self.n, np.random.default_rng(self.rng_seed if seed is None else seed),
-                              gap=gap, lnG_scale=lnG_scale, gap_scale=gap_scale)
-        geom = dict(pitch=pitch, diam=diam) if pitch else dict(pitch=None)
-        s = run_mc(self.p, sd, geom, seed=self.rng_seed if seed is None else seed, rule=rule, tp=200.0, gain=gain, ion=ion)
-        r = self._score(s['amp'], tans, scale)
-        med = float(np.median(s['amp'][s['amp'] > 0]) / self.M0)
-        return dict(chamber=r['all'], chamber_vert=r['vert'], chamber_p2=r['p2'], median=med,
-                    sigma_t=sigma_t(np.median(sd['gap']), tans))
+    def design(self, gap=None, pitch=DET2_PITCH, diam=DET2_DIAM, lattice='hex', rule='const', gain=1.0, lnG_scale=1.0,
+               scale=1.0, gap_scale=GAP_SCALE, seed=None, ion=1.0, orient='random', stand=True):
+        sd0 = self.rng_seed if seed is None else seed
+        geom = dict(pitch=pitch, diam=diam, lattice=lattice) if pitch else dict(pitch=None)
+        out = {}
+        if stand:
+            sd, tans = seeds_from(self.g, self.mu, self.n, np.random.default_rng(sd0), gap=gap, lnG_scale=lnG_scale, gap_scale=gap_scale)
+            s = run_mc(self.p, sd, geom, seed=sd0, rule=rule, tp=200.0, gain=gain, ion=ion)
+            r = self._score(s['amp'], tans, scale)
+            out.update(chamber=r['all'] + self.offset, chamber_vert=r['vert'] + self.offset,
+                       median=float(np.median(s['amp'][s['amp'] > 0]) / self.M0), sigma_t=sigma_t(np.median(sd['gap']), tans))
+        sd, tans = seeds_from(self.g, self.mu, self.n_p2, np.random.default_rng(sd0 + 1), gap=gap, lnG_scale=lnG_scale,
+                              gap_scale=gap_scale, p2=orient)
+        s = run_mc(self.p, sd, geom, seed=sd0 + 1, rule=rule, tp=200.0, gain=gain, ion=ion)
+        out['chamber_p2'] = score_all(s['amp'] / self.M0, self.t_sorted, scale) - DISTANT + BIG_PILLARS + self.offset
+        out['sigma_t_p2'] = K_P2 * float(np.median(sd['gap'])) / V_D750
+        return out
 
 
 def stand_total(chamber, fixed_pads=False, window_fix=False):
@@ -376,94 +423,93 @@ def stand_total(chamber, fixed_pads=False, window_fix=False):
 
 def part_c(p, g, muons, tag, fast=False):
     C = {}
-    sc = Scorer(p, g, muons, n=60000 if fast else 150000)
-    off = sc.offset
+    sc = Scorer(p, g, muons, n=60000 if fast else 150000, n_p2=50000 if fast else 120000)
+    C['offset'] = sc.offset
     base = sc.design()
-    C['offset'] = off
-    C['today'] = dict(chamber=base['chamber'] + off, vert=base['chamber_vert'] + off, p2=base['chamber_p2'] + off,
-                      total=stand_total(base['chamber'] + off),
-                      sigma_t=base['sigma_t'])
-    log(f'[{tag}] det2 today: chamber+threshold {100 * C["today"]["chamber"]:.2f} %, stand total {100 * C["today"]["total"]:.2f} % (measured 13.83)')
+    C['today'] = dict(chamber=base['chamber'], vert=base['chamber_vert'], p2=base['chamber_p2'],
+                      total=stand_total(base['chamber']), sigma_t=base['sigma_t'], sigma_t_p2=base['sigma_t_p2'])
+    log(f'[{tag}] det2 today: chamber+threshold {100 * C["today"]["chamber"]:.2f} %, stand total {100 * C["today"]["total"]:.2f} % (measured 13.83); '
+        f'P2 angles {100 * C["today"]["p2"]:.2f} %')
+    row = lambda r, **kw: dict(**kw, chamber=r['chamber'], vert=r['chamber_vert'], p2=r['chamber_p2'], median=r['median'],
+                               sigma_t=r['sigma_t'], sigma_t_p2=r['sigma_t_p2'])
+    # orientation check of the P2 angles against the lattice
+    C['orient'] = {o: sc.design(orient=o, stand=False)['chamber_p2'] for o in ('random', 'row')}
+    C['orient_v3b'] = {o: sc.design(orient=o, stand=False, pitch=4.11, diam=0.5)['chamber_p2'] for o in ('random', 'row')}
+    log('   P2 angles, radial at random / along a lattice row: det2 ' + ' / '.join(f'{100 * v:.2f}' for v in C['orient'].values()) +
+        ', 0.5 hex 4.11 ' + ' / '.join(f'{100 * v:.2f}' for v in C['orient_v3b'].values()))
     gaps = [3.0, 3.5, 4.0, 4.4, 5.0, 5.5, 6.0, 6.5, 7.0, 8.0]
-    pillars = [('det2', DET2_PITCH, 0.8), ('0.5 on 4', 4.0, 0.5), ('0.4 on 5', 5.0, 0.4), ('none', None, None)]
+    pillars = [('det2', 'hex', DET2_PITCH, 0.8), ('0.5 hex 4.11', 'hex', 4.11, 0.5), ('0.5 hex 3.47', 'hex', 3.47, 0.5),
+               ('CERN 0.5 sq 2.0', 'square', 2.0, 0.5), ('none', 'hex', None, 0.5)]
     rows = []
-    for lab, pitch, diam in pillars:
+    for lab, lat, pitch, diam in pillars:
         for gp in gaps:
-            r = sc.design(gap=gp, pitch=pitch, diam=diam or 0.8)
-            rows.append(dict(pillars=lab, gap=gp, chamber=r['chamber'] + off, vert=r['chamber_vert'] + off, p2=r['chamber_p2'] + off, median=r['median'],
-                             sigma_t=r['sigma_t']))
-        log(f'   gap scan, pillars {lab}: ' + ', '.join(f'{x["gap"]}: {100 * x["chamber"]:.1f}' for x in rows if x['pillars'] == lab))
+            rows.append(row(sc.design(gap=gp, pitch=pitch, diam=diam, lattice=lat), pillars=lab, gap=gp))
+        log(f'   gap scan, pillars {lab} (P2 angles): ' + ', '.join(f'{x["gap"]}: {100 * x["p2"]:.1f}' for x in rows if x['pillars'] == lab))
     C['gap_scan'] = rows
-    diams = [0.3, 0.4, 0.5, 0.6, 0.8]
-    pitches = [2.0, 3.0, 4.0, 5.0, 6.0]
+    diams = [0.5, 0.6, 0.8]
+    pats = [('square', 2.0), ('hex', 3.0), ('hex', 3.47), ('hex', 4.11), ('hex', 4.5), ('hex', 4.91), ('hex', 5.93)]
     rows = []
     for gp in (4.4, 6.0):
         for rule in ('const', 'prop'):
             for d in diams:
-                for pt in pitches:
-                    if fast and rule == 'prop' and gp == 6.0:
-                        continue
-                    r = sc.design(gap=gp, pitch=pt, diam=d, rule=rule)
-                    rows.append(dict(gap=gp, rule=rule, diam=d, pitch=pt, chamber=r['chamber'] + off, vert=r['chamber_vert'] + off, p2=r['chamber_p2'] + off,
-                                     area=float(np.pi * (d / 2) ** 2 / (np.sqrt(3) / 2 * pt ** 2))))
-            log(f'   pillar grid gap {gp} ({rule}): ' + '; '.join(f'{x["diam"]}/{x["pitch"]}: {100 * x["chamber"]:.1f}' for x in rows if x['gap'] == gp and x['rule'] == rule))
+                for lat, pt in pats:
+                    r = sc.design(gap=gp, pitch=pt, diam=d, lattice=lat, rule=rule)
+                    cell = (np.sqrt(3) / 2 if lat == 'hex' else 1.0) * pt ** 2
+                    rows.append(row(r, gap=gp, rule=rule, diam=d, lattice=lat, pitch=pt,
+                                    area=float(np.pi * ((d + GROWTH) / 2) ** 2 / cell), per_cm2=float(100 / cell)))
+            log(f'   pillar grid gap {gp} ({rule}, P2 angles): ' + '; '.join(f'{x["diam"]}/{x["lattice"][0]}{x["pitch"]}: {100 * x["p2"]:.1f}'
+                                                                           for x in rows if x['gap'] == gp and x['rule'] == rule))
     C['pillar_grid'] = rows
+    NEW = dict(pitch=4.11, diam=0.5)
     rows = []
-    for lab, kw in [('det2', {}), ('0.5 on 4, 4.4 mm', dict(gap=4.4, pitch=4.0, diam=0.5)), ('0.5 on 4, 6 mm', dict(gap=6.0, pitch=4.0, diam=0.5))]:
+    for lab, kw in [('det2', {}), ('0.5 hex 4.11, 4.4 mm', dict(gap=4.4, **NEW)), ('0.5 hex 4.11, 6 mm', dict(gap=6.0, **NEW))]:
         for dv in [-20, -10, 0, 10, 20, 30]:
             for k in (0.033, 0.041):
                 if lab != 'det2' and (k == 0.033 or dv in (-20, 30)):
                     continue
                 r = sc.design(gain=float(np.exp(k * dv)), **kw)
-                rows.append(dict(design=lab, dv=dv, k=k, chamber=r['chamber'] + off, p2=r['chamber_p2'] + off))
+                rows.append(dict(design=lab, dv=dv, k=k, chamber=r['chamber'], p2=r['chamber_p2']))
     C['mesh'] = rows
-    log('   mesh: ' + ', '.join(f'{x["design"]} {x["dv"]:+d} V ({x["k"]}): {100 * x["chamber"]:.1f}' for x in rows))
+    log('   mesh (P2): ' + ', '.join(f'{x["design"]} {x["dv"]:+d} V ({x["k"]}): {100 * x["p2"]:.1f}' for x in rows))
     sig0 = float(np.std(g.lnG.values))
     rows = []
-    for lab, kw in [('det2', {}), ('0.5 on 4, 6 mm', dict(gap=6.0, pitch=4.0, diam=0.5))]:
+    for lab, kw in [('det2', {}), ('0.5 hex 4.11, 6 mm', dict(gap=6.0, **NEW))]:
         for sc_ in [0.0, 0.5, 0.7, 1.0, 1.4]:
             r = sc.design(lnG_scale=sc_, **kw)
-            rows.append(dict(design=lab, lnG_scale=sc_, sigma=sig0 * sc_, chamber=r['chamber'] + off, p2=r['chamber_p2'] + off))
+            rows.append(dict(design=lab, lnG_scale=sc_, sigma=sig0 * sc_, chamber=r['chamber'], p2=r['chamber_p2']))
     C['uniformity'] = rows
-    log('   gain spread: ' + ', '.join(f'{x["design"]} {x["sigma"]:.2f}: {100 * x["chamber"]:.1f}' for x in rows))
+    log('   gain spread (P2): ' + ', '.join(f'{x["design"]} {x["sigma"]:.2f}: {100 * x["p2"]:.1f}' for x in rows))
     rows = []
     for s_ in [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.15]:
-        for lab, kw in [('det2', {}), ('0.5 on 4, 6 mm', dict(gap=6.0, pitch=4.0, diam=0.5))]:
+        for lab, kw in [('det2', {}), ('0.5 hex 4.11, 6 mm', dict(gap=6.0, **NEW))]:
             r = sc.design(scale=s_, **kw)
-            rows.append(dict(scale=s_, design=lab, chamber=r['chamber'] + off, p2=r['chamber_p2'] + off))
+            rows.append(dict(scale=s_, design=lab, chamber=r['chamber'], p2=r['chamber_p2']))
     C['threshold'] = rows
-    log('   threshold scale: ' + ', '.join(f'{x["design"]} {x["scale"]}: {100 * x["chamber"]:.1f}' for x in rows))
-    # cumulative roadmap; each step keeps the previous ones
+    log('   threshold scale (P2): ' + ', '.join(f'{x["design"]} {x["scale"]}: {100 * x["p2"]:.1f}' for x in rows))
     steps = [
         ('det2 today (as measured on the stand)', dict(), dict()),
         ('fix the six bad VMM channels, widen the time window', dict(), dict(fixed_pads=True, window_fix=True)),
         ('mesh +10 V (gain x 1.4-1.5), if sparks allow', dict(gain=float(np.exp(0.037 * 10))), dict(fixed_pads=True, window_fix=True)),
-        ('new board: small pillars 0.5 mm on a 4 mm pitch', dict(gain=float(np.exp(0.037 * 10)), pitch=4.0, diam=0.5), dict(fixed_pads=True, window_fix=True)),
-        ('drift gap 6 mm (field kept, drift voltage x 1.4)', dict(gain=float(np.exp(0.037 * 10)), pitch=4.0, diam=0.5, gap=6.0), dict(fixed_pads=True, window_fix=True)),
-        ('VMM thresholds 25 % lower (less noise or a looser noise rate)', dict(gain=float(np.exp(0.037 * 10)), pitch=4.0, diam=0.5, gap=6.0, scale=0.75), dict(fixed_pads=True, window_fix=True)),
+        ('new board: small pillars 0.5 mm on a 4.11 mm hex pitch (V3B zone c9-10)', dict(gain=float(np.exp(0.037 * 10)), **NEW), dict(fixed_pads=True, window_fix=True)),
+        ('drift gap 6 mm (field kept, drift voltage x 1.4)', dict(gain=float(np.exp(0.037 * 10)), gap=6.0, **NEW), dict(fixed_pads=True, window_fix=True)),
+        ('VMM thresholds 25 % lower (less noise or a looser noise rate)', dict(gain=float(np.exp(0.037 * 10)), gap=6.0, scale=0.75, **NEW), dict(fixed_pads=True, window_fix=True)),
     ]
     rows = []
     for lab, kw, tk in steps:
-        r = base if not kw else sc.design(**kw)
         for rule in (('const', 'prop') if 'pitch' in kw else ('const',)):
-            if rule == 'prop':
-                r2 = sc.design(rule='prop', **kw)
-            else:
-                r2 = r
-            ch = r2['chamber'] + off
-            rows.append(dict(step=lab, rule=rule, chamber=ch, vert=r2['chamber_vert'] + off, p2=r2['chamber_p2'] + off,
-                             total=stand_total(ch, **tk), total_p2=stand_total(r2['chamber_p2'] + off, **tk),
-                             sigma_t=r2['sigma_t'], gap=float(kw.get('gap', 4.35))))
-        log(f'   roadmap: {lab}: chamber {100 * rows[-1]["chamber"]:.1f} %, stand silent {100 * rows[-1]["total"]:.1f} % -> efficiency {100 - 100 * rows[-1]["total"]:.1f} % (P2 angles {100 - 100 * rows[-1]["total_p2"]:.1f} %)')
+            r = base if not kw else sc.design(rule=rule, **kw)
+            rows.append(dict(step=lab, rule=rule, chamber=r['chamber'], vert=r['chamber_vert'], p2=r['chamber_p2'],
+                             total=stand_total(r['chamber'], **tk), total_p2=stand_total(r['chamber_p2'], **tk),
+                             sigma_t=r['sigma_t'], sigma_t_p2=r['sigma_t_p2'], gap=float(kw.get('gap', 4.35))))
+        log(f'   roadmap: {lab}: stand {100 - 100 * rows[-1]["total"]:.1f} %, P2 angles {100 - 100 * rows[-1]["total_p2"]:.1f} %')
     C['roadmap'] = rows
-    # P2 signal electrons: relativistic rise (155 MeV e- against few-GeV muons, ~ +15 % primary clusters)
     rows = []
-    for lab, kw in [('det2', {}), ('0.5 on 4, 4.4 mm', dict(gap=4.4, pitch=4.0, diam=0.5)), ('0.5 on 4, 6 mm', dict(gap=6.0, pitch=4.0, diam=0.5))]:
+    for lab, kw in [('det2', {}), ('0.5 hex 4.11, 4.4 mm', dict(gap=4.4, **NEW)), ('0.5 hex 4.11, 6 mm', dict(gap=6.0, **NEW))]:
         for ion in (1.0, 1.15):
-            r = sc.design(ion=ion, **kw)
-            rows.append(dict(design=lab, ion=ion, chamber=r['chamber'] + off, p2=r['chamber_p2'] + off))
+            r = sc.design(ion=ion, stand=False, **kw)
+            rows.append(dict(design=lab, ion=ion, p2=r['chamber_p2']))
     C['ionisation'] = rows
-    log('   ionisation +15 %: ' + ', '.join(f'{x["design"]} x{x["ion"]}: {100 * x["p2"]:.1f}' for x in rows))
+    log('   ionisation +15 % (P2): ' + ', '.join(f'{x["design"]} x{x["ion"]}: {100 * x["p2"]:.1f}' for x in rows))
     return C
 
 

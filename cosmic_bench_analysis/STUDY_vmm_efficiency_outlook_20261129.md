@@ -1,5 +1,8 @@
 # STUDY — P2 with the VMM: what efficiency to expect, and what would raise it (29 Nov 2026)
 
+**Updated the same day** with the user's pillar constraints (>= 0.5 mm; V3B_final test board: 4.91 and 5.93 mm patterns
+detached) and the P2 signal-electron angle distribution of `p2_kinematics/` (median 13 deg) in place of a 10-20 deg cut.
+
 **Question (Alexandra, 29 Nov).** After the 29 Nov VMM-against-DREAM audit of det2: what efficiency should we expect
 with the VMM, and what avenues improve it — drift gap (against time resolution), small-pillar diameter / pitch (against
 mechanics), mesh voltage and gain uniformity (planarity), the VMM settings, anything else, and which tests settle it?
@@ -12,47 +15,56 @@ mechanics), mesh voltage and gain uniformity (planarity), the VMM settings, anyt
 
 ## 1. Answer
 
-Efficiency = share of tagged muons with a VMM hit in the chamber (stand definition). "P2 angles" = 10-20 deg incidence
-(kinematics model of the backward signal electrons, `p2_kinematics/`, 29 Nov; real field map still missing).
+Efficiency = share of tagged muons with a VMM hit in the chamber (stand definition). **P2 angles** = the weighted incidence
+sample of the P2 signal electrons on the wheels (`p2_kinematics/reference/incidence_events_B85_baseline.csv`, map
+P2_calc_V2_07T at B_85, wheels -2.7/-3.0/-3.3 m; CLAUDE.md section 10): median 13 deg, 5-95 % 7.7-18.1 deg, radial; simulated
+at a random orientation to the pillar lattice (radial along a lattice row changes the loss by < 0.05 point).
 
-| step (cumulative) | stand angle mix | P2 angles | sigma_t at 10-20 deg |
+**Pillar constraints (user, 29 Nov):** 0.5 mm is the smallest pillar the shop makes (0.55 mm after lamination growth). The
+V3B_final test mask (`Detector_Drawings/Version_Sept26/Insulation_masks/V3B_final`, all 0.5 mm): c1-2 square 2.0 mm (CERN
+bulk layout), c3-4 hex 3.47, c5-6 hex 5.93, c7-8 hex 4.91, c9-10 hex 4.11 mm. The mesh detached on c5-6 and c7-8, so only
+patterns up to 4.11 mm count as feasible. The design board is therefore **0.5 mm on the 4.11 mm hexagonal pattern**.
+
+| step (cumulative) | stand angle mix | P2 angles | sigma_t at P2 angles |
 |---|---|---|---|
-| det2 today (measured) | **86.2 %** | 87.8 % (model) | 22 ns |
-| fix the six bad VMM channels, wider time window | 87.4 | 89.0 | 22 |
-| mesh +10 V (gain x 1.45), if the board holds it | 89.5-89.6 | 91.1-91.2 | 22 |
-| new board: small pillars 0.5 mm on a 4 mm pitch | 94.1-95.0 | 94.6-95.2 | 22 |
-| drift gap 4.4 -> 6 mm (same field) | 95.4-95.6 | 95.5-95.7 | 31 |
-| VMM thresholds 25 % lower | 95.5-95.8 | 95.5-95.8 | 31 |
+| det2 today (measured) | **86.2 %** | 87.3-87.5 % (model) | 22 ns |
+| fix the six bad VMM channels, wider time window | 87.4 | 88.5-88.7 | 22 |
+| mesh +10 V (gain x 1.45), if the board holds it | 89.5-89.6 | 90.7-90.8 | 22 |
+| new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10) | 94.2-95.0 | 94.5-95.0 | 22 |
+| drift gap 4.4 -> 6 mm (same field) | 95.2-95.6 | 95.5-95.6 | 30 |
+| VMM thresholds 25 % lower | 95.3-95.8 | 95.5-95.8 | 30 |
 
-Ranges: two model variants x two pillar-scaling rules. Ceiling with what we know ~96 %: the bench's 2 % zero-signal floor
-(origin unknown) + 1.3 points VMM-side (0.2 pads, 0.23 dead time / chain, 0.2 window, 0.7 unattributed).
+Ranges: two model variants x two pillar-scaling rules. Ceiling ~96 %: the bench's 2 % zero-signal floor (origin unknown) +
+1.3 points VMM-side (0.2 pads, 0.23 dead time / chain, 0.2 window, 0.7 unattributed).
 
 Main point: the VMM is not the main limit. 11 of det2's 13.8 silent points are det2's own pulse-height spectrum below
 17 % of its median (pillar soft edge + low charge tail). On a good board a 25 % lower threshold is worth < 0.4 point.
 
 ## 2. The levers (P2 angles, stand thresholds, bad channels fixed, unless stated)
 
-- **Drift gap** (field kept at det2's operating point): today's pillars 81.5 / 89.1 / 93.4-93.5 / 95.2 % at 3 / 4.4 / 6 / 8 mm;
-  0.5 mm on 4 mm: 93.7-93.9 / 95.2 / 95.6-95.7 at 4.4 / 6 / 8 mm. sigma_t = 0.17 x T_d, T_d = gap / (4.0 mm / 120 ns):
+- **Drift gap** (field kept at det2's operating point): today's pillars 88.8 / 93.2 / 95.2-95.3 % at 4.4 / 6 / 8 mm;
+  0.5 mm on 4.11 mm: 93.7-93.9 / 95.1-95.2 / 95.6-95.7. sigma_t = 0.168 x T_d (stage 52 at 13 deg), T_d = gap / (4.0 mm / 120 ns):
   +5 ns per mm. Data (bench, VMM-like threshold x = 0.166): det2's own zones 3.7 / 4.4 / 5.3 / 7.1 mm lose 12.0 / 10.3 / 7.9
-  / 4.2 % (the thick zone at only ~420 V/cm). With good pillars the gain saturates by 5-6 mm.
-- **Small pillars** (4.4 mm gap): 0.8/3 (det2) 89.1; 0.8/4 91.7-91.9; 0.5/3 92.7-94.3; 0.5/4 93.7-94.8; 0.4/5 94.4-95.2;
-  0.5/2 (CERN det5 layout) 89.6-93.0. Pitch before diameter: the dead zone is ~0.67 mm in radius around a 0.8 mm pillar plus a
-  0.25 mm ring at ~40 % gain loss (fit), i.e. not set by the drawn size. Beyond 4-5 mm pitch: 1-2 points per step at 4.4 mm,
-  < 1 at 6 mm. Full grid (0.3-0.8 mm x 2-6 mm, 4.4 and 6 mm gap) in `results.json` `pillar_grid`.
-- **Mesh voltage:** +10 V = +2.0-2.3 points on today's board (bench mesh scan below 430 V follows the model: -10 V costs
+  / 4.2 % (the thick zone at only ~420 V/cm). With a sparse pillar pattern the gain saturates by 5-6 mm.
+- **Small pillars** (4.4 mm gap / 6 mm gap; ranges over variants and pillar rules): 0.5 on hex 4.11 93.7-94.6 / 95.1-95.4;
+  0.5 on hex 3.47 93.1-94.3 / 95.0-95.4; CERN 0.5 on square 2.0 90.0-92.7 / 94.1-95.1; det2 0.8 on 3.0 88.7 / 93.1-93.2.
+  The detached patterns would add only 0.3-0.7 (5.93 mm) at 4.4 mm and 0.1-0.2 at 6 mm; an untested 4.5 mm 0.1-0.2: the
+  mechanical limit costs little. 0.6 mm instead of 0.5 on 4.11 mm costs 0.5-0.6. Dead zone: ~0.67 mm radius around det2's
+  0.85 mm (grown) pillars plus a 0.25 mm ring at ~40 % gain loss (fit). Full grid (0.5 / 0.6 / 0.8 mm x square 2.0, hex 3.0,
+  3.47, 4.11, 4.5, 4.91, 5.93; 4.4 and 6 mm gap; both rules) in `results.json` `pillar_grid`.
+- **Mesh voltage:** +10 V = +1.9-2.4 points on today's board (bench mesh scan below 430 V follows the model: -10 V costs
   3.75 points at a fixed VMM-like threshold), 0.2-0.4 on a good board. det2 is at its limit at 430 V (long run ended on a trip).
-- **Gain uniformity** at fixed median: 0.3 point (model, sigma lnG 0.29 -> 0), 0.5 (data, each pad cut at its own median).
+- **Gain uniformity** at fixed median: 0.2-0.3 point (model, sigma lnG 0.29 -> 0), 0.5 (data, each pad cut at its own median).
   Planarity's value is the voltage headroom (top 1 % of the area at 2.3x the median intrinsic gain) and the thin drift-gap
   spots (3.7 mm centre: 12.0 % against 10.3 %). Both shrink below a point on a good board.
 - **VMM:** thresholds at 0.15-0.17 of the median at gain 3 / 4.5 / 6 (0.25 at gain 9): the gain setting cannot help; peaking
   time already 200 ns; neighbour logic useless on 12 mm pads. Remaining: six bad channels +0.9, window +0.3. Threshold x 0.75
   (1-10 kHz noise rate: x 0.62-0.85 from the R2/R10/R50 ladder + Rice; Samtec 2 -> 0.5 m: x 0.86, signal -10 %/m) gives
-  +1.4-2.1 today, +0.2-0.4 on a good board; halving sigma +3.3 / +0.3-0.6. A 1 kHz noise rate adds 0.07 % fake hits in a
-  4-pad, 170 ns road; the stand's limit was the read-out bandwidth.
+  +1.4-2.1 today, +0.2-0.4 on a good board. A 1 kHz noise rate adds 0.07 % fake hits in a 4-pad, 170 ns road; the stand's
+  limit was the read-out bandwidth.
 - **Drift field (data only):** 24 Nov drift scan at a fixed VMM-like threshold, minimum near 820-830 V on the drift electrode,
   0.8 (fit) - 1.8 (single points) points below 730 V.
-- **Ionisation:** 155 MeV electrons on the relativistic plateau, ~+15 % clusters vs cosmic muons: +1.2-1.5 today, +0.2-0.3 good board.
+- **Ionisation:** 119 MeV electrons on the relativistic plateau, ~+15 % clusters vs cosmic muons: +1.2-1.6 today, +0.2 (6 mm gap) to +0.7 (4.4 mm) on a good board.
 - **Day-to-day:** det2 lost 2 points more on 25 than 24 Nov at identical voltages — comparable to the levers above.
 
 ## 3. The model and its checks
@@ -70,12 +82,17 @@ over 0.27 mm, pointing 0.45 mm, n_c 2.84 /mm, Polya theta 0.70, gain smear 0.20,
 | loss vs x, all tracks, x = 0.026 / 0.166 / 0.25 | 3.8 / 9.7 / 13.7 | 4.2 / 9.7 / 13.2 |
 | gap zones at x = 0.166 (3.7 / 4.4 / 5.3 / 7.1 mm) | 11.7 / 10.1 / 7.7 / 4.2 | 12.3 / 10.0 / 6.8 / 4.0 |
 | gain terciles at x = 0.166 | 12.4 / 9.7 / 7.0 | 11.8 / 9.8 / 7.4 |
-| **det5** (CERN bulk, 0.5/2 mm, 6.4 mm, not fitted) x = 0.11 / 0.166 / 0.25 | 2.9 / 3.9 / 6.1 | 2.9-3.4 / 3.7-4.5 / 5.5-7.1 |
+| **det5** (CERN bulk, 0.5 mm on a 2 mm square grid, 6.4 mm, not fitted) x = 0.11 / 0.166 / 0.25 | 2.9 / 3.9 / 6.1 | 2.9-3.4 / 3.8-4.6 / 5.8-7.1 |
 
 Known misfit: far from pillars the model spectrum is narrower than data between 20 and 50 % of the median.
 
+Pillar geometry: lattices hex or square; pillar diameters grow by 0.05 mm in lamination (V3B zone report), det2's 0.8 mm
+drawn pillars are taken as 0.85 mm. Rules: 'const' = dead ring of fixed width outside the grown pillar; 'prop' = dead radius
+proportional to the grown diameter.
+
 Stand scoring: every det2 stand muon (gain <= 6, good channels, 48,442) carries its channel threshold in det2-median units
-(t = zT x m_pred / 1142; median 0.173); a design = mean P(amp < t | tan bin) over those muons (or only 10-20 deg), minus the
+(t = zT x m_pred / 1142; median 0.173); a design = mean P(amp < t | tan bin) over those muons; for P2 angles, tracks with the
+weighted P2 angle sample against the thresholds of all stand muons; minus the
 DREAM "distant" 0.9, plus big pillars 0.5, plus a calibration offset (+0.92 part / +1.39 tail) that makes the det2 model equal
 the audit's data prediction (11.30 %). VMM terms added: today 1.1 + 0.12 + 0.11 + 0.5 + 0.7; fixed 0.2 + 0.12 + 0.11 + 0.2 + 0.7.
 
@@ -85,7 +102,8 @@ The pillar diameter of det2 is assumed to be the drawn 0.8 mm (microscope pendin
 ## 4. Tests that would settle the open parts
 
 1. Microscope on a det1-det4 board (pillar diameter on the 3 mm lattice) -> picks the pillar-scaling rule.
-2. Test board with pillar zones (0.8/3, 0.5/4, 0.4/5) on the bench: dead radius vs diameter, Fe55 mesh flatness between pillars.
+2. The V3B_final board (or a full 4.11 mm board) on the cosmic bench: shadow per zone = dead radius per pattern, Fe55 mesh
+   flatness between pillars at 3.47 and 4.11 mm; and whether 4.11 mm holds over a full board.
 3. Stand: REF run at 430/830 V (drift field); mesh +5 / +10 V with REF thresholds (gain lever with the VMM).
 4. det5 on the stand at a higher mesh voltage (thick-gap test; it ran at x = 0.35).
 5. The 2 % zero-signal floor of the bench: M3 quality / time / position of those tracks; if reference, ceiling ~98 %.

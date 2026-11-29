@@ -22,6 +22,8 @@ TITLE = 'P2 with the VMM: what efficiency to expect, and what would raise it'
 DATE = '2026-11-29'
 TAGS = 'P2,VMM,efficiency,design,pillars,drift gap,gain,micromegas,analysis'
 UNL = 'unlisted/'
+P2_CSV = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'p2_kinematics', 'reference', 'incidence_events_B85_baseline.csv')
+NEWD = '0.5 hex 4.11, 6 mm'
 LINK_AUDIT = UNL + '2026-11-29-det2-with-vmm-and-with-dream-where-the-missed-muons-go.html'
 LINK_BENT = '2026-11-27-how-det2-is-bent-reading-a-detectors-shape-from-its-pulses.html'
 LINK_BENCH = '2026-11-26-chasing-det2s-lost-muons-a-cosmic-bench-efficiency-investigation.html'
@@ -30,7 +32,7 @@ LINK_BENCH = '2026-11-26-chasing-det2s-lost-muons-a-cosmic-bench-efficiency-inve
 T_PADS, T_PADS_FIXED, T_DEAD, T_CHAIN, T_WIN, T_WIN_FIXED, T_UNATTR = 0.011, 0.002, 0.0012, 0.0011, 0.005, 0.002, 0.007
 EXTRA_TODAY = T_PADS + T_DEAD + T_CHAIN + T_WIN + T_UNATTR
 EXTRA_FIXED = T_PADS_FIXED + T_DEAD + T_CHAIN + T_WIN_FIXED + T_UNATTR
-K_P2 = 0.170                 # s68 / drift time at 10-20 deg (stage 52)
+K_P2 = 0.168                 # s68 / drift time at the P2 median of 13 deg (stage 52)
 V_D = 4.0 / 120.0            # mm/ns at 750 V/cm
 
 
@@ -44,7 +46,7 @@ def sig_p2(gap):
 
 def pm(lo, hi, d=1):
     a, b = sorted((lo, hi))
-    return num(a, d) if abs(a - b) < 0.05 else f'{num(a, d)}–{num(b, d)}'
+    return num(a, d) if num(a, d) == num(b, d) else f'{num(a, d)}–{num(b, d)}'
 
 
 # ---------------------------------------------------------------- data access
@@ -126,14 +128,14 @@ def roadmap_svg(Rs):
                           p_lo=min(lo_p), p_hi=max(lo_p), sig=sig_p2(r['gap']), sig_st=r['sigma_t']))
     steps[0]['s'] = steps[0]['s_lo'] = steps[0]['s_hi'] = 86.2      # measured
     short = ['det2 today (measured)', 'fix 6 bad VMM channels, wider time window', 'mesh +10 V (gain × 1.45), if sparks allow',
-             'new board: small pillars 0.5 mm on a 4 mm pitch', 'drift gap 4.4 → 6 mm (same field)', 'VMM thresholds 25 % lower']
+             'new board: 0.5 mm pillars, 4.11 mm hex (V3B c9-10)', 'drift gap 4.4 → 6 mm (same field)', 'VMM thresholds 25 % lower']
     W, rowh, top, lab_w, col_w = 820, 44, 40, 300, 190
     H = top + rowh * len(steps) + 40
     xa, xb = 84.0, 98.0
     X = lambda v: lab_w + (v - xa) / (xb - xa) * (W - lab_w - col_w - 10)
     o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Roadmap: efficiency after each step, cumulative. ' +
          '; '.join(f'{s}: stand {num(d["s"])} %, P2 angles {num(d["p"])} %' for s, d in zip(short, steps)) + '">',
-         f'<text class="ttl" x="10" y="18">Efficiency after each step (cumulative) — bar: cosmic-stand angles · diamond: P2 angles 10–20°</text>']
+         f'<text class="ttl" x="10" y="18">Efficiency after each step (cumulative) — bar: cosmic-stand angles · diamond: P2 signal electrons (median 13°)</text>']
     o.append(f'<text class="m" x="{W - col_w + 4}" y="{top - 10}">stand · P2 angles · σt</text>')
     for t in range(84, 99, 2):
         o.append(f'<line class="s-grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{top - 6}" y2="{top + rowh * len(steps)}"/>'
@@ -145,7 +147,7 @@ def roadmap_svg(Rs):
         cls = 'vmm' if i == 0 else 'dream'
         o.append(f'<rect class="f-{cls}" x="{X(xa):.1f}" y="{y + 6}" width="{X(d["s"]) - X(xa):.1f}" height="20" rx="4">'
                  f'<title>{esc(s)}\ncosmic-stand angle mix: {num(d["s"])} % (model range {pm(d["s_lo"], d["s_hi"])})\n'
-                 f'P2 angles 10–20°: {num(d["p"])} % ({pm(d["p_lo"], d["p_hi"])})\ntime spread at 10–20°: {num(d["sig"], 0)} ns</title></rect>')
+                 f'P2 angles: {num(d["p"])} % ({pm(d["p_lo"], d["p_hi"])})\ntime spread at P2 angles: {num(d["sig"], 0)} ns</title></rect>')
         if d['s_hi'] - d['s_lo'] > 0.1:
             o.append(f'<line class="s-fg" stroke-width="1.5" x1="{X(d["s_lo"]):.1f}" x2="{X(d["s_hi"]):.1f}" y1="{y + 16}" y2="{y + 16}" opacity=".55"/>')
         if True:
@@ -157,8 +159,9 @@ def roadmap_svg(Rs):
     return ''.join(o) + '</svg>'
 
 
-CLS = {'det2': 'vmm', '0.5 on 4': 'dream', '0.4 on 5': 'thr', 'none': 'cham'}
-LAB = {'det2': 'today’s pillars: 0.8 mm on 3 mm', '0.5 on 4': '0.5 mm on 4 mm', '0.4 on 5': '0.4 mm on 5 mm', 'none': 'no small pillars (limit)'}
+CLS = {'det2': 'vmm', '0.5 hex 4.11': 'dream', '0.5 hex 3.47': 'thr', 'CERN 0.5 sq 2.0': 'cham', 'none': 'na'}
+LAB = {'det2': 'today’s pillars: 0.8 mm on 3 mm', '0.5 hex 4.11': '0.5 mm, 4.11 mm hex (V3B c9-10)', '0.5 hex 3.47': '0.5 mm, 3.47 mm hex (V3B c3-4)',
+       'CERN 0.5 sq 2.0': '0.5 mm, 2 mm square (CERN, V3B c1-2)', 'none': 'no small pillars (limit)'}
 
 
 def gap_svg(Rs, col='p2'):
@@ -184,7 +187,7 @@ def gap_svg(Rs, col='p2'):
         f.area(band_hi, band_lo, cls, opacity=0.18, sep=False)
         f.path(pts, cls, width=2.2, dash='5 4' if lab == 'none' else None)
         for g_, e_ in pts:
-            f.mark(g_, e_, cls, r=3.2, tip=f'{LAB[lab]}, gap {num(g_)} mm\nefficiency {num(e_)} % at 10–20°\n'
+            f.mark(g_, e_, cls, r=3.2, tip=f'{LAB[lab]}, gap {num(g_)} mm\nefficiency {num(e_)} % at P2 angles\n'
                    f'time spread {num(sig_p2(g_), 0)} ns')
         if lab == 'det2':
             f.text(5.0, eff(Rs.pick('gap_scan', col, pillars='det2', gap=5.0)), 'today’s pillars', 'lab', dx=8, dy=14, halo=True)
@@ -193,46 +196,82 @@ def gap_svg(Rs, col='p2'):
     return f.done(), leg
 
 
+PATS = [('square', 2.0, '□ 2.0', 'held', 'CERN · c1-2'), ('hex', 3.0, '3.0', None, 'det2 lattice'), ('hex', 3.47, '3.47', 'held', 'c3-4'),
+        ('hex', 4.11, '4.11', 'held', 'c9-10'), ('hex', 4.5, '4.5', None, 'not tested'), ('hex', 4.91, '4.91', 'detached', 'c7-8'),
+        ('hex', 5.93, '5.93', 'detached', 'c5-6')]
+
+
 def heat_svg(Rs, gap, col='p2'):
-    diams = [0.3, 0.4, 0.5, 0.6, 0.8]
-    pitches = [2.0, 3.0, 4.0, 5.0, 6.0]
-    cw, chh, l, t = 92, 46, 92, 46
-    W, H = l + cw * len(pitches) + 12, t + chh * len(diams) + 52
-    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Efficiency for small-pillar diameter and pitch at {num(gap)} mm drift gap">',
-         f'<text class="ttl" x="8" y="18">drift gap {num(gap)} mm (σt ≈ {num(sig_p2(gap), 0)} ns)</text>']
-    vals = []
-    for d in diams:
-        for p in pitches:
-            e = eff(Rs.pick('pillar_grid', col, gap=gap, rule='const', diam=d, pitch=p))
-            vals.append(e)
-    for j, p in enumerate(pitches):
-        o.append(f'<text class="lab" x="{l + cw * j + cw / 2:.1f}" y="{t - 8}" text-anchor="middle">{num(p, 0)} mm</text>')
-    o.append(f'<text class="m" x="{l + cw * len(pitches) / 2:.1f}" y="{H - 8}" text-anchor="middle">pitch of the triangular lattice →  '
-             f'(pillars per cm²: ' + ' / '.join(num(200 / (math.sqrt(3) * p * p), 1) for p in pitches) + ')</text>')
+    diams = [0.5, 0.6, 0.8]
+    cw, chh, l, t = 84, 50, 78, 70
+    W, H = l + cw * len(PATS) + 10, t + chh * len(diams) + 40
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Efficiency for small-pillar diameter and pattern at {num(gap)} mm drift gap">',
+         '<defs><pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+         '<line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--plot)" stroke-width="2.2" opacity=".55"/></pattern></defs>',
+         f'<text class="ttl" x="8" y="18">drift gap {num(gap)} mm (σt ≈ {num(sig_p2(gap), 0)} ns at P2 angles)</text>']
+    for j, (lat, p, lab, st, note) in enumerate(PATS):
+        x = l + cw * j + cw / 2
+        o.append(f'<text class="lab b" x="{x:.1f}" y="{t - 30}" text-anchor="middle">{lab} mm</text>')
+        mark = {'held': '✓ ', 'detached': '✗ '}.get(st, '')
+        o.append(f'<text class="m" x="{x:.1f}" y="{t - 14}" text-anchor="middle" style="font-size:11px">{mark}{note}</text>')
+    o.append(f'<text class="m" x="{l + cw * len(PATS) / 2:.1f}" y="{H - 8}" text-anchor="middle">pitch [mm] (hexagonal unless □ = square) · '
+             '✓ / ✗ = mesh held / detached on the V3B_final test board</text>')
     for i, d in enumerate(diams):
         o.append(f'<text class="lab" x="{l - 10}" y="{t + chh * i + chh / 2 + 4:.1f}" text-anchor="end">Ø {num(d)} mm</text>')
-        for j, p in enumerate(pitches):
-            e = eff(Rs.pick('pillar_grid', col, gap=gap, rule='const', diam=d, pitch=p))
-            lo, hi = Rs.span('pillar_grid', col, rules=['const', 'prop'], gap=gap, diam=d, pitch=p)
+        for j, (lat, p, lab, st, note) in enumerate(PATS):
+            e = eff(Rs.pick('pillar_grid', col, gap=gap, rule='const', diam=d, pitch=p, lattice=lat))
+            lo, hi = Rs.span('pillar_grid', col, rules=['const', 'prop'], gap=gap, diam=d, pitch=p, lattice=lat)
             elo, ehi = eff(hi), eff(lo)
-            q = int(round(min(7, max(0, (e - 84) / (97 - 84) * 7))))
-            q = 7 - q    # dark = good
+            q = int(round(min(7, max(0, (97 - e) / (97 - 84) * 7))))
             txt = 'on-thr' if q < 4 else 'on-cham'
-            area = math.pi * (d / 2) ** 2 / (math.sqrt(3) / 2 * p * p) * 100
-            flag = ''
-            if abs(d - 0.8) < 1e-6 and abs(p - 3.0) < 1e-6:
-                flag = 'det2'
-            if abs(d - 0.5) < 1e-6 and abs(p - 2.0) < 1e-6:
-                flag = 'CERN det5'
+            area = Rs.pick('pillar_grid', 'area', gap=gap, rule='const', diam=d, pitch=p, lattice=lat) * 100
             x, y = l + cw * j, t + chh * i
+            tag = 'det2' if (abs(d - 0.8) < 1e-6 and abs(p - 3.0) < 1e-6) else ''
             o.append(f'<rect class="q{q}" x="{x + 1}" y="{y + 1}" width="{cw - 2}" height="{chh - 2}" rx="4" style="stroke:var(--plot)" stroke-width="2">'
-                     f'<title>Ø {num(d)} mm on {num(p, 0)} mm, gap {num(gap)} mm\nefficiency at 10–20°: {num(e)} % '
-                     f'(dead radius D/2 + 0.27 mm)\nwith the dead radius ∝ D: {num(max(elo, ehi))} %\nrange over model variants: {pm(elo, ehi)} %\n'
-                     f'pillar area {num(area, 1)} %</title></rect>')
-            o.append(f'<text class="{txt} b" x="{x + cw / 2:.1f}" y="{y + chh / 2 + (0 if flag else 5):.1f}" text-anchor="middle" style="font-size:14px">{num(e)}</text>')
-            if flag:
-                o.append(f'<text class="{txt}" x="{x + cw / 2:.1f}" y="{y + chh / 2 + 15:.1f}" text-anchor="middle" style="font-size:10.5px">{flag}</text>')
+                     f'<title>Ø {num(d)} mm drawn ({num(d + 0.05, 2)} after lamination), {"square" if lat == "square" else "hexagonal"} {num(p, 2)} mm, gap {num(gap)} mm\n'
+                     f'efficiency at P2 angles: {num(e)} % (dead ring of fixed width)\nwith the dead radius ∝ D: {num(max(elo, ehi))} %\n'
+                     f'pillar area {num(area, 1)} %' + (f'\ntest board: {st} ({note})' if st else '') + '</title></rect>')
+            if st == 'detached':
+                o.append(f'<rect fill="url(#hx)" x="{x + 1}" y="{y + 1}" width="{cw - 2}" height="{chh - 2}" rx="4" pointer-events="none"/>')
+            o.append(f'<text class="{txt} b" x="{x + cw / 2:.1f}" y="{y + chh / 2 + (0 if tag else 5):.1f}" text-anchor="middle" style="font-size:14px" pointer-events="none">{num(e)}</text>')
+            if tag:
+                o.append(f'<text class="{txt}" x="{x + cw / 2:.1f}" y="{y + chh / 2 + 15:.1f}" text-anchor="middle" style="font-size:10.5px" pointer-events="none">{tag}</text>')
     return ''.join(o) + '</svg>'
+
+
+def angle_svg():
+    """weighted P2 incidence-angle distribution (p2_kinematics reference sample)."""
+    import csv
+    if not os.path.exists(P2_CSV):
+        return None, None
+    al, w = [], []
+    for r in csv.DictReader(open(P2_CSV)):
+        al.append(float(r['alpha_deg']))
+        w.append(float(r['weight']))
+    bins = [i * 1.0 for i in range(0, 31)]
+    h = [0.0] * 30
+    for a, ww in zip(al, w):
+        k = int(a)
+        if 0 <= k < 30:
+            h[k] += ww
+    tot = sum(h)
+    h = [100 * v / tot for v in h]
+    order = sorted(range(len(al)), key=lambda i: al[i])
+    c, qs, acc = sum(w), {}, 0.0
+    for i in order:
+        acc += w[i]
+        for q in (0.05, 0.5, 0.95):
+            if q not in qs and acc >= q * c:
+                qs[q] = al[i]
+    f = Fr((0, 30), (0, max(h) * 1.15), w=460, h=230, xl='angle to the wheel normal [deg]', yl='share [%]', xt=[0, 5, 10, 15, 20, 25, 30],
+           ny=4, m=dict(r=14), aria='P2 signal-electron incidence angle on the wheels, weighted, median 13 degrees')
+    for k, v in enumerate(h):
+        if v > 0:
+            f.add(f'<rect class="f-dream" x="{f.X(k) + 1:.1f}" y="{f.Y(v):.1f}" width="{f.X(1) - f.X(0) - 2:.1f}" height="{f.Y(0) - f.Y(v):.1f}" rx="2">'
+                  f'<title>{k}–{k + 1}°: {num(v, 1)} %</title></rect>')
+    f.vline(qs[0.5], 'fg', '4 3')
+    f.text(qs[0.5], max(h) * 1.08, f'median {num(qs[0.5], 0)}°', 'lab', 'start', dx=4)
+    return f.done(), qs
 
 
 def mesh_svg(Rs, R):
@@ -250,16 +289,16 @@ def mesh_svg(Rs, R):
             f.ebar(dv, dy, r.get('err', 0.6) * 1.4, 'fg', 1.2)
             f.mark(dv, dy, 'fg', 's', 4, hollow=True, tip=f'bench data, 24 Nov, mesh {r["vm"]} V\nlost at a fixed VMM-like threshold: '
                    f'{num(r["fixed"])} % (430 V: {num(al["fixed"])} %)')
-    for lab, cls in [('det2', 'vmm'), ('0.5 on 4, 4.4 mm', 'dream'), ('0.5 on 4, 6 mm', 'thr')]:
+    for lab, cls in [('det2', 'vmm'), ('0.5 hex 4.11, 4.4 mm', 'dream'), ('0.5 hex 4.11, 6 mm', 'thr')]:
         rows = [r for r in Rs.rows('mesh') if r['design'] == lab and r['k'] == 0.041]
         base = [r for r in rows if r['dv'] == 0][0]['p2']
         pts = sorted((r['dv'], -100 * (r['p2'] - base)) for r in rows)
         f.path(pts, cls, 2.2)
         for x_, y_ in pts:
             f.mark(x_, y_, cls, r=3.2, tip=f'model, {lab}\nmesh {x_:+d} V: {num(y_, 1)} points (P2 angles)')
-        f.text(pts[-1][0], pts[-1][1], {'det2': 'det2 board', '0.5 on 4, 4.4 mm': '0.5 on 4 mm', '0.5 on 4, 6 mm': '0.5 on 4, 6 mm gap'}[lab],
+        f.text(pts[-1][0], pts[-1][1], {'det2': 'det2 board', '0.5 hex 4.11, 4.4 mm': '0.5 on 4.11 mm', '0.5 hex 4.11, 6 mm': '+ 6 mm gap'}[lab],
                'lab', dx=6, dy=4, halo=True)
-    leg = legend(key('vmm', label='model, today’s board'), key('dream', label='model, 0.5 mm on 4 mm, 4.4 mm gap'),
+    leg = legend(key('vmm', label='model, today’s board'), key('dream', label='model, 0.5 mm on 4.11 mm, 4.4 mm gap'),
                  key('thr', label='model, same with 6 mm gap'), key('fg', 's', hollow=True, label='bench data (det2, fixed threshold)'))
     return f.done(), leg
 
@@ -317,14 +356,14 @@ def thr_svg(Rs):
     marks = [(0.86, 'Samtec 2 m → 0.5 m'), (0.80, 'noise rate 10 Hz → 1 kHz'), (0.70, '10 kHz'), (0.5, 'noise σ halved')]
     for i, (x_, lab) in enumerate(marks):
         f.vline(x_, 'muted', '3 3')
-        f.add(f'<text class="m halo" x="{f.X(x_) + 4:.1f}" y="{f.Y(84.8 + 1.1 * (3 - i)):.1f}">{esc(lab)}</text>')
-    for lab, cls, txt in [('det2', 'vmm', 'today’s board'), ('0.5 on 4, 6 mm', 'dream', 'new board, 6 mm gap')]:
+        f.add(f'<text class="m halo" x="{f.X(x_) + 4:.1f}" y="{f.Y([93.7, 92.8, 93.7, 92.8][i]):.1f}">{esc(lab)}</text>')
+    for lab, cls, txt in [('det2', 'vmm', 'today’s board'), ('0.5 hex 4.11, 6 mm', 'dream', 'new board, 6 mm gap')]:
         pts = sorted((r['scale'], eff(r['p2'])) for r in Rs.rows('threshold') if r['design'] == lab)
         f.path(pts, cls, 2.2)
         for x_, y_ in pts:
             f.mark(x_, y_, cls, r=3.3, tip=f'{txt}\nthreshold × {num(x_, 2)}: {num(y_)} % (P2 angles, bad channels fixed)')
         f.text(pts[-1][0], pts[-1][1], txt, 'lab', dx=6, dy=4, halo=True)
-    leg = legend(key('vmm', label='today’s board (det2)'), key('dream', label='0.5 mm pillars on 4 mm, 6 mm gap'))
+    leg = legend(key('vmm', label='today’s board (det2)'), key('dream', label='0.5 mm pillars on 4.11 mm, 6 mm gap'))
     return f.done(), leg
 
 
@@ -355,28 +394,36 @@ def body(Rs):
     g44 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='det2', gap=4.4)) for v in vv]
     g60 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='det2', gap=6.0)) for v in vv]
     g80 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='det2', gap=8.0)) for v in vv]
-    n44 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 on 4', gap=4.4)) for v in vv]
-    n60 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 on 4', gap=6.0)) for v in vv]
-    n80 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 on 4', gap=8.0)) for v in vv]
+    n44 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 hex 4.11', gap=4.4)) for v in vv]
+    n60 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 hex 4.11', gap=6.0)) for v in vv]
+    n80 = [eff(Rs.pick('gap_scan', 'p2', v, pillars='0.5 hex 4.11', gap=8.0)) for v in vv]
     gc = A['gap_classes']
     # pillar numbers at 4.4 mm (P2 angles, const rule; ranges incl. prop)
-    def pil(d, p, gap=4.4):
-        lo, hi = Rs.span('pillar_grid', 'p2', rules=['const', 'prop'], gap=gap, diam=d, pitch=p)
+    asvg, aq = angle_svg()
+    od = [100 * (Rs.R['design_' + v]['orient']['random'] - Rs.R['design_' + v]['orient']['row']) for v in vv]
+    on = [100 * (Rs.R['design_' + v]['orient_v3b']['random'] - Rs.R['design_' + v]['orient_v3b']['row']) for v in vv]
+    orient_d, orient_n = (min(od), max(od)), (min(on), max(on))
+
+    def diff(a, b):
+        return (a[0] - b[0], a[1] - b[1])
+
+    def pil(d, p, gap=4.4, lat='hex'):
+        lo, hi = Rs.span('pillar_grid', 'p2', rules=['const', 'prop'], gap=gap, diam=d, pitch=p, lattice=lat)
         return eff(hi), eff(lo)
     # mesh
     m10 = [100 * (Rs.pick('mesh', 'p2', v, design='det2', dv=0, k=k) - Rs.pick('mesh', 'p2', v, design='det2', dv=10, k=k)) for v in vv for k in (0.033, 0.041)]
-    m10n = [100 * (Rs.pick('mesh', 'p2', v, design='0.5 on 4, 6 mm', dv=0, k=0.041) - Rs.pick('mesh', 'p2', v, design='0.5 on 4, 6 mm', dv=10, k=0.041)) for v in vv]
+    m10n = [100 * (Rs.pick('mesh', 'p2', v, design=NEWD, dv=0, k=0.041) - Rs.pick('mesh', 'p2', v, design=NEWD, dv=10, k=0.041)) for v in vv]
     uni = [100 * (Rs.pick('uniformity', 'p2', v, design='det2', lnG_scale=1.0) - Rs.pick('uniformity', 'p2', v, design='det2', lnG_scale=0.0)) for v in vv]
-    unin = [100 * (Rs.pick('uniformity', 'p2', v, design='0.5 on 4, 6 mm', lnG_scale=1.0) - Rs.pick('uniformity', 'p2', v, design='0.5 on 4, 6 mm', lnG_scale=0.0)) for v in vv]
+    unin = [100 * (Rs.pick('uniformity', 'p2', v, design=NEWD, lnG_scale=1.0) - Rs.pick('uniformity', 'p2', v, design=NEWD, lnG_scale=0.0)) for v in vv]
     own = A['own_vs_common']
     # threshold
     def thr_gain(design, s):
         return [100 * (Rs.pick('threshold', 'p2', v, design=design, scale=1.0) - Rs.pick('threshold', 'p2', v, design=design, scale=s)) for v in vv]
     t75 = thr_gain('det2', 0.7) + thr_gain('det2', 0.8)
-    t75n = thr_gain('0.5 on 4, 6 mm', 0.7) + thr_gain('0.5 on 4, 6 mm', 0.8)
+    t75n = thr_gain(NEWD, 0.7) + thr_gain(NEWD, 0.8)
     t50 = thr_gain('det2', 0.5)
-    t50n = thr_gain('0.5 on 4, 6 mm', 0.5)
-    ion = [100 * (Rs.pick('ionisation', 'p2', v, design='0.5 on 4, 6 mm', ion=1.0) - Rs.pick('ionisation', 'p2', v, design='0.5 on 4, 6 mm', ion=1.15)) for v in vv]
+    t50n = thr_gain(NEWD, 0.5)
+    ion = [100 * (Rs.pick('ionisation', 'p2', v, design=NEWD, ion=1.0) - Rs.pick('ionisation', 'p2', v, design=NEWD, ion=1.15)) for v in vv]
     iond = [100 * (Rs.pick('ionisation', 'p2', v, design='det2', ion=1.0) - Rs.pick('ionisation', 'p2', v, design='det2', ion=1.15)) for v in vv]
     dsvg, dfit = drift_svg(R)
     xs = {(r['lab'].strip() if isinstance(r.get('lab'), str) else ''): r for r in R['vmm_side']['x_summary'] if r.get('chamber') == 'P2_MID'}
@@ -387,8 +434,11 @@ def body(Rs):
 <div class="status"><b>Status 29 Nov 2026.</b> Built on the det2 audits of 27–29 Nov (VMM stand against DREAM bench, pillar lattice,
 deformation). Every number is either measured (marked <i>data</i>) or comes from a charge model fitted to det2's bench data and
 checked on det5 (marked <i>model</i>; method and checks in the folded sections). Efficiency = share of tagged muons with a VMM hit
-in the chamber (the stand's definition). "P2 angles" = 10–20° incidence, the range a kinematics model of the P2 backward
-electrons gives for the wheels (a model; the real field map is still missing).</div>
+in the chamber (the stand's definition). "P2 angles" = the incidence of the P2 signal electrons on the wheels: weighted
+sample of the kinematics study of 29 Nov (collaboration field map P2_calc_V2_07T at B_85, wheels at −2.7 / −3.0 / −3.3 m):
+median {num(aq[0.5], 0)}°, 5–95 % {num(aq[0.05], 0)}–{num(aq[0.95], 0)}°, radial. Small pillars: 0.5 mm is the smallest the shop makes,
+and on the V3B_final test board the mesh detached on the 4.91 and 5.93 mm patterns: only patterns up to 4.11 mm are
+counted as feasible.</div>
 
 <section class="sec" id="answer"><p class="kicker">The short answer</p>
 <h2>Today 86 %; about 90 % with what we have; 94–96 % needs a new board</h2>
@@ -396,7 +446,7 @@ electrons gives for the wheels (a model; the real field map is still missing).</
   <div class="kpi"><div class="bar f-vmm" style="background:var(--vmm)"></div><div class="big">86.2<small> %</small></div><div class="lbl">det2 on the VMM stand today (<i>data</i>, 49,482 muons)</div></div>
   <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*r_fix)}<small> %</small></div><div class="lbl">same board, six bad VMM channels fixed and a wider time window</div></div>
   <div class="kpi"><div class="bar" style="background:var(--dream)"></div><div class="big">{pm(*r_mesh)}<small> %</small></div><div class="lbl">+ 10 V on the mesh, if the board holds it without sparking</div></div>
-  <div class="kpi"><div class="bar" style="background:var(--thr)"></div><div class="big">{pm(*p_gap)}<small> %</small></div><div class="lbl">new board (pillars 0.5 mm on 4 mm) + 6 mm drift gap, with the steps above, at P2 angles; time spread 22 → {num(sig_p2(6.0), 0)} ns</div></div>
+  <div class="kpi"><div class="bar" style="background:var(--thr)"></div><div class="big">{pm(*p_gap)}<small> %</small></div><div class="lbl">new board (0.5 mm pillars on the 4.11 mm pattern that held) + 6 mm drift gap, with the steps above, at P2 angles; time spread 22 → {num(sig_p2(6.0), 0)} ns</div></div>
   <div class="kpi"><div class="bar" style="background:var(--na)"></div><div class="big">≈ {num(max(fl) - 0.0, 0)}<small> %</small></div><div class="lbl">ceiling with what we know: a 2 % "no signal at all" floor of unknown origin + 1.3 points on the VMM side</div></div>
 </div>
 <div class="take"><b>Main point.</b> The VMM is not the main limit. Of the 13.8 points det2 loses on the stand, about 11 are
@@ -408,10 +458,11 @@ VMM threshold stops mattering: on a good board, lowering it by 25 % is worth les
 {pm(min(g80), max(g80))} % at 8 mm (P2 angles), for about +5 ns of time spread per mm (σt ≈ 0.17 × drift time). On a board
 with better pillars the gain flattens out beyond 5–6 mm ({pm(min(n44), max(n44))} → {pm(min(n60), max(n60))} → {pm(min(n80), max(n80))} %).
 det2 shows the trend itself (<i>data</i>): its own 3.7 / 4.4 / 5.3 / 7.1 mm zones lose {num(gc[0]["vmm"])} / {num(gc[1]["vmm"])} / {num(gc[2]["vmm"])} / {num(gc[3]["vmm"])} % at the VMM-like threshold.</li>
-<li><b>Small pillars</b> — pitch matters more than diameter. Today's 0.8 mm on 3 mm: {pm(*pil(0.8, 3.0))} %. 0.8 mm on 4 mm:
-{pm(*pil(0.8, 4.0))} %; 0.5 mm on 4 mm: {pm(*pil(0.5, 4.0))} %; 0.4 mm on 5 mm: {pm(*pil(0.4, 5.0))} % (4.4 mm gap, P2 angles).
-Dense small pillars are a trap: 0.5 mm on 2 mm is {pm(*pil(0.5, 2.0))} %, no better than today. Each pillar kills the charge
-within ~0.7 mm of its centre and weakens it out to ~1 mm, whatever its drawn size.</li>
+<li><b>Small pillars</b> — within what can be built (≥ 0.5 mm, mesh held up to a 4.11 mm pitch), the sparsest pattern that held
+is the best: 0.5 mm on 4.11 mm gives {pm(*pil(0.5, 4.11))} % against {pm(*pil(0.8, 3.0))} % for today's 0.8 mm on 3 mm and
+{pm(*pil(0.5, 3.47))} % for 0.5 mm on 3.47 mm (4.4 mm gap, P2 angles). The dense CERN grid (0.5 mm on 2 mm square) is
+{pm(*pil(0.5, 2.0, lat='square'))} %. The patterns that detached would have added only {pm(*diff(pil(0.5, 5.93), pil(0.5, 4.11)))} points more,
+so the mechanical limit costs little. Each pillar kills the charge within ~0.6–0.7 mm of its centre and weakens it out to ~1 mm.</li>
 <li><b>Mesh voltage and planarity</b> — +10 V on today's board is worth {pm(min(m10), max(m10))} points; a perfectly uniform gain
 at the same average only {pm(min(uni), max(uni))} (<i>data</i>: {num(own["common"] - own["own"])}). Planarity matters because it
 decides how far the voltage can go (sparks start where the amplification gap is thinnest) and because thin drift-gap spots lose
@@ -446,12 +497,21 @@ control. Details: <a href="{LINK_AUDIT}">the 29 Nov audit page</a> (CERN login),
 <section class="sec" id="roadmap"><p class="kicker">2 · The roadmap</p>
 <h2>From 86 % to about 95 %, step by step</h2>
 {chart(roadmap_svg(Rs), 'Each row keeps the steps above it. Bars: the cosmic-stand angle mix (what the stand will measure). Diamonds: '
-           'P2 angles, 10–20°. Thin line: range over the two model variants and the two pillar-scaling rules. Grey numbers: time spread '
-           'at 10–20° (σt ≈ 0.17 × drift time, measured on det2). The first row is measured; the others are the model, read out with '
+           'P2 signal electrons (median 13°). Thin line: range over the two model variants and the two pillar-scaling rules. Grey numbers: time spread '
+           'at P2 angles (σt ≈ 0.17 × drift time, measured on det2). The first row is measured; the others are the model, read out with '
            'the stand\'s own per-channel thresholds.')}
 <p>Two things the roadmap makes plain. First, the steps that need no new hardware (bad channels, time window, a few more volts)
 bring the stand to about {num(r_mesh[1], 0)} %. Second, the board is what moves the needle: the pillar layout and the drift gap
 together are worth 5–6 points, more than everything on the VMM side combined.</p>
+<div class="two"><div>{chart(asvg, f'Incidence angle of the P2 signal electrons on the BASKET wheels (elastic e-p, 140–150°, weighted; '
+    f'p2_kinematics reference sample, map P2_calc_V2_07T at B_85). Median {num(aq[0.5], 1)}°, 5–95 % {num(aq[0.05], 1)}–{num(aq[0.95], 1)}°. '
+    'Almost purely radial: ~17° on the inner occupied radii, 6–10° at the outer edge.')}</div>
+<div><p><b>Which angles.</b> The stand measures cosmic muons from 0 to ~25° (a quarter of them below 6°). The P2 signal electrons
+come in at {num(aq[0.05], 0)}–{num(aq[0.95], 0)}°, almost never at normal incidence, so their track footprint on the mesh is
+gap × tan α ≈ 0.7–1.4 mm: they rarely lose all their charge on one pillar. Every "P2" number on this page simulates tracks with that
+weighted distribution, radial at a random orientation to the pillar lattice (taking the radial direction along a lattice row
+instead changes the loss by {num(max(abs(x) for x in orient_d + orient_n), 2)} point at most). That is why the P2 numbers are 1–2 points better
+than the stand's on today's board and nearly the same on a good one.</p></div></div>
 <p>The model has a floor of about 3 % lost even with no small pillars and a thick gap: 2 % of the bench tracks give no signal
 at all, far from any pillar and at every angle, and nothing in the physics of a 4 mm argon gap explains that (the chance of a
 track with no ionisation cluster is 10⁻⁵). Whether this is the chamber or the bench's reference tracking is the most useful open
@@ -466,8 +526,8 @@ question for the ceiling (test list, section 7).</p>
 <section class="sec" id="gap"><p class="kicker">3 · Lever: the drift gap</p>
 <h2>+1 mm of gap removes about a third of the lost muons and costs ~5 ns</h2>
 <div class="two wide-left">
-<div>{chart(gsvg, 'Model, P2 angles (10–20°), VMM thresholds of the stand, bad channels fixed. Grey numbers under the axis: time spread '
-            'σt at 10–20° for that gap. The drift field is held at det2\'s operating point (the drift voltage grows with the gap). '
+<div>{chart(gsvg, 'Model, P2 angles (median 13°), VMM thresholds of the stand, bad channels fixed. Grey numbers under the axis: time spread '
+            'σt at P2 angles for that gap. The drift field is held at det2\'s operating point (the drift voltage grows with the gap). '
             'Shaded: the two model variants.', gleg)}</div>
 <div>
 <p>A thicker drift gap does three things: more primary electrons (the signal grows ~in proportion), a longer track footprint
@@ -488,34 +548,38 @@ bulk, has a 6.0–6.75 mm gap by accident (all drawings say 4 mm) and is the cha
     # ---------------- pillars
     o.append(f"""
 <section class="sec" id="pillars"><p class="kicker">4 · Lever: the small pillars</p>
-<h2>Go sparser before going thinner</h2>
-<div class="grid3">
+<h2>Within what holds the mesh: the sparsest pattern that held, 0.5 mm on 4.11 mm</h2>
+<div class="grid3" style="grid-template-columns:1fr; max-width:900px">
 <figure><div class="chart">{heat_svg(Rs, 4.4)}</div></figure>
 <figure><div class="chart">{heat_svg(Rs, 6.0)}</div></figure>
 </div>
-<p class="muted small">Efficiency with the VMM [%] at P2 angles (10–20°), stand thresholds, bad channels fixed. Rows: drawn pillar
-diameter; columns: pitch of the triangular lattice. Darker = more muons lost. Printed: the conservative rule (dead radius = D/2 + 0.27 mm,
-the dead ring does not shrink with the pillar); hover for the optimistic rule (dead radius ∝ D) and the model range. det2 = the
-board as built (0.8 mm on the measured 3 mm lattice); CERN det5 = 0.5 mm on 2 mm.</p>
+<p class="muted small">Efficiency with the VMM [%] for the P2 signal electrons (median 13°), stand thresholds, bad channels fixed.
+Rows: drawn pillar diameter (+0.05 mm after lamination); columns: the V3B_final test patterns (all 0.5 mm there) plus det2's 3.0 mm
+lattice and an untested 4.5 mm. Hatched: the mesh detached on the test board. Darker = more muons lost. Printed: the conservative
+rule (the dead ring around a pillar keeps its width); hover for the optimistic rule (dead radius ∝ diameter) and the pillar area.</p>
 <div class="two">
 <div>
-<p><b>What the data say about one pillar.</b> On det2 a track that hits a small pillar loses on average most of its charge;
-the fitted model has every electron arriving within {num(0.4 + P_off(Rs), 2)} mm of a pillar centre lost, and a further
-~40 % gain loss over the next 0.25 mm. That is much more than the drawn 0.4 mm radius, and it is why the VMM threshold sees a
-"soft edge" out to 1 mm. With the 3 mm lattice that ring covers 40 % of the area.</p>
-<p><b>Pitch versus diameter.</b> The dead zone around a pillar is set by the field and charge near it, not only by its drawn
-size, so a thinner pillar buys less than its area suggests. Spreading the pillars out reduces the number of rings: from 3 to
-4 mm halves the number of pillars per cm² (12.8 → 7.2). At 4.4 mm gap, 0.8 mm on 4 mm ({pm(*pil(0.8, 4.0))} %) is already
-better than 0.5 mm on 3 mm ({pm(*pil(0.5, 3.0))} %).</p>
+<p><b>The constraints.</b> 0.5 mm is the smallest pillar the shop makes. The V3B_final board tested five 0.5 mm patterns, one per
+connector pair: the CERN 2 mm square grid (c1-2), and hexagonal 3.47 (c3-4), 5.93 (c5-6), 4.91 (c7-8) and 4.11 mm (c9-10). The mesh
+came off on c5-6 and c7-8, so the sparse limit lies between 4.11 and 4.91 mm. All zones but c1-2 had the same closed resist wall
+(no venting during lamination), and c3-4 and c9-10 held, so the pitch is the likely cause.</p>
+<p><b>What the data say about one pillar.</b> On det2 the fitted model has every electron arriving within
+{num(0.4 + P_off(Rs), 2)} mm of a pillar centre lost, and a further ~40 % gain loss over the next 0.25 mm: much more than the
+pillar itself (0.4–0.43 mm radius). That is why the VMM threshold sees a "soft edge" out to 1 mm, and why the number of pillars
+per cm² matters more than their size.</p>
 </div>
 <div>
-<p><b>The mechanical limit.</b> Above ~4–5 mm pitch the extra gain is 1–2 points per step at 4.4 mm gap and under 1 point at 6 mm.
-So the board only needs to hold the mesh on a 4–5 mm pitch with ≤ 0.5 mm pillars to get most of the benefit; going to 6 mm is a
-small extra. The cost to watch is the mesh: if a sparser pattern lets the mesh move by a few µm between pillars, each µm changes
-the gain by 3–4 % (measured gain curve), which is a uniformity question (section 5) and a spark question.</p>
-<p><b>Check on another chamber.</b> The model was fitted on det2 only. det5 (CERN bulk, 0.5 mm on 2 mm, 6.4 mm gap) was not used:
-it loses {num(R["model_part"]["det5"]["data"]["0.166"])} % at the VMM-like threshold on the bench, the model gives
-{pm(R["model_part"]["det5"]["prop_6.4"]["0.166"], R["model_part"]["det5"]["const_6.4"]["0.166"])} % (the two pillar rules).</p>
+<p><b>What the feasible patterns give</b> (4.4 mm gap / 6 mm gap, P2 angles): 0.5 mm on 4.11 mm {pm(*pil(0.5, 4.11))} /
+{pm(*pil(0.5, 4.11, 6.0))} %; on 3.47 mm {pm(*pil(0.5, 3.47))} / {pm(*pil(0.5, 3.47, 6.0))} %; CERN 2 mm square
+{pm(*pil(0.5, 2.0, lat='square'))} / {pm(*pil(0.5, 2.0, 6.0, 'square'))} %; today's 0.8 mm on 3 mm {pm(*pil(0.8, 3.0))} /
+{pm(*pil(0.8, 3.0, 6.0))} %. Going to 0.6 mm on 4.11 mm, if a larger pillar holds better, costs {pm(*diff(pil(0.5, 4.11), pil(0.6, 4.11)))} points.</p>
+<p><b>What the detached patterns would have bought:</b> 5.93 mm {pm(*diff(pil(0.5, 5.93), pil(0.5, 4.11)))} points over 4.11 mm at
+4.4 mm gap, {pm(*diff(pil(0.5, 5.93, 6.0), pil(0.5, 4.11, 6.0)))} at 6 mm. An untested 4.5 mm would add {pm(*diff(pil(0.5, 4.5), pil(0.5, 4.11)))}.
+So it is not worth pushing the mechanics further; holding 4.11 mm reliably over a full board is what matters. Watch the mesh
+flatness between pillars: each µm of extra sag or lift changes the gain by 3–4 % (section 5).</p>
+<p><b>Check on another chamber.</b> The model was fitted on det2 only. det5 (CERN bulk, the c1-2 pattern: 0.5 mm on a 2 mm square
+grid, 6.4 mm gap) was not used: it loses {num(R["model_part"]["det5"]["data"]["0.166"])} % at the VMM-like threshold on the bench,
+the model gives {pm(R["model_part"]["det5"]["prop_6.4"]["0.166"], R["model_part"]["det5"]["const_6.4"]["0.166"])} % (the two pillar rules).</p>
 </div></div>
 </section>
 """)
@@ -603,8 +667,9 @@ water, charging). Hygrometer on the exhaust and a run after a long flush would s
 <ul>
 <li><b>Microscope on a det1–det4 board</b>: the real pillar diameter on the 3 mm lattice (the model assumes the drawn 0.8 mm). It
 decides between the two pillar-scaling rules (spread of the pillar map above).</li>
-<li><b>A test board with pillar zones</b> (e.g. 0.8/3, 0.5/4, 0.4/5 mm on one board) on the cosmic bench: the shadow per zone
-measures the dead radius against diameter directly, and Fe55 maps measure the mesh flatness between pillars.</li>
+<li><b>The V3B_final board itself on the cosmic bench</b> (once bulked on a working chamber, or a full board with the 4.11 mm
+pattern): five patterns on one board, so the shadow per zone measures the dead radius against the pattern directly and picks the
+pillar-scaling rule; Fe55 maps per zone measure how flat the mesh is between pillars at 3.47 and 4.11 mm.</li>
 <li><b>det5 on the stand at det2's signal</b>: det5 already has a 6–6.75 mm gap but ran at half det2's VMM signal (x = 0.35); at a
 higher mesh voltage it is the direct test of the thick-gap prediction (model: {pm(*p_gap)} % needs both gap and pillars).</li>
 </ul>
@@ -619,8 +684,8 @@ whether halving σ (+{pm(min(t50), max(t50))} points on today's board) is possib
 </ul>
 </div></div>
 <p>Signal electrons: P2's 155 MeV electrons sit on the relativistic plateau and ionise ~15 % more than cosmic muons (~+{pm(min(iond), max(iond))}
-points on today's board, +{pm(min(ion), max(ion))} on a good one), and they arrive at 10–20°, where the pillar shadow is already weaker than
-for the vertical cosmics. Both help; neither is in the stand numbers.</p>
+points on today's board, +{pm(min(ion), max(ion))} on a good one). The P2 angles are already in every "P2" number above; they are
+gentler on the pillars than the near-vertical part of the cosmics. The ionisation gain is in none of the numbers.</p>
 </section>
 """)
     o.append(details(Rs))
@@ -679,7 +744,8 @@ def details(Rs):
 <p>Every det2 stand muon (gain ≤ 6, good channels, {R["stand_t"]["n"]:,} muons) carries its channel's threshold in units of det2's
 median signal (median {num(R["stand_t"]["median"], 3)}, 16–84 %: {num(R["stand_t"]["q16"], 3)}–{num(R["stand_t"]["q84"], 3)}). A design is
 scored by the share of simulated tracks below those thresholds, per angle class, weighted like the stand muons (all angles, or only
-10–20° for "P2 angles"). The DREAM "distant" class (0.9 point: a pad above threshold elsewhere in the event) is subtracted and the
+for the stand's angle mix; for "P2 angles" the simulated tracks take their angles from the weighted P2 kinematics sample, radial
+at a random orientation to the pillar lattice, against the thresholds of all stand muons). The DREAM "distant" class (0.9 point: a pad above threshold elsewhere in the event) is subtracted and the
 big pillars (0.5 point) added. The model gives det2 a little less than the audit's data-driven prediction (11.30 %); that
 difference ({num(100 * Rs.P["offset"], 2)} points, variant {Rs.vars[0]}) is added to every design. The stand total adds the VMM terms of the
 audit: today 1.1 (pads) + 0.12 + 0.11 + 0.5 + 0.7; "fixed" = 0.2 + 0.12 + 0.11 + 0.2 + 0.7.</p>
@@ -724,6 +790,7 @@ def page(Rs):
 <style>{ap.css()}
   .kpi .bar {{ height: 4px; border-radius: 2px; margin-bottom: .45rem; }}
   .note-body ol li {{ margin-bottom: .45rem; }}
+  .f-na {{ fill: var(--na); }}
   details {{ margin: .6rem 0; }} details summary {{ cursor: pointer; font-weight: 600; }}
 </style>
 </head>
