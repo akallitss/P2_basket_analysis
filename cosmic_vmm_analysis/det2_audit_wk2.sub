@@ -1,0 +1,11 @@
+# det2 audit, wk2 threshold scan (runs 181-230): one job per run. condor_submit det2_audit_wk2.sub  (from ~/wk2_det2_audit)
+executable     = det2_audit_wk2_job.sh
+arguments      = $(run)
+output         = logs/nt.$(run).out
+error          = logs/nt.$(run).err
+log            = logs/nt.$(ClusterId).log
+request_cpus   = 1
+request_memory = 4000
++JobFlavour    = "workday"
+getenv         = False
+queue run from runs.txt
