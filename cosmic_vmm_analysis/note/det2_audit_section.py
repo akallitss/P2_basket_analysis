@@ -9,7 +9,7 @@ Reads breakdown/results.json (+ results_det5.json) of det2_audit_breakdown.py an
     "threshold at 11 % of the signal" are superseded; the sections themselves are left as they were),
   * a new section before "Open points" (which, with References, moves one number up) with the budget, the comparison
     by angle and the link to the full page,
-  * a rewritten first open point about P2_MID.
+  * a rewritten open point about P2_MID and about "the no-signal muons", and the note's `updated` date.
 The full explanation is the separate page 2026-11-29-det2-with-vmm-and-with-dream-where-the-missed-muons-go.html.
 
 Usage: det2_audit_section.py RESULTS_DIR --note NOTE_HTML [--out FRAGMENT.html]
@@ -129,20 +129,28 @@ OPEN = ("<li><b>P2_MID's silent share</b>: accounted for with det2's DREAM data 
         "chips 8-13 (a 10-minute pulser run with neighbour read-out), VMM 10 channels 29 / 43 / 59 / 60 / 62, and the "
         "frame-phase dependence of P2_IN chip 6.</li>")
 
+OPEN3 = ("<li><b>The no-signal muons</b> (8-10 points of P2_MID): answered in section 11. DREAM records them on det2: they "
+         "are the low-amplitude tail of its spectrum (pillar soft edge and low charge tail) below the VMM threshold.</li>")
+
 
 def insert_html(doc, frag):
-    doc = re.sub(r'\n?<!-- det2audit:(begin|top|c6|c8) -->.*?<!-- det2audit:(end|topend|c6end|c8end) -->\n?', '\n', doc, flags=re.S)
+    # remove a previous insertion exactly (re-running reproduces the same file)
+    doc = re.sub(r'\n<!-- det2audit:(c6|c8) -->.*?<!-- det2audit:(c6end|c8end) -->', '', doc, flags=re.S)
+    doc = re.sub(r'<!-- det2audit:(begin|top) -->.*?<!-- det2audit:(end|topend) -->\n', '', doc, flags=re.S)
     if '<!-- det2audit:open -->' not in doc:
         doc = doc.replace('<h2>12. References</h2>', '<h2>13. References</h2>').replace(
             '<h2>11. Open points</h2>', '<h2>12. Open points</h2>')
         doc = re.sub(r"(<!-- swap:open2 -->)?<li><b>P2_MID's extra silent share</b>.*?</li>", '<!-- det2audit:open -->' + OPEN, doc,
                      count=1, flags=re.S)
+    doc = re.sub(r'(<!-- det2audit:open3 -->)?<li><b>The no-signal muons</b>.*?</li>', lambda m: '<!-- det2audit:open3 -->' + OPEN3,
+                 doc, count=1, flags=re.S)
+    doc = re.sub(r'<meta name="updated" content="[0-9-]+">', '<meta name="updated" content="2026-11-29">', doc, count=1)
     i = doc.index('<h2>12. Open points</h2>')
     doc = doc[:i] + '<!-- det2audit:begin -->\n' + frag + '\n<!-- det2audit:end -->\n' + doc[i:]
     for head, mark, txt in (('<h2>6. So where does the inefficiency arise?</h2>', 'c6', CORR6),
                             ('<h2>8. Checking that nothing is mixed up: four tests</h2>', 'c8', CORR8)):
         j = doc.index(head) + len(head)
-        doc = doc[:j] + f'\n<!-- det2audit:{mark} -->\n' + txt + f'\n<!-- det2audit:{mark}end -->\n' + doc[j:]
+        doc = doc[:j] + f'\n<!-- det2audit:{mark} -->\n' + txt + f'\n<!-- det2audit:{mark}end -->' + doc[j:]
     j = doc.index('<p class="faint">Data: lab cosmic stand')
     return doc[:j] + '<!-- det2audit:top -->\n' + UPDATE + '\n<!-- det2audit:topend -->\n' + doc[j:]
 
