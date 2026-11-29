@@ -215,6 +215,8 @@ muons.
 
 ## 9. Open points and the measurements that would close them
 
+How to do each of these (configurations, scripts, expected outcome): `HANDOFF_det2_vmm_audit_20261129.md` section 2.
+
 1. **pdo pedestal of chips 8-13** (dominant systematic, 1 point per 3 ADC): a 10-minute run with neighbour read-out
    and the test pulse on every third channel, as `pulsercheck` did for chips 2-3 on 16 Nov. No HV needed.
 2. **State of the chamber**: the bench itself moved by 2.5 points at the VMM threshold between 24 and 25 Nov. A DREAM
