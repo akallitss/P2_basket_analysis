@@ -161,3 +161,41 @@ gain-map or position-dependent efficiency study.
 - Do not re-read `decoded_root` for a pulse-shape question: stage 43 writes every hit and track-near
   waveform of a run once (`43_deformation/wf_table.pkl`, `wf.npy`); `p2_deform.load(run_key)` returns it
   with the shape features.
+
+## 8. VMM stand against the DREAM bench (audit of 29 Nov 2026)
+
+Source: `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`. Read it before any statement of the kind
+"the VMM loses x % that is not explained".
+
+- Before calling a silent share of the stand unexplained, cut the chamber's own DREAM spectrum at the VMM threshold:
+  `cosmic_bench_analysis/59_vmm_threshold_emulation.py` (per-track largest-pad amplitude, hit or not) and
+  `cosmic_vmm_analysis/det2_audit_breakdown.py` (prediction per stand muon). det2 at P2_MID: 13.8 % silent =
+  4.1 chamber + 7.2 threshold tail + 1.1 pads + 0.7 dead time / chain / window + 0.7 not attributed.
+- The pdo pedestal is NOT 40 ADC and the threshold is not 1.07 x dist_mV above it. Use the measured edge of each
+  channel's noise spike and pedestal = lever pedestal - 4.5 ADC (range 1-8) from `calib/x_channels.csv`
+  (`det2_audit_calib_*.py`), and carry the range: 3 ADC of pedestal is 1 point of silent. P2_MID threshold = 0.17 of
+  the median recorded muon signal at gain 3 / 4.5 / 6 (0.14-0.19), 0.25-0.29 at gain 9. Until a pulser-triggered
+  pedestal run exists for the chips in question, say so next to every number that depends on it.
+- Compare pulse heights of two electronics, two stands or two days only in units of the LOCAL median signal (DREAM
+  gain map, median of found muons within 14 mm of the pad; det2 varies by 33 % rms over connectors 3-5) and re-weighted
+  to the same track angles. Raw spectra of differently illuminated pads do not have the same shape, and a fit of
+  scale + pedestal + missing fraction on them returns a missing fraction that is not there.
+- A test made at one threshold does not transfer to another. "Silent is flat in angle, so it is not the pillars" was
+  true at DREAM's threshold and false at the VMM's: at 17 % of the signal the pillar ring out to 1 mm (3 mm lattice)
+  carries half of the tail and hardly fades with angle.
+- Per-channel thresholds and per-pad gains are noisy (pedestal +-5-8 ADC per channel, gain map +-10 %, predicted pad
+  = true pad for two thirds of the muons). A fit of the silent share against the predicted loss per pad or per channel
+  returns a flattened slope and a constant that is too large. Quote the mean difference, with the reference day.
+- The chamber is not the same every day: at identical voltages det2 lost 2 points more at any threshold on 25 Nov than
+  on 24 Nov. Always name the DREAM run used as reference; a difference below ~2.5 points between stand and bench is
+  not a measurement of the electronics.
+- The scintillator logic channels (VMM 0: 0:40 = coincidence of 0:41, 0:44, 0:45) are an asynchronous test pulse:
+  P(single recorded | coincidence recorded) measures the hit loss of the chain at random clock phase
+  (`det2_audit_scint_pairs.py`: 0.11 % per hit). Use it before suspecting the read-out.
+- Stand bookkeeping: `bscan_hvon10/50` configurations put 19-50 % of P2_MID muons in "far" (do not use their found
+  share); VMM 9 ch 19-63 were blind before the `sl 1` bit of 13 Nov; VMM 10 ch 29, 43, 59, 60, 62 (and 11:48) are bad
+  on the read-out side (same with det5); a channel with one noise hit per chunk counts as live.
+- Do not re-read the pcapng files for a per-muon question on runs 181-230, 268-388 or 391-406: the tables of
+  `det2_audit_ntuple.py` exist (`.../Analysis/det2/vmm_stand_audit_20261129/ntuple|wk2/ntuple|det5/ntuple`,
+  `det2_audit_lib.load`). New runs: one HTCondor job per run (`det2_audit_ntuple_job.sh`); a job that dies on
+  "No such file" for a file that exists on EOS is a transient, resubmit it.
