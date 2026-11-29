@@ -12,6 +12,10 @@
 > 6-7 mm ridge along the left side); the pillar shadow, the lost muons, the amplitude and the time spread
 > follow it. Numbers below are chamber averages over that. New stages 43-49.
 
+> **det2 on the VMM stand (29 Nov).** `cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md`: the bench data
+> of det2 cut at the VMM threshold (stage 59) account for the stand's 13.8 % silent muons; at a threshold of 17 % of
+> the signal the loss is 11.3 % against 4.1 % at DREAM's own, and 25 Nov loses 2 points more than 24 Nov at any threshold.
+
 **Start here.** This supersedes the morning handoff (`HANDOFF_det2_efficiency_20261127.md` on `main`) for the
 analysis. It also absorbs the running notes in `HANDOFF_det2_cluster_align_pillar_20261127.md` (same branch, more
 detail per study). Bench/hardware state (§7) is unchanged since the morning.
