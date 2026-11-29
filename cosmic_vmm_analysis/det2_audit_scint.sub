@@ -1,0 +1,10 @@
+executable     = det2_scint_job.sh
+arguments      = $(run)
+output         = logs/sp.$(run).out
+error          = logs/sp.$(run).err
+log            = logs/sp.$(ClusterId).log
+request_cpus   = 1
+request_memory = 4000
++JobFlavour    = "longlunch"
+getenv         = False
+queue run from runs.txt
