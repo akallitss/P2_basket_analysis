@@ -3,6 +3,16 @@
 Read `AUDIT_det2_vmm_missed_muons_20261129.md` first (same folder): question, answer, numbers, limits. This file is
 only where things are and how to continue. Rules distilled from it: repo `CLAUDE.md` section 8.
 
+> **29 Nov afternoon (session "det2 inefficiency study", continued):** open point 1 is done. The pdo pedestal of all
+> chips was measured on the stand (pulser, neighbour read-out; scripts `~/trim_work/pedestal_20261129.sh` +
+> `pedestal_retry_20261129.sh`, copies in `analysis_local/pedestal_20261129/`; analysis `det2_audit_pedestal_run.py`,
+> products `.../vmm_stand_audit_20261129/pedestal/`). Lever - direct = +1.1 ADC on VMM 8-13 (not 4.5): threshold
+> x = 0.140, budget 4.1 / 6.2 / 1.1 / 0.7 / **1.6 not attributed**; det5 control +2.6 on connector 5. The breakdown and
+> det5 control use the measured pedestals by default now (old results: `breakdown_lever_before_pedestal_20261129/`).
+> Every test of the stand has a card (`note/stand_tests.py`) on the det2 page (section 7) and in the stand note
+> ("Every test at a glance"). See AUDIT banner and section 11. Next: which state of det2 is usual (point 2), and the
+> MID-OUT HV-channel swap to separate position from chamber for the ~2-point leftover.
+
 ## 0. State
 
 | what | where | state |
@@ -44,7 +54,7 @@ The calibration (`det2_audit_calib_*.py`) and the threshold-scan tables (`det2_a
 
 ## 2. Next steps, in order (what, why, how)
 
-1. **Pedestal run for VMM 8-13** — the dominant uncertainty of the whole budget (the "not attributed" 0.7 points moves
+1. **(DONE 29 Nov, see banner) Pedestal run for VMM 8-13** — the dominant uncertainty of the whole budget (the "not attributed" 0.7 points moves
    by 1 point per 3 ADC; range now -0.4 … +1.8).
    - What: a ~10-minute run with neighbour read-out on and the test pulse on every third channel of chips 8-13, at
      two or three pulse amplitudes, LV on, **HV off** (no chamber signal is needed; the pedestal belongs to the chip,
