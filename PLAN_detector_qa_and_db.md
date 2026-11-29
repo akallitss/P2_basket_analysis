@@ -1,5 +1,7 @@
 # Plan — standard detector QA on the DREAM cosmic bench, and a detector database / dashboard
 
+> Handoff for the next session: `HANDOFF_std_qa_detector_db_20261129.md`.
+
 Written 2026-11-29. Status of each item at the bottom (§7). Questions for Alexandra in §6.
 
 Goal: every P2 chamber that comes out of the bulk lab (det1-det5 so far, 18 production chambers next)
