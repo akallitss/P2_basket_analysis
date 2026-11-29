@@ -1,0 +1,754 @@
+#!/usr/bin/env python3
+"""Figures for the pedagogical det2 efficiency deck (weekly meeting, Dec 2026).
+
+Schematics (bench, Micromegas cross-section, pillar shadow, lattice, threshold) and simplified redraws of the
+det2 cosmic-bench results (25 Nov long run 430/730 V, connectors 2-9; stage 41/42/49/59/60 outputs and the
+audits of 27-29 Nov). Every number is taken from those outputs or audit tables (sources in the comments).
+
+Usage: python make_figs.py OUTDIR
+"""
+import csv
+import sys
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Circle, FancyArrowPatch, Polygon, Rectangle, RegularPolygon
+
+OUT = sys.argv[1].rstrip('/') + '/'
+R = ('/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/'
+     'p2_det2_long_run_430_repositioned_11-25-26/long_run_det2_430_730/')
+
+RED, NAVY, TEAL, GREY = '#E50019', '#3E4A83', '#0093A7', '#6B6B6B'
+AMBER, GREEN, DARK, LIGHT = '#E8A33D', '#2E8B3E', '#262626', '#F2F2F2'
+PALE = '#A9AEC9'
+
+plt.rcParams.update({
+    'font.family': 'DejaVu Sans', 'font.size': 14, 'axes.titlesize': 15, 'axes.labelsize': 14,
+    'xtick.labelsize': 13, 'ytick.labelsize': 13, 'legend.fontsize': 12, 'axes.edgecolor': '#808080',
+    'axes.linewidth': 0.8, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
+    'grid.color': '#E6E6E6', 'grid.linewidth': 0.8, 'axes.axisbelow': True, 'text.color': DARK,
+    'axes.labelcolor': DARK, 'xtick.color': '#404040', 'ytick.color': '#404040', 'savefig.dpi': 200,
+})
+
+
+def save(fig, name):
+    fig.savefig(OUT + name, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    print('wrote', name)
+
+
+def blank(ax):
+    ax.set_axis_off()
+    ax.set_aspect('equal')
+
+
+def arrow(ax, x1, y1, x2, y2, c=GREY, lw=1.6, ms=14, style='-|>'):
+    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle=style, mutation_scale=ms, color=c, lw=lw))
+
+
+# ================================================================ 1. the cosmic bench
+def fig_bench():
+    fig, ax = plt.subplots(figsize=(7.2, 6.2))
+    blank(ax)
+    W = 6.0
+    planes = [(9.2, 'tracker plane (M3)'), (8.6, 'tracker plane (M3)'), (4.6, 'det2 (P2 chamber under test)'),
+              (1.0, 'tracker plane (M3)'), (0.4, 'tracker plane (M3)')]
+    for y, lab in planes:
+        test = 'det2' in lab
+        ax.add_patch(Rectangle((0, y - 0.09), W, 0.18, color=RED if test else NAVY, lw=0))
+        ax.text(W + 0.25, y, lab, va='center', fontsize=13, color=RED if test else NAVY,
+                fontweight='bold' if test else 'normal')
+    ax.add_patch(Rectangle((0.5, -0.55), 5.0, 0.3, color=GREY, lw=0))
+    ax.text(W + 0.25, -0.4, 'scintillator: "a muon is here"', va='center', fontsize=13, color=GREY)
+    # the muon
+    x_top, x_bot = 1.6, 4.3
+    yt, yb = 10.0, -0.7
+    ax.plot([x_top, x_bot], [yt, yb], color=DARK, lw=2.2)
+    ax.text(x_top - 0.15, yt + 0.05, 'cosmic muon', ha='right', va='bottom', fontsize=13)
+    xm = x_top + (x_bot - x_top) * (yt - 4.6) / (yt - yb)
+    for y in (9.2, 8.6, 1.0, 0.4):
+        xx = x_top + (x_bot - x_top) * (yt - y) / (yt - yb)
+        ax.plot(xx, y, 'o', ms=8, color='white', mec=NAVY, mew=2)
+    # predicted point and search circle (drawn as an ellipse in perspective)
+    from matplotlib.patches import Ellipse
+    ax.add_patch(Ellipse((xm, 4.6), 2.0, 0.55, fill=False, ec=GREEN, lw=2.2, ls='--'))
+    ax.plot(xm, 4.6, marker='x', ms=13, mew=3, color=DARK)
+    ax.annotate('predicted point\n(from the 4 tracker planes)', xy=(xm + 0.05, 4.75), xytext=(3.0, 6.4), fontsize=12.5,
+                ha='left', arrowprops=dict(arrowstyle='-|>', color=GREY, lw=1.4))
+    ax.annotate('look for a det2 hit\nwithin 20 mm', xy=(xm + 0.9, 4.45), xytext=(4.4, 2.6), fontsize=12.5,
+                color=GREEN, ha='left', arrowprops=dict(arrowstyle='-|>', color=GREEN, lw=1.4))
+    ax.set_xlim(-0.6, 11.6)
+    ax.set_ylim(-1.0, 10.6)
+    save(fig, 'bench.png')
+
+
+# ================================================================ 2. how a Micromegas sees a muon
+def fig_mm():
+    fig, ax = plt.subplots(figsize=(8.6, 5.4))
+    blank(ax)
+    L = 10.0
+    yd, ym, yp = 5.0, 1.0, 0.0          # drift cathode, mesh, pads (amplification gap exaggerated)
+    ax.add_patch(Rectangle((0, yd), L, 0.12, color=NAVY))
+    ax.text(L + 0.2, yd + 0.06, 'drift electrode', va='center', fontsize=12.5, color=NAVY)
+    ax.plot([0, L], [ym, ym], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+    ax.text(L + 0.2, ym, 'micro-mesh', va='center', fontsize=12.5)
+    for i, x0 in enumerate([0.15, 3.55, 6.95]):
+        ax.add_patch(Rectangle((x0, yp - 0.22), 3.2, 0.22, color='#C8A24A'))
+    ax.text(L + 0.4, yp - 0.11, 'readout pads (12 mm)', va='center', fontsize=12.5, color='#8A6D1F')
+    for x in (2.3, 7.6):            # pillars hold the mesh
+        ax.add_patch(Rectangle((x - 0.18, yp), 0.36, ym - yp, color=GREY))
+    ax.annotate('pillar (holds the mesh)', xy=(7.6, 0.5), xytext=(8.3, 2.0), fontsize=12, color=GREY,
+                arrowprops=dict(arrowstyle='-|>', color=GREY, lw=1.2))
+    # gaps
+    ax.annotate('', xy=(-0.35, ym), xytext=(-0.35, yd), arrowprops=dict(arrowstyle='<->', color=TEAL, lw=1.6))
+    ax.text(-0.5, (ym + yd) / 2, 'drift gap\n~4 mm', ha='right', va='center', fontsize=12.5, color=TEAL)
+    ax.annotate('', xy=(-0.35, yp), xytext=(-0.35, ym), arrowprops=dict(arrowstyle='<->', color=RED, lw=1.6))
+    ax.text(-0.5, (ym + yp) / 2, 'amplification\n0.13 mm', ha='right', va='center', fontsize=12.5, color=RED)
+    # the muon and its clusters
+    xa, xb = 4.0, 5.2
+    ax.plot([xa, xb], [yd + 0.9, yp - 0.6], color=DARK, lw=2.2)
+    ax.text(xa - 0.1, yd + 0.95, 'muon', ha='right', fontsize=13)
+    rng = np.random.default_rng(3)
+    ys = np.sort(rng.uniform(ym + 0.25, yd - 0.15, 11))
+    for k, y in enumerate(ys):
+        x = xa + (xb - xa) * (yd + 0.9 - y) / (yd + 0.9 - yp + 0.6)
+        n = 1 + (k % 3 == 0) + (k == 6) * 2
+        for j in range(n):
+            ax.plot(x + 0.09 * j, y, 'o', ms=5.5, color=TEAL)
+        if k in (1, 4, 8):
+            arrow(ax, x + 0.25, y, x + 0.25, ym + 0.08, c=TEAL, lw=1.0, ms=10)
+    ax.text(5.6, 3.6, '~3 clusters of electrons per mm\n(only ~12 in the whole gap!)', fontsize=12.5, color=TEAL)
+    # avalanche
+    xc = 4.95
+    ax.add_patch(Polygon([[xc, ym], [xc - 0.45, yp + 0.05], [xc + 0.45, yp + 0.05]], color=RED, alpha=0.85))
+    ax.annotate('avalanche (x ~10 000)', xy=(xc + 0.3, 0.4), xytext=(5.9, -0.65), fontsize=12, color=RED,
+                arrowprops=dict(arrowstyle='-|>', color=RED, lw=1.2))
+    ax.set_xlim(-2.6, 14.2)
+    ax.set_ylim(-1.0, 6.3)
+    save(fig, 'micromegas.png')
+
+
+# ================================================================ 3. the pillar shadow
+def fig_shadow():
+    fig, axs = plt.subplots(1, 2, figsize=(11.0, 4.6))
+    for ax, (ttl, ang) in zip(axs, [('Vertical muon right above a pillar', 0.0),
+                                    ('Inclined muon (13°, like P2 electrons)', 13.0)]):
+        blank(ax)
+        yd, ym, yp = 4.0, 0.55, 0.0
+        ax.add_patch(Rectangle((-2.5, yd), 5.0, 0.1, color=NAVY))
+        ax.plot([-2.5, 2.5], [ym, ym], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+        ax.add_patch(Rectangle((-2.5, yp - 0.15), 5.0, 0.15, color='#C8A24A'))
+        ax.add_patch(Rectangle((-0.4, yp), 0.8, ym - yp, color=GREY))
+        t = np.tan(np.radians(ang))
+        x0 = -0.15 if ang else 0.0                   # x of the track at the top of the gap
+        xt = lambda yy: x0 + t * (yd - yy)
+        ax.plot([xt(yd + 0.4), xt(-0.5)], [yd + 0.4, -0.5], color=DARK, lw=2.0)
+        for y in np.linspace(ym + 0.35, yd - 0.25, 9):
+            x = xt(y)
+            dead = abs(x) < 0.4
+            c = GREY if dead else TEAL
+            ax.plot(x, y, 'o', ms=6, color=c, zorder=3)
+            arrow(ax, x, y - 0.1, x, ym + 0.05, c=c, lw=0.9, ms=8)
+            if not dead:
+                ax.add_patch(Polygon([[x, ym], [x - 0.2, yp + 0.02], [x + 0.2, yp + 0.02]], color=RED, alpha=0.8))
+        ax.text(2.55, 3.4, 'grey: electron\nlost on the pillar', ha='right', fontsize=11.5, color=GREY)
+        ax.set_title(ttl, fontsize=14, color=DARK)
+        ax.set_xlim(-2.6, 2.6)
+        ax.set_ylim(-1.3, 4.7)
+        if ang:
+            ax.text(0, -0.75, 'charge spread over 4 mm x tan(13°) ≈ 0.9 mm:\nonly part falls on the pillar → smaller signal',
+                    ha='center', va='center', fontsize=12.5, color=DARK)
+        else:
+            ax.text(0, -0.75, 'all electrons land on the pillar:\nno avalanche → no signal at all',
+                    ha='center', va='center', fontsize=12.5, color=RED)
+    save(fig, 'shadow.png')
+
+
+# ================================================================ 4. drawing vs data lattice
+def hexlat(pitch, x0, y0, size):
+    pts = []
+    dy = pitch * np.sqrt(3) / 2
+    for j in range(-2, int(size / dy) + 3):
+        for i in range(-2, int(size / pitch) + 3):
+            pts.append((x0 + i * pitch + (j % 2) * pitch / 2, y0 + j * dy))
+    return [(x, y) for x, y in pts if -0.5 <= x <= size + 0.5 and -0.5 <= y <= size + 0.5]
+
+
+def fig_lattice():
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 5.0))
+    S = 12.0
+    for ax, (ttl, p, col, frac) in zip(axs, [('What the drawing says', 4.0, PALE, '3.6 %'),
+                                            ('What the data say', 3.0, RED, '6.5 %')]):
+        blank(ax)
+        ax.add_patch(Rectangle((0, 0), S, S, fill=False, ec='#C8A24A', lw=3))
+        for x, y in hexlat(p, 0.7, 0.9, S):
+            if 0.3 < x < S - 0.3 and 0.3 < y < S - 0.3:
+                ax.add_patch(Circle((x, y), 0.4, color=col))
+        ax.set_title(f'{ttl}\npillars every {p:.0f} mm', fontsize=14)
+        ax.text(S / 2, -1.2, f'pillars cover {frac} of the area', ha='center', fontsize=13.5,
+                color=RED if p == 3 else GREY, fontweight='bold' if p == 3 else 'normal')
+        ax.set_xlim(-0.5, S + 0.5)
+        ax.set_ylim(-2.2, S + 0.3)
+    fig.text(0.5, 0.0, 'one 12 x 12 mm pad, 0.8 mm pillars, drawn to scale', ha='center', fontsize=12, color=GREY)
+    save(fig, 'lattice.png')
+
+
+# ================================================================ 5. shadow profile vs angle (audit pillar §2 table)
+def fig_profile():
+    d = np.array([0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625])
+    rows = {'almost vertical (0-4°)': ([26.6, 18.8, 8.0, 5.0, 2.7, 1.7, 1.3], RED),
+            '8-12°': ([16.4, 8.6, 5.2, 2.5, 1.4, 1.4, 1.4], AMBER),
+            '16-20°': ([1.3, 1.9, 1.6, 1.8, 1.1, 1.1, 0.5], NAVY)}
+    fig, ax = plt.subplots(figsize=(7.0, 4.8))
+    for lab, (v, c) in rows.items():
+        ax.plot(d, v, '-o', color=c, lw=2.2, ms=7, mec='white', mew=1.5)
+        ax.text(d[0] + 0.07, v[0] + (0.6 if c != NAVY else 0.8), lab, color=DARK, fontsize=12.5, va='bottom')
+    ax.axvspan(0, 0.4, color=LIGHT, zorder=0)
+    ax.text(0.2, 5.5, 'pillar\nradius', ha='center', fontsize=11.5, color=GREY)
+    ax.set_xlabel('distance from the muon to the nearest pillar centre [mm]')
+    ax.set_ylabel('muons with no hit [%]')
+    ax.set_xlim(0, 1.75)
+    ax.set_ylim(0, 30)
+    save(fig, 'profile.png')
+
+
+# ================================================================ 6. shadow vs drift field (audit pillar §2, 11-24 series)
+def fig_field():
+    E = ['< 200', '200-400', '400-600', '600-800', '800-1000', '1000-1200']
+    v = [9.4, 7.2, 2.8, 2.8, 1.4, 1.3]
+    fig, ax = plt.subplots(figsize=(7.0, 4.6))
+    cols = [PALE] * 6
+    cols[3] = NAVY
+    cols[4] = GREEN
+    b = ax.bar(range(6), v, color=cols, width=0.7)
+    for i, val in enumerate(v):
+        ax.text(i, val + 0.2, f'{val:.1f}', ha='center', fontsize=13)
+    ax.text(3, 4.1, 'today\n(750 V/cm)', ha='center', fontsize=12, color=NAVY)
+    ax.text(4, 2.6, 'drift at\n830 V', ha='center', fontsize=12, color=GREEN)
+    ax.set_xticks(range(6))
+    ax.set_xticklabels([e.replace('-', '-\n') for e in E], fontsize=12)
+    ax.set_xlabel('drift field [V/cm]  (mesh at 430 V)')
+    ax.set_ylabel('extra lost vertical muons\nfrom the pillars [points]')
+    ax.set_ylim(0, 10.8)
+    ax.grid(axis='x', visible=False)
+    save(fig, 'field.png')
+
+
+# ================================================================ 7. maps: drift gap and gain (stage 49 pads.csv)
+def read_pads():
+    rows = list(csv.DictReader(open(R + '49_deform_decomposition/pads.csv')))
+    f = lambda k: np.array([float(r[k]) if r[k] not in ('', 'nan') else np.nan for r in rows])
+    return f('pad_cx'), f('pad_cy'), f('gap'), f('lnG')
+
+
+def fig_maps():
+    x, y, gap, lnG = read_pads()
+    gap = gap * 1.11            # dry-gas mm -> measured drift velocity (audit deformation §8, factor 1.11)
+    fig, axs = plt.subplots(1, 2, figsize=(12.0, 5.0))
+    m = np.isfinite(gap)
+    sc = axs[0].scatter(x[m], y[m], c=np.clip(gap[m], 3.3, 7.5), cmap='Blues', marker='s', s=34, vmin=3.0, vmax=7.5,
+                        edgecolors='none')
+    cb = fig.colorbar(sc, ax=axs[0], shrink=0.85)
+    cb.set_label('drift gap [mm]')
+    axs[0].set_title('Drift gap (from the pulse timing)', loc='left')
+    axs[0].annotate('thick ridge\n~7 mm', xy=(225, 285), xytext=(70, 380), fontsize=12.5,
+                    arrowprops=dict(arrowstyle='-|>', color=DARK, lw=1.3))
+    axs[0].annotate('thin centre\n~3.7 mm', xy=(378, 279), xytext=(470, 400), fontsize=12.5,
+                    arrowprops=dict(arrowstyle='-|>', color=DARK, lw=1.3))
+    m = np.isfinite(lnG)
+    g = np.exp(lnG[m])
+    sc = axs[1].scatter(x[m], y[m], c=g, cmap='RdBu_r', marker='s', s=34, vmin=0.5, vmax=1.5, edgecolors='none')
+    cb = fig.colorbar(sc, ax=axs[1], shrink=0.85)
+    cb.set_label('gain / chamber median')
+    axs[1].set_title('Gain (drift-gap effect removed)', loc='left')
+    for ax in axs:
+        ax.set_aspect('equal')
+        ax.set_xlim(60, 620)
+        ax.set_ylim(0, 490)
+        ax.set_xlabel('x [mm]')
+        ax.grid(False)
+        ax.set_xticks([100, 300, 500])
+        ax.set_yticks([100, 300])
+    axs[0].set_ylabel('y [mm]')
+    save(fig, 'maps.png')
+
+
+# ================================================================ 8. what the gap does (stage 49 classes + stage 60 data)
+def fig_gap_effects():
+    gaps = ['3.7', '4.4', '5.3', '7.0']           # gap classes x 1.11
+    amp = [982, 1104, 1452, 1859]
+    lost_dream = [3.8, 3.4, 2.4, 0.9]
+    lost_vmm = [10.7, 9.2, 7.1, 3.7]              # x = 0.140 (STUDY_vmm_efficiency_outlook §2)
+    st = [19.8, 21.1, 24.7, 32.4]
+    fig, axs = plt.subplots(1, 3, figsize=(13.0, 4.3))
+    xs = np.arange(4)
+    axs[0].bar(xs, amp, color=TEAL, width=0.65)
+    axs[0].set_title('signal size [ADC, median]')
+    for i, v in enumerate(amp):
+        axs[0].text(i, v + 30, f'{v}', ha='center', fontsize=12.5)
+    axs[0].set_ylim(0, 2100)
+    w = 0.36
+    axs[1].bar(xs - w / 2, lost_dream, w, color=NAVY, label='DREAM threshold')
+    axs[1].bar(xs + w / 2, lost_vmm, w, color=RED, label='VMM threshold')
+    for i in range(4):
+        axs[1].text(i - w / 2, lost_dream[i] + 0.2, f'{lost_dream[i]:.1f}', ha='center', fontsize=11.5)
+        axs[1].text(i + w / 2, lost_vmm[i] + 0.2, f'{lost_vmm[i]:.1f}', ha='center', fontsize=11.5)
+    axs[1].set_title('muons lost [%]')
+    axs[1].legend(frameon=False, loc='upper right')
+    axs[1].set_ylim(0, 13.5)
+    axs[2].bar(xs, st, color=AMBER, width=0.65)
+    for i, v in enumerate(st):
+        axs[2].text(i, v + 0.5, f'{v:.0f}', ha='center', fontsize=12.5)
+    axs[2].set_title('time resolution [ns]')
+    axs[2].set_ylim(0, 37)
+    for ax in axs:
+        ax.set_xticks(xs)
+        ax.set_xticklabels(gaps)
+        ax.set_xlabel('local drift gap [mm]')
+        ax.grid(axis='x', visible=False)
+    fig.tight_layout(w_pad=2.5)
+    save(fig, 'gap_effects.png')
+
+
+# ================================================================ 9. gain thirds (stage 59 summary, connectors 3-5)
+def fig_gain_effect():
+    lab = ['lowest-gain third', 'middle third', 'highest-gain third']
+    dream = [6.3, 3.9, 3.0]
+    vmm = [13.9, 10.2, 6.5]          # x = 0.15
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    xs = np.arange(3)
+    w = 0.36
+    ax.bar(xs - w / 2, dream, w, color=NAVY, label='DREAM threshold')
+    ax.bar(xs + w / 2, vmm, w, color=RED, label='VMM-like threshold')
+    for i in range(3):
+        ax.text(i - w / 2, dream[i] + 0.25, f'{dream[i]:.1f}', ha='center', fontsize=12.5)
+        ax.text(i + w / 2, vmm[i] + 0.25, f'{vmm[i]:.1f}', ha='center', fontsize=12.5)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(['low gain', 'middle', 'high gain'])
+    ax.set_ylabel('muons lost [%]')
+    ax.set_xlabel('pads sorted by their local gain (three equal groups)')
+    ax.legend(frameon=False, loc='upper right')
+    ax.set_ylim(0, 16)
+    ax.grid(axis='x', visible=False)
+    save(fig, 'gain_effect.png')
+
+
+# ================================================================ 10. the threshold on the signal spectrum (stage 59 spectra.csv)
+def fig_threshold():
+    thr, L = [], []
+    for r in csv.DictReader(open(R + '59_vmm_threshold_emulation/spectra.csv')):
+        if (r['dataset'], r['sample'], r['split'], r['cls']) == ('long', 'conn3-5', 'all', 'all'):
+            thr.append(float(r['thr']))
+            L.append(float(r['L_near']))
+    thr, L = np.array(thr), np.array(L)
+    o = np.argsort(thr)
+    thr, L = thr[o], L[o]
+    med = 1142.0
+    z = thr / med
+    # density per unit z from the cumulative, smoothed
+    zz = np.linspace(z[0], 1.35, 140)
+    Lz = np.interp(zz, z, L)
+    dens = np.gradient(Lz, zz)
+    k = np.exp(-0.5 * (np.arange(-6, 7) / 2.5) ** 2)
+    dens = np.convolve(dens, k / k.sum(), mode='same')
+    dens[:4] = dens[4]
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
+    zd, zv = 28 / med, 0.140
+    ax.fill_between(zz, 0, dens, color=PALE, lw=0)
+    ax.fill_between(zz, 0, dens, where=zz <= zv, color=RED, alpha=0.75, lw=0)
+    ax.plot(zz, dens, color=NAVY, lw=2)
+    nos = L[0] * 100
+    ax.bar(-0.035, nos / 100 / 0.05, width=0.05, color=DARK)
+    ax.annotate(f'no signal at all ({nos:.0f} %)', xy=(-0.035, nos / 100 / 0.05 * 0.6), xytext=(0.3, 0.78), fontsize=12.5,
+                va='center', arrowprops=dict(arrowstyle='-|>', color=DARK, lw=1.2))
+    ax.axvline(zd, color=NAVY, lw=2, ls='--')
+    ax.axvline(zv, color=RED, lw=2, ls='--')
+    ax.annotate('DREAM threshold: 2.5 % of a typical muon', xy=(zd, 1.06), xytext=(0.3, 1.06), color=NAVY,
+                fontsize=12.5, va='center', arrowprops=dict(arrowstyle='-|>', color=NAVY, lw=1.2))
+    ax.annotate('VMM threshold: 14 % of a typical muon', xy=(zv, 0.93), xytext=(0.3, 0.93), color=RED,
+                fontsize=12.5, va='center', arrowprops=dict(arrowstyle='-|>', color=RED, lw=1.2))
+    Lv = np.interp(zv, z, L) * 100
+    ax.annotate(f'lost only by the VMM:\n~{Lv - nos:.0f} % of the muons', xy=(0.09, 0.22), xytext=(0.3, 0.22),
+                fontsize=12.5, color=RED, bbox=dict(fc='white', ec='none', alpha=0.9), arrowprops=dict(arrowstyle='-|>', color=RED, lw=1.4))
+    ax.set_xlim(-0.08, 1.35)
+    ax.set_ylim(0, 1.15)
+    ax.set_yticks([])
+    ax.set_xlabel('signal of the muon / signal of a typical muon')
+    ax.set_ylabel('number of muons')
+    ax.grid(False)
+    save(fig, 'threshold.png')
+    return nos, Lv
+
+
+# ================================================================ 11. DREAM budget (stage 59 budget.csv, all connectors, DREAM hit rule)
+def fig_budget_dream():
+    parts = [('small pillars (shadow)', 1.62, RED), ('weak signal away from pillars', 1.27, AMBER),
+             ('tracker points elsewhere', 0.88, PALE), ('big pillars', 0.21, GREY)]
+    fig, ax = plt.subplots(figsize=(7.6, 3.9))
+    tot = sum(p[1] for p in parts)
+    left = 0
+    for lab, v, c in parts:
+        ax.barh(0, v, left=left, color=c, height=0.55, edgecolor='white', lw=2)
+        left += v
+    ax.text(tot + 0.08, 0, f'{tot:.1f} % lost', va='center', fontsize=14, fontweight='bold')
+    ys = [0.75, -0.75, 0.75, -0.75]
+    left = 0
+    for (lab, v, c), yy in zip(parts, ys):
+        xc = left + v / 2
+        ax.annotate(f'{lab}\n{v:.1f}', xy=(xc, 0.3 * np.sign(yy)), xytext=(xc, yy), ha='center',
+                    va='bottom' if yy > 0 else 'top', fontsize=12.5,
+                    arrowprops=dict(arrowstyle='-', color=GREY, lw=1))
+        left += v
+    ax.set_xlim(0, 5.0)
+    ax.set_ylim(-1.7, 1.7)
+    ax.set_yticks([])
+    ax.set_xlabel('muons lost [% of all muons]')
+    ax.spines['left'].set_visible(False)
+    ax.grid(axis='y', visible=False)
+    save(fig, 'budget_dream.png')
+
+
+# ================================================================ 12. DREAM bench vs VMM stand (VMM audit §11, measured pedestals)
+def fig_vmm_stack():
+    fig, ax = plt.subplots(figsize=(7.8, 5.0))
+    bars = {
+        'DREAM bench\n(25 Nov)': [('the chamber itself', 4.0, NAVY)],
+        'VMM stand\n(19-22 Nov)': [('the chamber itself', 4.1, NAVY), ('threshold cuts small signals', 6.2, RED),
+                                  ('6 bad VMM channels', 1.1, AMBER), ('dead time, timing window', 0.7, GREY),
+                                  ('not yet explained', 1.6, '#D0D0D0')],
+    }
+    for i, (k, parts) in enumerate(bars.items()):
+        b = 0
+        for lab, v, c in parts:
+            ax.bar(i, v, bottom=b, color=c, width=0.55, edgecolor='white', lw=2,
+                   hatch='//' if 'not yet' in lab else None)
+            if i == 1:
+                ax.text(i + 0.33, b + v / 2, f'{lab}  {v:.1f}', va='center', fontsize=12.5)
+            b += v
+        ax.text(i, b + 0.3, '4.0 %' if i == 0 else '13.8 %', ha='center', fontsize=15, fontweight='bold')
+    ax.text(0, 2.0, 'pillars,\nbig pillars,\nweak\nsignals', ha='center', va='center', fontsize=11.5, color='white')
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(list(bars.keys()))
+    ax.set_xlim(-0.45, 2.6)
+    ax.set_ylim(0, 15.5)
+    ax.set_ylabel('muons with no hit [%]')
+    ax.grid(axis='x', visible=False)
+    save(fig, 'vmm_stack.png')
+
+
+# ================================================================ 13. who are the muons only the VMM loses (stage 59 anatomy, x = 0.15)
+def fig_who():
+    cats = ['within 1 mm\nof a pillar', 'on a low-gain\npad (lowest third)', 'on a thin-gap\npad (< 4 mm)']
+    allv = [39.9, 29.9, 9.5]
+    lost = [68.9, 39.6, 10.9]
+    fig, ax = plt.subplots(figsize=(7.0, 4.6))
+    xs = np.arange(3)
+    w = 0.36
+    ax.bar(xs - w / 2, allv, w, color=PALE, label='all muons')
+    ax.bar(xs + w / 2, lost, w, color=RED, label='muons DREAM sees but the VMM loses')
+    for i in range(3):
+        ax.text(i - w / 2, allv[i] + 1, f'{allv[i]:.0f} %', ha='center', fontsize=12.5)
+        ax.text(i + w / 2, lost[i] + 1, f'{lost[i]:.0f} %', ha='center', fontsize=12.5, fontweight='bold')
+    ax.set_xticks(xs)
+    ax.set_xticklabels(cats)
+    ax.set_ylabel('share of the group [%]')
+    ax.set_ylim(0, 85)
+    ax.legend(frameon=False, loc='upper right')
+    ax.grid(axis='x', visible=False)
+    save(fig, 'who.png')
+
+
+# ================================================================ 14. roadmap (stage 60, STUDY_vmm_efficiency_outlook §1)
+def fig_roadmap():
+    steps = [('det2 today\n(VMM stand)', 86.2, 86.2, '22 ns', NAVY),
+             ('+ fix 6 bad\nVMM channels', 87.5, 87.5, '22 ns', NAVY),
+             ('+ new board:\n0.5 mm pillars\nevery 4.11 mm', 92.7, 93.8, '22 ns', GREEN),
+             ('+ drift gap\n6 mm', 94.3, 94.6, '30 ns', AMBER)]
+    fig, ax = plt.subplots(figsize=(9.4, 5.0))
+    for i, (lab, lo, hi, ts, c) in enumerate(steps):
+        mid = (lo + hi) / 2
+        ax.bar(i, mid - 80, bottom=80, color=c, width=0.6)
+        if hi > lo:
+            ax.plot([i, i], [lo, hi], color=DARK, lw=2)
+            ax.plot([i - 0.08, i + 0.08], [lo, lo], color=DARK, lw=2)
+            ax.plot([i - 0.08, i + 0.08], [hi, hi], color=DARK, lw=2)
+            ax.text(i, max(hi + 0.35, 95.5), f'{lo:.1f}-{hi:.1f} %', ha='center', fontsize=13, fontweight='bold')
+        else:
+            ax.text(i, hi + 0.35, f'{hi:.1f} %', ha='center', fontsize=13, fontweight='bold')
+        ax.text(i, 81.0, f'time res.\n{ts}', ha='center', fontsize=11.5, color='white')
+    ax.axhline(95, color=GREY, ls='--', lw=1.5)
+    ax.text(-0.4, 95.25, 'ceiling ~95 %', ha='left', fontsize=12, color=GREY)
+    ax.set_xticks(range(4))
+    ax.set_xticklabels([s[0] for s in steps], fontsize=12.5)
+    ax.set_ylim(80, 97.5)
+    ax.set_ylabel('efficiency with the VMM [%]')
+    ax.grid(axis='x', visible=False)
+    save(fig, 'roadmap.png')
+
+
+fig_bench()
+fig_mm()
+fig_shadow()
+fig_lattice()
+fig_profile()
+fig_field()
+fig_maps()
+fig_gap_effects()
+fig_gain_effect()
+nos, Lv = fig_threshold()
+print(f'threshold figure: no signal {nos:.2f} %, lost at x=0.14 {Lv:.2f} %')
+fig_budget_dream()
+fig_vmm_stack()
+fig_who()
+fig_roadmap()
+
+
+# ================================================================ 15. how the drift gap is measured (one figure per method)
+S44 = ('/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/'
+       'p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26/44_deform_scan_regions/')
+# reg24 regions of stage 44 grouped by their drift-time ratio (stage 44 summary): thin centre, normal, thick ridge
+ZONES = [('thin centre', ['12', '13', '16'], TEAL), ('normal zone', ['11', '17', '20', '22', '23'], NAVY),
+         ('thick ridge', ['2', '4'], RED)]
+
+
+def mix(f):
+    return tuple((1 - f) * np.array(matplotlib.colors.to_rgb(TEAL)) + f * np.array(matplotlib.colors.to_rgb(RED)))
+
+
+def fig_gm_idea():
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    blank(ax)
+    for x0, gap, Td, lab in [(0.0, 4.4, 118, 'normal gap\n4.4 mm'), (4.2, 7.0, 190, 'thick gap\n~7 mm')]:
+        ax.add_patch(Rectangle((x0, gap), 2.6, 0.14, color=NAVY))
+        ax.plot([x0, x0 + 2.6], [0, 0], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+        ax.add_patch(Rectangle((x0, -0.32), 2.6, 0.2, color='#C8A24A'))
+        ax.plot(x0 + 1.0, gap - 0.25, 'o', ms=10, color=RED, zorder=3)
+        arrow(ax, x0 + 1.0, gap - 0.5, x0 + 1.0, 0.1, c=RED, lw=2, ms=16)
+        ax.text(x0 + 1.25, gap / 2, f'{Td} ns', fontsize=15, color=RED, fontweight='bold', va='center')
+        ax.text(x0 + 1.3, -0.65, lab, ha='center', va='top', fontsize=13)
+    ax.set_xlim(-0.2, 7.0)
+    ax.set_ylim(-1.9, 7.4)
+    save(fig, 'gm_idea.png')
+
+
+def fig_gm_pulses():
+    t = np.arange(0, 1000, 1.0)
+    tau = 50.0
+    h = (t / tau) ** 3 * np.exp(-t / tau)
+
+    def pulse(T, shift=0.0):
+        box = ((t >= shift) & (t < shift + T)).astype(float)
+        p = np.convolve(box, h)[:len(t)]
+        return p / p.max()
+    p1, p2, p3 = pulse(125), pulse(189), pulse(125, 40)
+    fig, ax = plt.subplots(figsize=(6.8, 4.6))
+    ax.plot(t, p1, color=NAVY, lw=2.6, label='normal zone (drift 125 ns)')
+    ax.plot(t, p2, color=RED, lw=2.6, label='thick ridge (drift 189 ns)')
+    ax.plot(t, p3, color=GREY, lw=1.8, ls='--', label='if it were only a cable delay')
+    ax.annotate('blue and red\nstart together', xy=(95, 0.1), xytext=(-40, 0.55), fontsize=12.5,
+                arrowprops=dict(arrowstyle='-|>', color=DARK, lw=1.2))
+    ax.annotate('red is\nstretched', xy=(330, 0.75), xytext=(420, 0.95), fontsize=12.5, color=RED,
+                arrowprops=dict(arrowstyle='-|>', color=RED, lw=1.2))
+    ax.set_xlim(-50, 650)
+    ax.set_ylim(0, 1.12)
+    ax.set_xlabel('time [ns]')
+    ax.set_ylabel('average pulse (peak = 1)')
+    ax.set_yticks([0, 0.5, 1])
+    ax.legend(frameon=False, loc='upper center', fontsize=12, bbox_to_anchor=(0.5, -0.18), ncol=1)
+    save(fig, 'gm_pulses.png')
+
+
+def pad_map(col, label, name, vmin, vmax):
+    rows = list(csv.DictReader(open(R + '49_deform_decomposition/pads.csv')))
+    x = np.array([float(r['pad_cx']) for r in rows])
+    y = np.array([float(r['pad_cy']) for r in rows])
+    v = np.array([float(r[col]) if r[col] not in ('', 'nan') else np.nan for r in rows])
+    m = np.isfinite(v)
+    fig, ax = plt.subplots(figsize=(6.0, 4.6))
+    sc = ax.scatter(x[m], y[m], c=v[m], cmap='Blues', marker='s', s=34, vmin=vmin, vmax=vmax, edgecolors='none')
+    cb = fig.colorbar(sc, ax=ax, shrink=0.85)
+    cb.set_label(label)
+    ax.set_aspect('equal')
+    ax.set_xlim(60, 620)
+    ax.set_ylim(0, 490)
+    ax.set_xticks([100, 300, 500])
+    ax.set_yticks([100, 300])
+    ax.set_xlabel('x [mm]')
+    ax.set_ylabel('y [mm]')
+    ax.grid(False)
+    save(fig, name)
+
+
+def fig_gm_spread():
+    fig, ax = plt.subplots(figsize=(5.8, 5.4))
+    blank(ax)
+    rng = np.random.default_rng(7)
+    for x0, gap, Td, lab in [(0.0, 4.0, 118, 'normal gap'), (4.6, 7.0, 200, 'thick gap')]:
+        ax.add_patch(Rectangle((x0, gap), 2.6, 0.12, color=NAVY))
+        ax.plot([x0, x0 + 2.6], [0, 0], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+        xt = x0 + 1.3
+        ax.plot([xt, xt], [gap + 0.5, -0.3], color=DARK, lw=2.0)
+        for y in np.sort(rng.uniform(0.25, gap - 0.2, int(3 * gap))):
+            ax.plot(xt, y, 'o', ms=6.5, color=mix(min(y / 6.8, 1.0)), zorder=3)
+        arrow(ax, xt + 0.45, gap - 0.3, xt + 0.45, 0.15, c=GREY, lw=1.2, ms=11)
+        ax.text(xt + 0.6, gap / 2, 'drift', rotation=90, va='center', fontsize=11.5, color=GREY)
+        ax.text(xt, gap + 0.65, lab, ha='center', fontsize=13, fontweight='bold')
+        y0 = -1.3
+        ax.plot([x0, x0 + 2.6], [y0, y0], color=GREY, lw=1)
+        w = 2.6 * Td / 220
+        ax.add_patch(Rectangle((x0, y0 + 0.05), w, 0.45, color=AMBER))
+        ax.text(x0, y0 - 0.25, '0', ha='center', va='top', fontsize=11.5)
+        ax.text(x0 + w, y0 - 0.25, f'{Td} ns', ha='center', va='top', fontsize=11.5)
+        ax.text(x0 + 1.3, y0 - 0.95, 'arrival times', ha='center', va='top', fontsize=12, color=GREY)
+    ax.set_xlim(-0.3, 7.6)
+    ax.set_ylim(-2.6, 8.1)
+    save(fig, 'gm_spread.png')
+
+
+def fig_gm_twopads():
+    fig, ax = plt.subplots(figsize=(6.0, 5.0))
+    blank(ax)
+    gap = 4.0
+    ax.add_patch(Rectangle((-3.2, gap), 6.4, 0.12, color=NAVY))
+    ax.plot([-3.2, 3.2], [0.35, 0.35], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+    ax.add_patch(Rectangle((-3.15, 0), 3.1, 0.2, color='#C8A24A'))
+    ax.add_patch(Rectangle((0.05, 0), 3.1, 0.2, color='#C8A24A'))
+    ax.text(-1.6, -0.35, 'pad A', ha='center', va='top', fontsize=13, fontweight='bold')
+    ax.text(1.6, -0.35, 'pad B', ha='center', va='top', fontsize=13, fontweight='bold')
+    xa, xb = -1.7, 1.7
+    xt = lambda y: xa + (xb - xa) * (gap + 0.6 - y) / (gap + 0.6 + 0.4)
+    ax.plot([xt(gap + 0.6), xt(-0.4)], [gap + 0.6, -0.4], color=DARK, lw=2.2)
+    ax.text(xt(gap + 0.6) - 0.1, gap + 0.65, 'muon', ha='right', fontsize=12.5)
+    for y in np.linspace(0.65, gap - 0.25, 9):
+        x = xt(y)
+        c = RED if x < 0 else TEAL
+        ax.plot(x, y, 'o', ms=6.5, color=c, zorder=3)
+        arrow(ax, x, y - 0.12, x, 0.42, c=c, lw=0.9, ms=8)
+    ax.text(-3.35, 2.4, 'from the top\nof the gap:\nlong drift', fontsize=12, color=RED, va='center')
+    ax.text(3.3, 3.1, 'from the bottom:\nshort drift', fontsize=12, color=TEAL, va='center', ha='right')
+    ax.text(-1.6, -1.05, 'fires LATER', ha='center', va='top', fontsize=12.5, color=RED, fontweight='bold')
+    ax.text(1.6, -1.05, 'fires FIRST', ha='center', va='top', fontsize=12.5, color=TEAL, fontweight='bold')
+    ax.set_xlim(-3.4, 3.4)
+    ax.set_ylim(-1.8, 5.3)
+    save(fig, 'gm_twopads.png')
+
+
+def zone_curves(ycol, xcol, sub_t0):
+    rows = [r for r in csv.DictReader(open(S44 + 'region_stats.csv')) if r['kind'] == 'drift' and r['scheme'] == 'reg24']
+    t0 = {r['region']: float(r['t0']) for r in csv.DictReader(open(S44 + 'zero_drift_t0.csv'))
+          if r['scheme'] == 'reg24' and r['amin'] == '0'}
+    out = {}
+    for name, regs, c in ZONES:
+        per = []
+        for reg in regs:
+            sel = sorted([r for r in rows if r['region'] == reg], key=lambda r: float(r[xcol]))
+            xv = np.array([float(r[xcol]) for r in sel])
+            yv = np.array([float(r[ycol]) for r in sel]) - (t0[reg] if sub_t0 else 0.0)
+            per.append((xv, yv))
+        out[name] = per
+    return out
+
+
+def fig_gm_peak():
+    cur = zone_curves('tom_med_300', 'E', True)
+    fig, ax = plt.subplots(figsize=(6.8, 4.7))
+    ref = None
+    res = {}
+    for name, regs, c in ZONES:
+        xv = cur[name][0][0]
+        yv = np.mean([p[1] for p in cur[name]], axis=0)
+        m = xv >= 240
+        ax.plot(xv[m], yv[m], '-o', color=c, lw=2.2, ms=6, mec='white', mew=1.2)
+        res[name] = (xv[m], yv[m])
+    nx, ny = res['normal zone']
+    for name, regs, c in ZONES:
+        xv, yv = res[name]
+        hi = xv >= 600
+        ratio = np.mean(yv[hi] / ny[hi])
+        dy = {'thick ridge': 0, 'normal zone': 12, 'thin centre': -12}[name]
+        ax.text(1340, yv[-1] + dy, f'{name}  × {ratio:.2f}', color=c, fontsize=12.5, va='center')
+    ax.set_xlim(220, 1800)
+    ax.set_xticks([400, 600, 800, 1000, 1200])
+    ax.set_ylim(0, 180)
+    ax.set_xlabel('drift field [V/cm]   (drift-voltage scan, 24 Nov)')
+    ax.set_ylabel('extra delay of the signal peak [ns]')
+    save(fig, 'gm_peak.png')
+    return {k: float(np.mean(res[k][1][res[k][0] >= 600] / ny[nx >= 600])) for k in res}
+
+
+def fig_gm_amp():
+    cur = zone_curves('amp_med', 'dV', False)
+    stretch = {'thin centre': 0.85, 'normal zone': 1.0, 'thick ridge': 1.45}     # stage 44 fit (audit section 3)
+    fig, axs = plt.subplots(1, 2, figsize=(10.0, 4.3), sharey=True)
+    for name, regs, c in ZONES:
+        curves = []
+        for xv, yv in cur[name]:
+            sm = np.convolve(yv, np.ones(3) / 3, mode='same')
+            curves.append(yv / sm[1:-1].max())
+        xv = cur[name][0][0]
+        yv = np.mean(curves, axis=0)
+        m = xv <= 300
+        axs[0].plot(xv[m], yv[m], '-o', color=c, lw=2.2, ms=6, mec='white', mew=1.2, label=name)
+        axs[1].plot(xv[m] / stretch[name], yv[m], '-o', color=c, lw=2.2, ms=6, mec='white', mew=1.2,
+                    label=f'{name}: voltage ÷ {stretch[name]:.2f}')
+    axs[0].set_xlabel('drift voltage above the mesh [V]')
+    axs[0].set_ylabel('signal size\n(1 = its maximum)')
+    axs[0].set_title('measured', fontsize=14)
+    axs[1].set_xlabel('drift voltage ÷ stretch factor [V]')
+    axs[1].set_title('after stretching the voltage axis', fontsize=14)
+    axs[0].legend(frameon=False, loc='lower right')
+    axs[1].legend(frameon=False, loc='lower right', fontsize=11)
+    for ax in axs:
+        ax.set_xlim(0, 260)
+        ax.set_ylim(0, 1.25)
+    fig.tight_layout(w_pad=2)
+    save(fig, 'gm_amp.png')
+
+
+fig_gm_idea()
+fig_gm_pulses()
+pad_map('sl_T_fit', 'drift time from the pulse shape [ns]', 'gm_map_T.png', 100, 200)
+pad_map('sl_s_l20', 'spread of arrival times [ns]', 'gm_map_s.png', 17, 33)
+fig_gm_spread()
+fig_gm_twopads()
+print('peak-delay ratios', fig_gm_peak())
+fig_gm_amp()
+
+
+def fig_gm_sum():
+    """Method 1 mechanism: the muon pulse = sum of identical one-electron pulses arriving during the drift time."""
+    t = np.arange(-50, 800, 1.0)
+    tau = 45.0
+
+    def ser(t0):
+        x = np.clip(t - t0, 0, None)
+        return (x / tau) ** 3 * np.exp(-x / tau) / 1.344        # peak 1 (3^3 e^-3)
+    fig, axs = plt.subplots(2, 1, figsize=(6.8, 4.9), sharex=True)
+    for ax, (T, n, c, lab) in zip(axs, [(125, 7, NAVY, 'normal gap: electrons keep arriving for 125 ns'),
+                                         (189, 11, RED, 'thick gap: electrons keep arriving for 189 ns')]):
+        arr = np.linspace(0, T, n)
+        tot = np.zeros_like(t)
+        for a in arr:
+            s = ser(a)
+            tot += s
+            ax.plot(t, s, color=GREY, lw=0.9, alpha=0.8)
+        ax.plot(t, tot, color=c, lw=2.6)
+        ax.axvspan(0, T, color=c, alpha=0.08, lw=0)
+        ax.axvline(0, color=DARK, lw=1, ls=':')
+        ax.text(5, 9.6, lab, fontsize=12.5, color=c, va='top')
+        ax.set_ylim(0, 10)
+        ax.set_yticks([])
+        ax.grid(False)
+        ax.spines['left'].set_visible(False)
+    axs[0].annotate('one electron =\none small pulse', xy=(260, 0.75), xytext=(430, 4.2), fontsize=12, color=GREY,
+                    arrowprops=dict(arrowstyle='-|>', color=GREY, lw=1.1))
+    axs[0].text(330, 6.8, 'their sum = the muon pulse', fontsize=12, color=NAVY)
+    axs[1].set_xlabel('time [ns]  (0 = first electron arrives)')
+    axs[1].set_xlim(-50, 750)
+    fig.tight_layout(h_pad=0.6)
+    save(fig, 'gm_sum.png')
+
+
+fig_gm_sum()
