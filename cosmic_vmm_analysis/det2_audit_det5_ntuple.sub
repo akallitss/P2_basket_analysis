@@ -1,0 +1,10 @@
+executable     = det5_ntuple_job.sh
+arguments      = $(run)
+output         = logs/nt5.$(run).out
+error          = logs/nt5.$(run).err
+log            = logs/nt5.$(ClusterId).log
+request_cpus   = 1
+request_memory = 4000
++JobFlavour    = "longlunch"
+getenv         = False
+queue run from runs_det5.txt
