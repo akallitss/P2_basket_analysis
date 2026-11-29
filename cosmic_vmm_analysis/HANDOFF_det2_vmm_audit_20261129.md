@@ -12,8 +12,11 @@ only where things are and how to continue. Rules distilled from it: repo `CLAUDE
 | local products | `~/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/` | `breakdown/summary.txt` is the entry point |
 | EOS products | `…/vmm_cosmic_run_oct26/analysis_lxplus/weekend_20261119/analysis/det2_audit/` (ntuple, calib, shift, scint), `…/wk2_det2_audit/`, `…/night_20261123/analysis/det2_audit/` | |
 | lxplus submit dirs | `~/det2_audit/` (ntuple, shift, scint, det5), `~/wk2_det2_audit/`, `~/det2_audit_calib/` | logs in `logs/` |
-| CERN page | `cern-site/notes/unlisted/2026-11-29-det2-with-vmm-and-with-dream-where-the-missed-muons-go.html` | unlisted (SSO) |
-| CERN note | section 11 + correction callouts in `notes/unlisted/2026-11-19-where-do-the-missed-muons-go-…html` | `det2audit:*` markers |
+| CERN page | `cern-site/notes/unlisted/2026-11-29-det2-with-vmm-and-with-dream-where-the-missed-muons-go.html` (from `note/det2_vmm_audit_page.py`) | unlisted (SSO), deployed 29 Nov (cern-site ae524ee) |
+| CERN note | section 11 + correction callouts in `notes/unlisted/2026-11-19-where-do-the-missed-muons-go-…html` | `det2audit:*` markers, re-running the inserter reproduces the file; deployed 29 Nov (a0fc33c) |
+
+The wrong-time search (`shift/`) is complete (58 of 58 runs: 186 hits for 165 expected, < 0.05 points); the breakdown and
+figures were re-made with it and nothing in the budget moved.
 
 Nothing was changed on the stand, the bench or the DAQ PCs; no HV, no runs. det2 is on the DREAM bench, det5 at P2_MID.
 
