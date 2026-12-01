@@ -127,6 +127,50 @@ def keybox(slide, x, y, w, h, txt, size=15):
                align=PP_ALIGN.LEFT)
 
 
+def click_build(slide, pics):
+    """Stack of frame pictures: the first is shown, each later one fades in on a click (PowerPoint animation).
+    Frames are opaque, so a PDF export (no animation) shows the last, complete frame on top."""
+    from lxml import etree as ET
+    P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
+    ids = [p.shape_id for p in pics[1:]]
+    n = [2]
+
+    def nid():
+        n[0] += 1
+        return n[0]
+    clicks = ''
+    for sid in ids:
+        a, b, c, d, e = nid(), nid(), nid(), nid(), nid()
+        clicks += (f'<p:par><p:cTn id="{a}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst>'
+                   f'<p:childTnLst><p:par><p:cTn id="{b}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                   f'<p:childTnLst><p:par><p:cTn id="{c}" presetID="10" presetClass="entr" presetSubtype="0" '
+                   f'fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+                   f'<p:set><p:cBhvr><p:cTn id="{d}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/>'
+                   f'</p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl><p:attrNameLst>'
+                   f'<p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to>'
+                   f'<p:strVal val="visible"/></p:to></p:set>'
+                   f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{e}" dur="400"/>'
+                   f'<p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+                   f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
+    xml = (f'<p:timing xmlns:p="{P}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">'
+           f'<p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq">'
+           f'<p:childTnLst>{clicks}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl>'
+           f'<p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl>'
+           f'<p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
+           f'</p:timing>')
+    el = ET.fromstring(xml)
+    sld = slide._element
+    ext = sld.find(f'{{{P}}}extLst')
+    if ext is not None:
+        ext.addprevious(el)
+    else:
+        sld.append(el)
+
+
+def frames(slide, stem, n, x, y, w, h):
+    click_build(slide, [pic(slide, FIG + f'{stem}_{k}.png', x, y, w=w, h=h) for k in range(1, n + 1)])
+
+
 # ================================================================ title
 for sh in title_slide.shapes:
     if not sh.has_text_frame:
@@ -600,21 +644,17 @@ s = new_slide('The Simulation Behind the New-Board Number',
               'box (x) CR-RC^3 (180 ns DREAM / 200 ns VMM), amplitude = peak of the largest pad. Bench-only terms: '
               'tracker pointing 0.45 mm, 2.1 % zero-signal tracks, and either 4.9 % partial-charge tracks (A) or a 5 % '
               '2 mm pointing tail (B). ~1 s per 100k tracks. Fit: 150 cells (5 thresholds x 5 pillar distances x 5 '
-              'angles, plus medians), chi2 315 (A) / 377 (B).')
-pic(s, FIG + 'sim_chain.png', 0.4, 1.3, w=6.4, h=4.15)
-text(s, 0.6, 5.5, 6.3, 0.6, [
-    dict(t='Output: the signal of every simulated muon on its largest pad; below the threshold = lost'),
-], size=13, space=2)
-card(s, 7.05, 1.3, 5.75, 2.2, 'Taken from measurements or known physics', [
-    'Gas: electrons per cluster (argon table), sideways spread (Magboltz, gas with 0.6 % water)',
-    'det2: local drift gap and gain (the maps), pillar positions (3 mm, from the data)',
-    'Pulse: ion tail 130 ns + electronics shaper; muon angles of the stand (or of P2 electrons)'], size=12.5)
-card(s, 7.05, 3.65, 5.75, 1.85, 'Tuned on det2 bench data (9 numbers)', [
-    'Clusters per mm (2.8), dead radius around a pillar (0.67 mm) and a weaker ring around it, avalanche '
-    'fluctuations, gain spread, tracker pointing, the 2 % muons with no signal, a rare low-signal tail '
-    '(two versions: A and B)'], size=12.5, head_color=NAVY)
-keybox(s, 0.6, 6.15, 12.1, 0.6, 'Not a full Garfield/Geant4 simulation: a fast model that must first reproduce det2. '
-                                'Only then do we change the pillars.', size=14)
+              'angles, plus medians), chi2 315 (A) / 377 (B). Click 5 times: one step per click (the PDF shows the '
+              'last frame). Not a full Garfield/Geant4 simulation: a fast model that must first reproduce det2; only '
+              'then are the pillars changed. Comparison with the pad-pair simulation of method 3: backup "Two '
+              'Simulations, Two Jobs".')
+frames(s, 'cartoon_charge', 6, 0.5, 1.15, 12.3, 4.4)
+card(s, 0.6, 5.58, 5.95, 1.22, 'Taken from measurements or known physics', [
+    'Gas properties (argon table, Magboltz with 0.6 % water); det2\'s gap and gain maps and pillar positions; '
+    'pulse shape; muon angles'], size=12)
+card(s, 6.75, 5.58, 5.95, 1.22, 'Tuned on det2 bench data (9 numbers)', [
+    'Clusters per mm, dead zone around a pillar (0.67 mm) and a weaker ring, avalanche spread, gain spread, '
+    'tracker pointing, rare low-signal muons (versions A, B)'], size=12, head_color=NAVY)
 
 s = new_slide('New Board: How We Estimate the +5 to +6 Points',
               'Stage 60 (60_vmm_design_study.py, p2_charge_mc.py; STUDY_vmm_efficiency_outlook_20261129 section 3). '
@@ -769,6 +809,24 @@ text(s, 0.6, 4.95, 12.1, 1.9, [
            'ridge ~7 mm; same map on 24 and 25 Nov (r = 0.97)'),
 ], size=14, space=5)
 
+s = new_slide('Backup – Two Simulations, Two Jobs',
+              'p2_charge_mc.py (stage 60) and p2_deform_model.py simulate_pair (stage 48). They were written for '
+              'different questions and share no code. Neither is a full Garfield/Geant4 simulation of the chamber.',
+              backup=True)
+rows = [['', 'Charge simulation (new board)', 'Pad-pair simulation (method 3)'],
+        ['Question', 'How many muons fall below a threshold, for a given pillar pattern?',
+         'By how much does the blur shrink the delay between two pads?'],
+        ['Looks at', 'the SIZE of the signal on the largest pad', 'the TIME of the signal on two neighbouring pads'],
+        ['Pillars', 'yes: the main ingredient', 'no: not needed for a time difference'],
+        ['Electron clusters', 'argon table; number per mm tuned on det2', 'Garfield (HEED) for our gas'],
+        ['Drift', 'sideways spread (wet gas)', 'drift speed and spread from Magboltz'],
+        ['Pulse', 'peak height of the summed pulse', 'full pulse read every 60 ns, like DREAM'],
+        ['Tuned on det2', '9 numbers, on the measured losses', 'nothing tuned; pulse shape and size from det2 data'],
+        ['Result', 'lost share at any threshold → +5 to +6 points', 'κ = 0.82–0.91 → drift time 118 ns']]
+table(s, 0.6, 1.4, 12.1, [2.3, 4.9, 4.9], rows, size=13, row_h=0.5)
+keybox(s, 0.6, 6.15, 12.1, 0.6, 'Same chamber, two simple models for two different questions: one counts '
+                                'electrons, the other times them.', size=14)
+
 s = new_slide('Backup – Method 3 in Numbers (1): What We Compute',
               'Stage 48 (48_deform_microtpc.py --dt-scale=0.85), det2_long_repos. Pairs: adjacent pads under a track, '
               'both pulses > 120 ADC and not saturated, track within 3 mm of the shared edge; A = larger pulse. Times: '
@@ -786,11 +844,24 @@ card(s, 6.6, 1.35, 6.2, 4.0, 'The calculation', [
     [('Cancel delays: ', {'b': True}), ('D = ½ [ Δt (leaning one way) − Δt (leaning the other way) ]. A cable '
                                         'delay has the same sign both ways and drops out', {})],
     [('Real pads: ', {'b': True}), ('diffusion (~0.2 mm) and the threshold blur the split: plateau D = κ · ½ T_d, '
-                                     'κ = 0.82–0.91 from a simulation of the same selection (next slide)', {})]], size=13)
+                                     'κ = 0.82–0.91 from a simulation of the same selection (next slides)', {})]], size=13)
 keybox(s, 0.6, 6.3, 12.1, 0.5, 'Only time differences inside one event, signed by the tracker: no pulse model, no '
                                'cable delay.', size=14)
 
-s = new_slide('Backup – Method 3 in Numbers (2): The κ Factor',
+s = new_slide('Backup – Method 3 (2): The Pad-Pair Simulation',
+              'p2_deform_model.simulate_pair, called by stage 48 toy_curve() with the data selection; parameters in the '
+              'notes of the next slide. Click 4 times: one step per click (the PDF shows the last frame). The cartoon '
+              'uses a few electrons and a generic pulse for clarity; the simulation uses thousands of muons per slope.',
+              backup=True)
+frames(s, 'cartoon_pair', 5, 0.5, 1.15, 12.3, 4.4)
+text(s, 0.6, 5.65, 12.1, 0.5, [
+    dict(t='Repeated for thousands of muons at each slope, with the same cuts as the data (both pads > 120 ADC) → the '
+           'simulated curve D(slope) for a known drift time', c=GREY),
+], size=13, space=2)
+keybox(s, 0.6, 6.2, 12.1, 0.55, 'Not the simulation of the new board: this one only times the electrons, it has no '
+                                'pillars (see "Two Simulations").', size=14)
+
+s = new_slide('Backup – Method 3 in Numbers (3): The κ Factor',
               'p2_deform_model.simulate_pair, called by stage 48 toy_curve() with the data selection. Clusters: HEED '
               '(garfield_inputs/heed_clusters.csv.gz, Ar/iC4H10 95/5), Poisson along the track, uniform in height; track '
               'position uniform within +-6 mm of the border. Drift: Magboltz dry v_d(E) at E = 300 V / gap, longitudinal '
@@ -801,15 +872,10 @@ s = new_slide('Backup – Method 3 in Numbers (2): The κ Factor',
               '(t_pk / t_l20 / t_cen): wet 118 / 119 / 118 ns, dry 129 / 128 / 126 ns, two other pulse responses (228 ns '
               'shaper) 114-120 ns.', backup=True)
 pic(s, FIG + 'kappa.png', 0.4, 1.3, w=6.0, h=4.15)
-card(s, 6.6, 1.3, 6.2, 2.75, 'The pad-pair simulation', [
-    'Inclined muons crossing the border of two pads, at the slopes of the data',
-    'Clusters along the track from Garfield (HEED) for our gas; electrons drift straight down at the speed for the '
-    'field (Magboltz) and spread on the way',
-    'Each electron gives the same small pulse, shaped like det2\'s measured average pulse; sampled every 60 ns '
-    'like DREAM, with noise',
-    'Same cuts as the data (both pads > 120 ADC), same peak time → D for a known drift time → κ = D / (½ T_d)'],
-     size=12.5)
-text(s, 6.6, 4.2, 6.2, 1.6, [
+card(s, 6.6, 1.3, 6.2, 1.75, 'Reading the plot', [
+    'κ = how much of the ideal delay ½ T_d survives, from the pad-pair simulation (previous slide)',
+    'The two curves: the SAME simulation, run with two amounts of sideways spread of the electrons'], size=13)
+text(s, 6.6, 3.25, 6.2, 2.0, [
     dict(t=[('Why κ < 1: ', {'b': True}), ('electrons spread sideways, so part of the top charge lands on the '
                                           '"early" pad, and the peak time follows where most of the charge is', {})]),
     dict(t=[('What matters: ', {'b': True}), ('the sideways spread. Dry gas: 129 ns instead of 118. Other pulse '
@@ -818,7 +884,7 @@ text(s, 6.6, 4.2, 6.2, 1.6, [
 keybox(s, 0.6, 6.2, 12.1, 0.55, 'κ is a geometric correction: the simulation only has to get the sideways spread of '
                                 'the electrons right.', size=14)
 
-s = new_slide('Backup – Method 3 in Numbers (3): Time to Gap',
+s = new_slide('Backup – Method 3 in Numbers (4): Time to Gap',
               'Stage 48 drift_time_by_zone.csv (t_pk; t_l20 and t_cen within 1-8 ns), zones from the preliminary per-pad '
               'gap (< 3.6, 3.6-4.4, > 5.5 mm dry scale; the 4.4-5.5 zone gives 128 +- 6 ns). Fit: least-squares scale of '
               'the simulated D(|s|) for |s| > 0.10. mm: gap = T_d x v_d(E) with v_d from the det2 drift scan, anchored at '
