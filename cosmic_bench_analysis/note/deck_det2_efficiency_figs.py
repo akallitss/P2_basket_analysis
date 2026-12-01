@@ -996,3 +996,73 @@ fig_newboard_lattice()
 print('det5 check', {k: v for k, v in fig_model_checks().items() if k in ('data', 'const_6.4', 'prop_6.4')})
 fig_mtpc_geom()
 print('micro-TPC drift times', fig_mtpc_fit())
+
+
+# ================================================================ 17. the two simulations explained (1 Dec, second round)
+def fig_sim_chain():
+    """Drawing of the charge simulation of stage 60 (p2_charge_mc): one muon, step by step."""
+    fig, ax = plt.subplots(figsize=(7.6, 5.4))
+    blank(ax)
+    g = 4.0
+    ax.add_patch(Rectangle((-4.2, g), 8.4, 0.12, color=NAVY))
+    ax.text(4.3, g + 0.06, 'drift electrode', fontsize=11, va='center', color=NAVY)
+    ax.plot([-4.2, 4.2], [0.45, 0.45], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+    ax.text(4.3, 0.45, 'mesh', fontsize=11, va='center')
+    for xp in (-1.5, 1.5):                       # pillars 3 mm apart, with their dead zone
+        ax.add_patch(Rectangle((xp - 0.42, 0.18), 0.84, 0.27, color=GREY))
+        ax.add_patch(Rectangle((xp - 0.67, 0.45), 1.34, 0.32, color=RED, alpha=0.18, lw=0))
+    ax.add_patch(Rectangle((-4.15, -0.05), 4.1, 0.2, color='#C8A24A'))
+    ax.add_patch(Rectangle((0.05, -0.05), 4.1, 0.2, color='#C8A24A'))
+    ax.text(-2.1, -0.25, 'pad', ha='center', va='top', fontsize=11.5)
+    ax.text(2.1, -0.25, 'pad', ha='center', va='top', fontsize=11.5)
+    s = 0.45
+    xt = lambda z: 0.55 + (z - 2.2) * s
+    ax.plot([xt(g + 0.7), xt(0.45)], [g + 0.7, 0.45], color=DARK, lw=2.2)
+    rng = np.random.default_rng(3)
+    zc = np.sort(rng.uniform(0.7, g - 0.15, 9))
+    for z in zc:
+        x0 = xt(z)
+        ax.plot(x0, z, 'o', ms=7, color=AMBER, zorder=4)
+        for k in range(3):
+            xe = x0 + rng.normal() * 0.13 * np.sqrt(z)
+            dead = abs(xe - 1.5) < 0.67 or abs(xe + 1.5) < 0.67
+            ax.plot([x0, xe], [z, 0.5], color=RED if dead else TEAL, lw=0.8, alpha=0.75)
+            ax.plot(xe, 0.5, 'x' if dead else 'v', ms=5, color=RED if dead else TEAL)
+
+    def num(x, y, n, txt, c=DARK):
+        ax.add_patch(Circle((x, y), 0.2, color=NAVY))
+        ax.text(x, y, str(n), ha='center', va='center', color='white', fontsize=11, fontweight='bold')
+        ax.text(x + 0.3, y, txt, va='center', fontsize=11.5, color=c)
+    num(-4.0, 4.75, 1, 'muon: a few clusters of electrons')
+    num(-4.0, 3.0, 2, 'electrons drift down\nand spread sideways')
+    num(2.5, 2.3, 3, 'near a pillar:\nelectron lost', c=RED)
+    num(-4.0, 1.35, 4, 'at the mesh: avalanche\nof random size')
+    num(-4.0, -0.95, 5, 'pad signal = sum of all electrons,\nshaped like the electronics pulse')
+    ax.set_xlim(-4.4, 5.6)
+    ax.set_ylim(-1.5, 5.1)
+    save(fig, 'sim_chain.png')
+
+
+def fig_kappa():
+    """kappa = D / (T_d / 2) of the pad-pair simulation (stage 48), wet and dry diffusion, nominal 4 mm gap."""
+    fig, ax = plt.subplots(figsize=(6.6, 4.6))
+    for d, c, lab in [(R + '48_deform_microtpc_dt0.85/', NAVY, 'sideways spread of the wet gas (used)'),
+                      (R + '48_deform_microtpc/', GREY, 'sideways spread of dry gas (+18 %)')]:
+        m = [r for r in csv.DictReader(open(d + 'toy_curves.csv')) if r['model'] == 'gap 4.0 mm (nominal)']
+        sv = np.array([float(r['s']) for r in m])
+        k = np.array([float(r['D_t_pk']) for r in m]) / (float(m[0]['T_d']) / 2)
+        ax.plot(sv, k, 'o-', color=c, lw=2, ms=6, label=lab)
+    ax.axhline(1.0, color=GREY, ls='--', lw=1.2)
+    ax.text(0.01, 1.02, 'no blur: D = ½ T_d', fontsize=11.5, color=GREY)
+    ax.axvspan(0.28, 0.45, color=NAVY, alpha=0.07, lw=0)
+    ax.text(0.29, 0.42, 'plateau used:\nκ ≈ 0.82–0.91', fontsize=12, color=NAVY)
+    ax.set_xlim(0, 0.45)
+    ax.set_ylim(0, 1.12)
+    ax.set_xlabel('|track slope| along the pad pair')
+    ax.set_ylabel('κ = D / (½ T_d), simulated')
+    ax.legend(frameon=False, loc='lower right', fontsize=11.5)
+    save(fig, 'kappa.png')
+
+
+fig_sim_chain()
+fig_kappa()
