@@ -1046,8 +1046,8 @@ def fig_sim_chain():
 def fig_kappa():
     """kappa = D / (T_d / 2) of the pad-pair simulation (stage 48), wet and dry diffusion, nominal 4 mm gap."""
     fig, ax = plt.subplots(figsize=(6.6, 4.6))
-    for d, c, lab in [(R + '48_deform_microtpc_dt0.85/', NAVY, 'sideways spread of the wet gas (used)'),
-                      (R + '48_deform_microtpc/', GREY, 'sideways spread of dry gas (+18 %)')]:
+    for d, c, lab in [(R + '48_deform_microtpc_dt0.85/', NAVY, 'less sideways spread (wet gas, used)'),
+                      (R + '48_deform_microtpc/', GREY, '18 % more sideways spread (dry gas)')]:
         m = [r for r in csv.DictReader(open(d + 'toy_curves.csv')) if r['model'] == 'gap 4.0 mm (nominal)']
         sv = np.array([float(r['s']) for r in m])
         k = np.array([float(r['D_t_pk']) for r in m]) / (float(m[0]['T_d']) / 2)
@@ -1066,3 +1066,188 @@ def fig_kappa():
 
 fig_sim_chain()
 fig_kappa()
+
+
+# ================================================================ 18. click-by-click cartoons of the two simulations (1 Dec, third round)
+# Every frame has the same canvas (no tight bbox) so the frames can be stacked on a slide and revealed one per click.
+# The step list on the left shows all steps in every frame: done steps dark, the current one red, later ones pale.
+PALEGREY = '#C9C9C9'
+
+
+def _frame_save(fig, name):
+    fig.savefig(OUT + name, dpi=200, facecolor='white')
+    plt.close(fig)
+    print('wrote', name)
+
+
+def _steps(ax, steps, k, title):
+    ax.set_axis_off()
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.text(0.03, 0.96, title, fontsize=14, fontweight='bold', color=NAVY, va='top')
+    y = 0.85
+    for i, st in enumerate(steps, start=1):
+        c = RED if i == k else (DARK if i < k else PALEGREY)
+        ax.add_patch(Circle((0.07, y - 0.022), 0.03, color=c if i <= k else PALEGREY, transform=ax.transAxes))
+        ax.text(0.07, y - 0.022, str(i), ha='center', va='center', color='white', fontsize=11, fontweight='bold')
+        ax.text(0.14, y, st, fontsize=12, color=c, va='top', fontweight='bold' if i == k else 'normal', linespacing=1.1)
+        y -= 0.046 * (st.count('\n') + 1) + 0.045
+
+
+def _ser(t, tau=55.0):
+    t = np.clip(t, 0, None)
+    return (t / tau) ** 3 * np.exp(-t / tau) / (27 * np.exp(-3))
+
+
+def fig_cartoon_charge():
+    """p2_charge_mc, one muon, 6 steps -> cartoon_charge_1..6.png"""
+    steps = ['A muon crosses the drift gap',
+             'It leaves a few clusters of electrons\n(how many, and how big: random)',
+             'Electrons drift down to the mesh\nand spread a little sideways',
+             'Electrons that arrive close to a\npillar are lost (no avalanche)',
+             'At the mesh each electron makes an\navalanche of random size',
+             'Each pad adds up its small pulses:\nabove the threshold = muon seen']
+    g, mesh = 4.0, 0.45
+    pil = (-1.5, 1.5)
+    rd = 0.67
+    xt = lambda z: 0.55 + (z - 2.2) * 0.45
+    rng = np.random.default_rng(3)
+    zc = np.sort(rng.uniform(0.75, g - 0.15, 9))
+    sizes = [1, 2, 1, 1, 3, 1, 2, 1, 1]
+    el = []
+    for z, n in zip(zc, sizes):
+        for _ in range(n):
+            xe = xt(z) + rng.normal() * 0.13 * np.sqrt(z)
+            el.append((xt(z), z, xe, min(abs(xe - p) for p in pil) < rd, rng.gamma(1.7, 1 / 1.7)))
+    for k in range(1, 7):
+        fig = plt.figure(figsize=(12, 4.4))
+        _steps(fig.add_axes([0.0, 0.0, 0.33, 1.0]), steps, k, 'Charge simulation: one muon')
+        ax = fig.add_axes([0.34, 0.02, 0.42, 0.96])
+        ax.set_axis_off()
+        ax.add_patch(Rectangle((-4.2, g), 8.4, 0.12, color=NAVY))
+        ax.text(-4.2, g + 0.3, 'drift electrode', fontsize=11, color=NAVY)
+        ax.plot([-4.2, 4.2], [mesh, mesh], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+        ax.text(4.25, mesh, 'mesh', fontsize=11, va='center')
+        for xp in pil:
+            ax.add_patch(Rectangle((xp - 0.42, 0.18), 0.84, mesh - 0.18, color=GREY))
+            ax.add_patch(Rectangle((xp - rd, mesh), 2 * rd, 0.3, color=RED, alpha=0.16, lw=0))
+        ax.text(-1.5, -0.05, 'pillar', ha='center', va='top', fontsize=10.5, color=GREY)
+        ax.add_patch(Rectangle((-4.15, -0.55), 4.1, 0.2, color='#C8A24A'))
+        ax.add_patch(Rectangle((0.05, -0.55), 4.1, 0.2, color='#C8A24A'))
+        ax.text(-2.1, -0.7, 'pad A', ha='center', va='top', fontsize=11.5, fontweight='bold')
+        ax.text(2.1, -0.7, 'pad B', ha='center', va='top', fontsize=11.5, fontweight='bold')
+        ax.plot([xt(g + 0.7), xt(mesh)], [g + 0.7, mesh], color=DARK, lw=2.4)
+        if k == 1:
+            ax.text(xt(g + 0.7) + 0.15, g + 0.6, 'muon', fontsize=12)
+        if k >= 2:
+            for z in zc:
+                ax.plot(xt(z), z, 'o', ms=8, color=AMBER, zorder=4)
+        if k >= 3:
+            for x0, z, xe, dead, gn in el:
+                c = RED if (dead and k >= 4) else TEAL
+                ax.plot([x0, xe], [z, mesh + 0.05], color=c, lw=1.0, alpha=0.8)
+                ax.plot(xe, mesh + 0.05, 'x' if (dead and k >= 4) else 'v', ms=6, color=c, mew=2)
+        if k >= 4:
+            ax.text(1.5, 1.25, 'lost', ha='center', fontsize=12, color=RED, fontweight='bold')
+        if k >= 5:
+            for x0, z, xe, dead, gn in el:
+                if not dead:
+                    w = 0.06 + 0.11 * gn
+                    ax.add_patch(Polygon([(xe, mesh), (xe - w, 0.05), (xe + w, 0.05)], color=AMBER, alpha=0.9))
+        ax.set_xlim(-4.4, 4.9)
+        ax.set_ylim(-1.1, 5.0)
+        if k >= 6:
+            pa = fig.add_axes([0.80, 0.22, 0.18, 0.56])
+            t = np.linspace(0, 700, 400)
+            v = 4.0 / 118
+            for side, c, lab in [(-1, TEAL, 'pad A'), (1, NAVY, 'pad B')]:
+                y = sum(gn * _ser(t - (z - mesh) / v) for x0, z, xe, dead, gn in el if not dead and np.sign(xe) == side)
+                pa.plot(t, y, color=c, lw=2.2, label=lab)
+            pa.axhline(2.0, color=RED, ls='--', lw=1.4)
+            pa.text(690, 2.15, 'threshold', color=RED, fontsize=10.5, ha='right')
+            pa.set_xlabel('time [ns]', fontsize=11)
+            pa.set_yticks([])
+            pa.tick_params(labelsize=10)
+            pa.set_title('pad signals', fontsize=12)
+            pa.legend(frameon=False, fontsize=10.5, loc='upper right')
+            pa.grid(False)
+        _frame_save(fig, f'cartoon_charge_{k}.png')
+
+
+def fig_cartoon_pair():
+    """p2_deform_model.simulate_pair, one tilted muon across a pad border, 5 steps -> cartoon_pair_1..5.png"""
+    steps = ['A tilted muon crosses the border\nbetween two pads',
+             'Clusters of electrons along the track\n(numbers from Garfield for our gas)',
+             'Electrons drift straight down, with a\nsmall sideways spread: right of the\nborder → pad B, left → pad A',
+             'Each electron adds the same small\npulse (det2\'s average pulse); read\nevery 60 ns like DREAM',
+             'Peak time of each pad → delay Δt.\nThe simulation knows the true drift\ntime, so it gives κ = D / (½ T_d)']
+    g, mesh = 4.0, 0.45
+    xt = lambda z: (z - (g + mesh) / 2) * 0.45
+    rng = np.random.default_rng(7)
+    zc = np.sort(rng.uniform(0.6, g - 0.1, 12))
+    el = []
+    for z in zc:
+        for _ in range(int(rng.integers(1, 3))):
+            el.append((xt(z), z, xt(z) + rng.normal() * 0.13 * np.sqrt(z)))
+    v = 4.0 / 118
+    t = np.linspace(0, 600, 500)
+    ts = np.arange(0, 600, 60) + 17
+    puls = {}
+    for side in (-1, 1):
+        f = lambda tt: sum(_ser(tt - 40 - (z - mesh) / v) for x0, z, xe in el if np.sign(xe) == side)
+        puls[side] = (f(t), f(ts))
+    for k in range(1, 6):
+        fig = plt.figure(figsize=(12, 4.4))
+        _steps(fig.add_axes([0.0, 0.0, 0.33, 1.0]), steps, k, 'Pad-pair simulation: one tilted muon')
+        ax = fig.add_axes([0.34, 0.02, 0.40, 0.96])
+        ax.set_axis_off()
+        ax.add_patch(Rectangle((-3.2, g), 6.4, 0.12, color=NAVY))
+        ax.text(-3.2, g + 0.3, 'drift electrode', fontsize=11, color=NAVY)
+        ax.plot([-3.2, 3.2], [mesh, mesh], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+        ax.text(3.25, mesh, 'mesh', fontsize=11, va='center')
+        ax.add_patch(Rectangle((-3.15, 0.05), 3.1, 0.2, color='#C8A24A'))
+        ax.add_patch(Rectangle((0.05, 0.05), 3.1, 0.2, color='#C8A24A'))
+        ax.text(-1.6, -0.1, 'pad A', ha='center', va='top', fontsize=12, fontweight='bold', color=TEAL)
+        ax.text(1.6, -0.1, 'pad B', ha='center', va='top', fontsize=12, fontweight='bold', color=RED)
+        ax.plot([0, 0], [-0.1, g], color=GREY, lw=0.8, ls=':')
+        ax.plot([xt(g + 0.6), xt(mesh - 0.1)], [g + 0.6, mesh - 0.1], color=DARK, lw=2.4)
+        if k == 1:
+            ax.text(xt(g + 0.6) + 0.15, g + 0.5, 'muon', fontsize=12)
+        if k >= 2:
+            for z in zc:
+                ax.plot(xt(z), z, 'o', ms=7, color=AMBER, zorder=4)
+        if k >= 3:
+            for x0, z, xe in el:
+                c = RED if xe > 0 else TEAL
+                ax.plot([x0, xe], [z, mesh + 0.05], color=c, lw=1.0, alpha=0.85)
+                ax.plot(xe, mesh + 0.05, 'v', ms=5.5, color=c)
+            ax.text(-3.1, 2.9, 'from low in the gap:\nshort drift → early', fontsize=10.5, color=TEAL)
+            ax.text(3.1, 3.4, 'from high in the gap:\nlong drift → late', fontsize=10.5, color=RED, ha='right')
+        ax.set_xlim(-3.4, 3.9)
+        ax.set_ylim(-0.8, 5.0)
+        if k >= 4:
+            pa = fig.add_axes([0.78, 0.22, 0.20, 0.56])
+            for side, c, lab in [(-1, TEAL, 'pad A'), (1, RED, 'pad B')]:
+                yc, ys = puls[side]
+                pa.plot(t, yc, color=c, lw=1.6, alpha=0.6)
+                pa.plot(ts, ys, 'o', color=c, ms=5, label=lab)
+                if k >= 5:
+                    tp = t[np.argmax(yc)]
+                    pa.axvline(tp, color=c, ls='--', lw=1.2)
+            if k >= 5:
+                ta, tb = t[np.argmax(puls[-1][0])], t[np.argmax(puls[1][0])]
+                ym = max(puls[1][0].max(), puls[-1][0].max())
+                pa.annotate('', xy=(tb, ym * 1.08), xytext=(ta, ym * 1.08), arrowprops=dict(arrowstyle='<->', color=DARK))
+                pa.text((ta + tb) / 2, ym * 1.13, 'Δt', ha='center', fontsize=12, fontweight='bold')
+                pa.set_ylim(0, ym * 1.3)
+            pa.set_xlabel('time [ns]', fontsize=11)
+            pa.set_yticks([])
+            pa.tick_params(labelsize=10)
+            pa.set_title('pulses of the two pads', fontsize=12)
+            pa.legend(frameon=False, fontsize=10.5, loc='upper right')
+            pa.grid(False)
+        _frame_save(fig, f'cartoon_pair_{k}.png')
+
+
+fig_cartoon_charge()
+fig_cartoon_pair()
