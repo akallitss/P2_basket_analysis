@@ -590,6 +590,32 @@ text(s, 8.3, 1.4, 4.6, 4.9, [
     dict(t='Ceiling ~95 % today, set by things we do not yet understand (next slide)', c=GREY),
 ], size=15, space=6)
 
+s = new_slide('The Simulation Behind the New-Board Number',
+              'p2_charge_mc.py (stage 60). Per muon: Poisson number of clusters along the path in the local gap '
+              '(n_c fitted 2.84 /mm, variant B 2.78), cluster sizes from the Ar table of Fischle et al. (1/n^2 tail); '
+              'transverse diffusion 0.133 mm/sqrt(mm) (Magboltz, 0.6 % water); electrons within r_d = 0.4 + 0.27 mm of '
+              'a pillar centre of the measured 3.0 mm lattice are lost, a soft ring outside multiplies the gain by '
+              '1 - 0.40 exp(-(r - r_d)/0.25 mm); Polya per electron (theta 0.70); track gain exp(lnG + N(0, 0.20)) with '
+              'lnG of the stage-49 map; 12 mm pads at a random offset; pad pulse = arrival-time histogram (x) 130 ns ion '
+              'box (x) CR-RC^3 (180 ns DREAM / 200 ns VMM), amplitude = peak of the largest pad. Bench-only terms: '
+              'tracker pointing 0.45 mm, 2.1 % zero-signal tracks, and either 4.9 % partial-charge tracks (A) or a 5 % '
+              '2 mm pointing tail (B). ~1 s per 100k tracks. Fit: 150 cells (5 thresholds x 5 pillar distances x 5 '
+              'angles, plus medians), chi2 315 (A) / 377 (B).')
+pic(s, FIG + 'sim_chain.png', 0.4, 1.3, w=6.4, h=4.15)
+text(s, 0.6, 5.5, 6.3, 0.6, [
+    dict(t='Output: the signal of every simulated muon on its largest pad; below the threshold = lost'),
+], size=13, space=2)
+card(s, 7.05, 1.3, 5.75, 2.2, 'Taken from measurements or known physics', [
+    'Gas: electrons per cluster (argon table), sideways spread (Magboltz, gas with 0.6 % water)',
+    'det2: local drift gap and gain (the maps), pillar positions (3 mm, from the data)',
+    'Pulse: ion tail 130 ns + electronics shaper; muon angles of the stand (or of P2 electrons)'], size=12.5)
+card(s, 7.05, 3.65, 5.75, 1.85, 'Tuned on det2 bench data (9 numbers)', [
+    'Clusters per mm (2.8), dead radius around a pillar (0.67 mm) and a weaker ring around it, avalanche '
+    'fluctuations, gain spread, tracker pointing, the 2 % muons with no signal, a rare low-signal tail '
+    '(two versions: A and B)'], size=12.5, head_color=NAVY)
+keybox(s, 0.6, 6.15, 12.1, 0.6, 'Not a full Garfield/Geant4 simulation: a fast model that must first reproduce det2. '
+                                'Only then do we change the pillars.', size=14)
+
 s = new_slide('New Board: How We Estimate the +5 to +6 Points',
               'Stage 60 (60_vmm_design_study.py, p2_charge_mc.py; STUDY_vmm_efficiency_outlook_20261129 section 3). '
               'Simulation: Poisson clusters (Ar cluster sizes, 2.8 /mm fitted), wet-gas transverse diffusion, measured '
@@ -600,7 +626,7 @@ s = new_slide('New Board: How We Estimate the +5 to +6 Points',
               'stand muons carries its channel threshold in units of the chamber median; calibration offset +0.8 / '
               '+1.2 points so that today = the audit prediction 10.31 %. VMM-side terms after the fixes: 2.2 points. '
               'Pillar rules for a 0.5 mm pillar: const = same dead-ring width, prop = dead radius scales with diameter.')
-steps = [('1  Simulate det2, muon by muon',
+steps = [('1  Simulate det2, muon by muon (previous slide)',
           'Electron clusters along the track, drift and spread, lost if they land near a pillar, avalanche that '
           'fluctuates, local gap and gain from the det2 maps'),
          ('2  Tune it on det2 bench data',
@@ -760,11 +786,39 @@ card(s, 6.6, 1.35, 6.2, 4.0, 'The calculation', [
     [('Cancel delays: ', {'b': True}), ('D = ½ [ Δt (leaning one way) − Δt (leaning the other way) ]. A cable '
                                         'delay has the same sign both ways and drops out', {})],
     [('Real pads: ', {'b': True}), ('diffusion (~0.2 mm) and the threshold blur the split: plateau D = κ · ½ T_d, '
-                                     'κ = 0.82–0.91 from a simulation of the same selection', {})]], size=13)
+                                     'κ = 0.82–0.91 from a simulation of the same selection (next slide)', {})]], size=13)
 keybox(s, 0.6, 6.3, 12.1, 0.5, 'Only time differences inside one event, signed by the tracker: no pulse model, no '
                                'cable delay.', size=14)
 
-s = new_slide('Backup – Method 3 in Numbers (2): Time to Gap',
+s = new_slide('Backup – Method 3 in Numbers (2): The κ Factor',
+              'p2_deform_model.simulate_pair, called by stage 48 toy_curve() with the data selection. Clusters: HEED '
+              '(garfield_inputs/heed_clusters.csv.gz, Ar/iC4H10 95/5), Poisson along the track, uniform in height; track '
+              'position uniform within +-6 mm of the border. Drift: Magboltz dry v_d(E) at E = 300 V / gap, longitudinal '
+              'and transverse diffusion, transverse x 0.85 (Magboltz with 0.5-0.75 % water). Single-electron response '
+              'fitted to the det2 mean pulse (ion box 278 ns, shaper peaking 174 ns, electron fraction 0.6), Polya '
+              'theta = 1, 32 samples of 60 ns with a random trigger phase, 12 ADC noise, amplitude scale set to the data '
+              'median of central tracks (1157 ADC). Cuts: both pads > 120 ADC, larger pad < 3800 ADC. Nominal zone T_d '
+              '(t_pk / t_l20 / t_cen): wet 118 / 119 / 118 ns, dry 129 / 128 / 126 ns, two other pulse responses (228 ns '
+              'shaper) 114-120 ns.', backup=True)
+pic(s, FIG + 'kappa.png', 0.4, 1.3, w=6.0, h=4.15)
+card(s, 6.6, 1.3, 6.2, 2.75, 'The pad-pair simulation', [
+    'Inclined muons crossing the border of two pads, at the slopes of the data',
+    'Clusters along the track from Garfield (HEED) for our gas; electrons drift straight down at the speed for the '
+    'field (Magboltz) and spread on the way',
+    'Each electron gives the same small pulse, shaped like det2\'s measured average pulse; sampled every 60 ns '
+    'like DREAM, with noise',
+    'Same cuts as the data (both pads > 120 ADC), same peak time → D for a known drift time → κ = D / (½ T_d)'],
+     size=12.5)
+text(s, 6.6, 4.2, 6.2, 1.6, [
+    dict(t=[('Why κ < 1: ', {'b': True}), ('electrons spread sideways, so part of the top charge lands on the '
+                                          '"early" pad, and the peak time follows where most of the charge is', {})]),
+    dict(t=[('What matters: ', {'b': True}), ('the sideways spread. Dry gas: 129 ns instead of 118. Other pulse '
+                                              'shapes: 114–120 ns', {})]),
+], size=13, space=4)
+keybox(s, 0.6, 6.2, 12.1, 0.55, 'κ is a geometric correction: the simulation only has to get the sideways spread of '
+                                'the electrons right.', size=14)
+
+s = new_slide('Backup – Method 3 in Numbers (3): Time to Gap',
               'Stage 48 drift_time_by_zone.csv (t_pk; t_l20 and t_cen within 1-8 ns), zones from the preliminary per-pad '
               'gap (< 3.6, 3.6-4.4, > 5.5 mm dry scale; the 4.4-5.5 zone gives 128 +- 6 ns). Fit: least-squares scale of '
               'the simulated D(|s|) for |s| > 0.10. mm: gap = T_d x v_d(E) with v_d from the det2 drift scan, anchored at '
