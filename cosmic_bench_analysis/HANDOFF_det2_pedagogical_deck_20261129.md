@@ -15,6 +15,10 @@
   main slides; it showed the dry-diffusion 113 / 129 / 174 before). Slide 20 (Loss 2) DREAM bars now use the 96 % rule (no
   hit near the track, 4.6 / 4.1 / 3.3 / 1.8 %) instead of no-hit-in-event (3.8 / 3.4 / 2.4 / 0.9). Levers table: new row
   "No spot thinner than 4 mm, +0.2 to +0.4".
+- Second round (same day, user: "we don't know what this simulation is doing"): slide 31 *The Simulation Behind the
+  New-Board Number* (p2_charge_mc chain drawn step by step; what is taken from measurements vs the 9 numbers tuned on det2)
+  and backup *Method 3 in Numbers (2): The κ Factor* (p2_deform_model.simulate_pair; κ vs slope for wet and dry
+  diffusion). Deck now 46 slides.
 - Previous version kept in `.build_det2_efficiency_pedagogical/previous_20261129/`. Rebuild venv: `~/venvs/deck` (exists).
   Run stage 61 before `make_figs.py` if its outputs are missing (`.venv/bin/python 61_gap_floor_study.py`, 2.5 min).
 - The VMM stand deck (`P2_VMM_Stand_Missed_Muons_2026-12-02`) still quotes "+5-6" for the new board without these slides.
