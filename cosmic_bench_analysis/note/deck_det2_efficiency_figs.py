@@ -279,7 +279,8 @@ def fig_maps():
 def fig_gap_effects():
     gaps = ['3.7', '4.4', '5.3', '7.0']           # gap classes x 1.11
     amp = [982, 1104, 1452, 1859]
-    lost_dream = [3.8, 3.4, 2.4, 0.9]
+    lost_dream = [4.6, 4.1, 3.3, 1.8]             # no hit near the track (the 96 % rule), stage 60 part A (was the
+                                                  # stage-49 no-hit-in-event share 3.8 / 3.4 / 2.4 / 0.9 before 1 Dec)
     lost_vmm = [10.7, 9.2, 7.1, 3.7]              # x = 0.140 (STUDY_vmm_efficiency_outlook §2)
     st = [19.8, 21.1, 24.7, 32.4]
     fig, axs = plt.subplots(1, 3, figsize=(13.0, 4.3))
@@ -752,3 +753,246 @@ def fig_gm_sum():
 
 
 fig_gm_sum()
+
+
+# ================================================================ 16. additions of 1 Dec 2026
+# efficiency vs local drift gap and the 4 mm floor (stage 61), how the new-board number is made (stage 60),
+# method 3 (micro-TPC) in numbers (stage 48 with wet-gas diffusion)
+import json  # noqa: E402
+
+D61 = '/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/gap_floor_20261201/'
+D60 = '/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/vmm_design_20261129/'
+M48 = R + '48_deform_microtpc_dt0.85/'
+VMM_FIXED = 0.2 + 0.12 + 0.11 + 0.2 + 1.6      # stand-side points after the read-out fixes (stage 60 stand_total)
+
+
+def fig_eff_vs_gap():
+    A = list(csv.DictReader(open(D61 + 'eff_vs_gap.csv')))
+    f = lambda k: np.array([float(r[k]) for r in A])
+    J = json.load(open(D61 + 'results.json'))
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(13.4, 4.9), gridspec_kw=dict(width_ratios=[1.65, 1]))
+    ax.axvspan(3.2, 4.0, color=TEAL, alpha=0.09, lw=0)
+    ax.axvline(4.0, color=GREY, ls='--', lw=1.2)
+    for key, c, lab in [('dream', NAVY, 'DREAM threshold (2.5 % of a typical signal)'),
+                        ('vmm', RED, 'VMM threshold (14 % of a typical signal)')]:
+        cur = J['fit'][key]['curve']
+        x = np.array([q['gap'] for q in cur])
+        ax.fill_between(x, 100 - np.array([q['hi'] for q in cur]), 100 - np.array([q['lo'] for q in cur]), color=c,
+                        alpha=0.18, lw=0)
+        ax.plot(x, 100 - np.array([q['p'] for q in cur]), color=c, lw=2.2)
+        ax.errorbar(f('gap'), 100 - f(key), yerr=f('e_' + key), fmt='o', color=c, ms=6.5, elinewidth=1.3, label=lab)
+    ax.text(3.27, 99.3, 'thinner\nthan 4 mm', color=TEAL, fontsize=12.5, va='top')
+    ax.set_xlim(3.2, 7.7)
+    ax.set_ylim(84, 100)
+    ax.set_xlabel('local drift gap [mm]')
+    ax.set_ylabel('efficiency [%]')
+    ax.legend(frameon=False, loc='lower right', fontsize=12)
+    ax.text(7.65, 84.4 + 3.6, 'dots: measured\nline: same gain everywhere', ha='right', fontsize=11.5, color=GREY)
+    # right: how much of the chamber sits at each gap (stage-49 pads)
+    x, y, gap, lnG = read_pads()
+    gt = gap[np.isfinite(gap)] * 1.11
+    bins = np.arange(3.2, 8.01, 0.2)
+    h, e = np.histogram(gt, bins)
+    h = 100 * h / len(gt)
+    ax2.bar(e[:-1], h, width=0.19, align='edge', color=[TEAL if b < 4.0 - 1e-6 else PALE for b in e[:-1]])
+    ax2.axvline(4.0, color=GREY, ls='--', lw=1.2)
+    thin = 100 * np.mean(gt < 4.0)
+    ax2.text(3.25, h.max() * 0.98, f'{thin:.0f} % of the pads\nbelow 4 mm', color=TEAL, fontsize=12.5, va='top')
+    ax2.text(6.0, h.max() * 0.35, 'ridge', color=GREY, fontsize=12.5)
+    ax2.set_xlabel('local drift gap [mm]')
+    ax2.set_ylabel('share of the pads [%]')
+    ax2.set_title('How much of det2 has each gap', fontsize=13.5)
+    ax2.set_xlim(3.2, 8.0)
+    ax2.grid(axis='x', visible=False)
+    fig.tight_layout(w_pad=3)
+    save(fig, 'eff_vs_gap.png')
+    return J
+
+
+def fig_gap_floor(J):
+    t = J['pads']['thin']
+    F = J['fit']
+    panels = [('signal size\n[× chamber median]', t['signal'], '{:.2f}', TEAL),
+              ('time resolution\n[ns]', t['sigma_t'], '{:.1f}', AMBER),
+              ('muons lost, DREAM\n[%]', [F['dream']['model_thin'], F['dream']['floor_thin']], '{:.1f}', NAVY),
+              ('muons lost, VMM\nthreshold [%]', [F['vmm']['model_thin'], F['vmm']['floor_thin']], '{:.1f}', RED)]
+    fig, axs = plt.subplots(1, 4, figsize=(13.4, 4.0))
+    for ax, (ttl, v, fmt, c) in zip(axs, panels):
+        ax.bar([0, 1], v, color=[PALE, c], width=0.62)
+        for i, vv in enumerate(v):
+            ax.text(i, vv * 1.02, fmt.format(vv), ha='center', va='bottom', fontsize=13.5, fontweight='bold' if i else 'normal')
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels([f'today\n{t["gap"][0]:.1f} mm', f'if ≥ 4 mm\n{t["gap"][1]:.1f} mm'], fontsize=12.5)
+        ax.set_title(ttl, fontsize=13.5)
+        ax.set_ylim(0, max(v) * 1.22)
+        ax.grid(axis='x', visible=False)
+    fig.tight_layout(w_pad=2.2)
+    save(fig, 'gap_floor.png')
+
+
+def fig_newboard_steps():
+    J = json.load(open(D60 + 'results.json'))
+    rng = lambda vals: (min(vals), max(vals))
+    out = {}
+    for d, p in [(0.5, 3.0), (0.8, 4.11), (0.5, 4.11)]:
+        v = [r['chamber'] for var in ('part', 'tail') for r in J['design_' + var]['pillar_grid']
+             if r['gap'] == 4.4 and r['diam'] == d and r['pitch'] == p]
+        out[(d, p)] = rng([100 - 100 * c - VMM_FIXED for c in v])
+    none = rng([100 - 100 * r['chamber'] - VMM_FIXED for var in ('part', 'tail') for r in J['design_' + var]['gap_scan']
+                if r['pillars'] == 'none' and r['gap'] == 4.4])
+    today = 100 - 100 * J['design_part']['today']['chamber'] - VMM_FIXED
+    new = rng([100 - 100 * r['total'] for var in ('part', 'tail') for r in J['design_' + var]['roadmap']
+               if r['step'].startswith('new board')])
+    bars = [('det2 today\n0.8 mm,\n3 mm apart', (today, today), NAVY),
+            ('only smaller\n0.5 mm,\n3 mm apart', out[(0.5, 3.0)], PALE),
+            ('only further\napart: 0.8 mm,\n4.11 mm apart', out[(0.8, 4.11)], PALE),
+            ('new board\n0.5 mm,\n4.11 mm apart', new, GREEN),
+            ('no small\npillars at all\n(limit)', none, LIGHT)]
+    fig, ax = plt.subplots(figsize=(8.8, 5.0))
+    for i, (lab, (lo, hi), c) in enumerate(bars):
+        ax.bar(i, (lo + hi) / 2 - 84, bottom=84, color=c, width=0.62, ec=GREY if c == LIGHT else c,
+               ls='--' if c == LIGHT else '-')
+        if hi - lo > 0.05:
+            ax.plot([i, i], [lo, hi], color=DARK, lw=2)
+            for yy in (lo, hi):
+                ax.plot([i - 0.08, i + 0.08], [yy, yy], color=DARK, lw=2)
+            ax.text(i, hi + 0.3, f'{lo:.1f}–{hi:.1f}', ha='center', fontsize=12.5, fontweight='bold')
+        else:
+            ax.text(i, hi + 0.3, f'{hi:.1f}', ha='center', fontsize=12.5, fontweight='bold')
+    ax.set_xticks(range(len(bars)))
+    ax.set_xticklabels([b[0] for b in bars], fontsize=11.5)
+    ax.set_ylim(84, 97)
+    ax.set_ylabel('VMM stand efficiency [%]\n(after the read-out fixes)')
+    ax.grid(axis='x', visible=False)
+    save(fig, 'newboard_steps.png')
+    return today, out, new, none
+
+
+def fig_newboard_lattice():
+    fig, axs = plt.subplots(1, 2, figsize=(8.4, 4.6))
+    S = 12.0
+    for ax, (ttl, p, dpil, col, n_cm2, cov) in zip(axs, [('det2 today: 0.8 mm every 3 mm', 3.0, 0.8, RED, 12.8, 6.5),
+                                                         ('new board: 0.5 mm every 4.11 mm', 4.11, 0.5, GREEN, 6.8, 1.3)]):
+        blank(ax)
+        ax.add_patch(Rectangle((0, 0), S, S, fill=False, ec='#C8A24A', lw=3))
+        for x, y in hexlat(p, 0.7, 0.9, S):
+            if 0.3 < x < S - 0.3 and 0.3 < y < S - 0.3:
+                ax.add_patch(Circle((x, y), dpil / 2, color=col))
+        ax.set_title(ttl, fontsize=13.5)
+        ax.text(S / 2, -1.1, f'{n_cm2:.1f} pillars per cm², {cov} % of the area', ha='center', fontsize=12.5, color=DARK)
+        ax.set_xlim(-0.5, S + 0.5)
+        ax.set_ylim(-2.0, S + 0.3)
+    fig.text(0.5, 0.12, 'one 12 x 12 mm pad, drawn to scale', ha='center', fontsize=11.5, color=GREY)
+    save(fig, 'newboard_lattice.png')
+
+
+def fig_model_checks():
+    J = json.load(open(D60 + 'results.json'))
+    Vp, Vt = J['model_part']['validation'], J['model_tail']['validation']
+    fig, axs = plt.subplots(1, 3, figsize=(13.4, 4.3))
+    ax = axs[0]
+    xs = [r['x'] for r in Vp['loss_vs_x']]
+    ax.plot(np.array(xs) * 100, [r['data'] for r in Vp['loss_vs_x']], 'o', color=DARK, ms=7, label='det2 data', zorder=3)
+    for V, c, lab in [(Vp, TEAL, 'simulation (A)'), (Vt, AMBER, 'simulation (B)')]:
+        ax.plot(np.array(xs) * 100, [r['mc'] for r in V['loss_vs_x']], '-', color=c, lw=2, label=lab)
+    ax.axvline(14, color=RED, ls=':', lw=1.3)
+    ax.text(14.5, 2.0, 'VMM', color=RED, fontsize=12)
+    ax.set_xlabel('threshold [% of a typical signal]')
+    ax.set_ylabel('muons lost [%]')
+    ax.set_title('all muons, any threshold', fontsize=13.5)
+    ax.legend(frameon=False, fontsize=11.5, loc='upper left')
+    ax.set_ylim(0, 21)
+    # gap zones and gain thirds at the VMM threshold
+    for ax, key, labs, ttl in [(axs[1], 'gap_classes', ['3.7', '4.4', '5.3', '7.1'], 'drift-gap zones [mm]'),
+                               (axs[2], 'gain_classes', ['low', 'middle', 'high'], 'gain thirds')]:
+        d = [r['d0.14'] for r in Vp[key]]
+        mp = [r['m0.14'] for r in Vp[key]]
+        mt = [r['m0.14'] for r in Vt[key]]
+        xx = np.arange(len(d))
+        w = 0.26
+        ax.bar(xx - w, d, w, color=DARK, label='det2 data')
+        ax.bar(xx, mp, w, color=TEAL, label='simulation (A)')
+        ax.bar(xx + w, mt, w, color=AMBER, label='simulation (B)')
+        ax.set_xticks(xx)
+        ax.set_xticklabels(labs)
+        ax.set_title(f'at the VMM threshold: {ttl}', fontsize=13.5)
+        ax.set_ylabel('muons lost [%]')
+        ax.grid(axis='x', visible=False)
+        ax.set_ylim(0, 13.5)
+    axs[1].legend(frameon=False, fontsize=11.5, loc='upper right')
+    fig.tight_layout(w_pad=2.0)
+    save(fig, 'model_checks.png')
+    d5 = J['model_part']['det5']
+    return d5
+
+
+def fig_mtpc_geom():
+    fig, ax = plt.subplots(figsize=(6.6, 4.9))
+    blank(ax)
+    g = 4.0
+    ax.add_patch(Rectangle((-3.4, g), 6.8, 0.12, color=NAVY))
+    ax.text(3.45, g + 0.06, 'drift electrode', fontsize=11.5, va='center', color=NAVY)
+    ax.plot([-3.4, 3.4], [0.3, 0.3], color=DARK, lw=1.2, ls=(0, (1.5, 1.2)))
+    ax.text(3.45, 0.3, 'mesh', fontsize=11.5, va='center')
+    ax.add_patch(Rectangle((-3.35, 0), 3.3, 0.18, color='#C8A24A'))
+    ax.add_patch(Rectangle((0.05, 0), 3.3, 0.18, color='#C8A24A'))
+    ax.text(-1.7, -0.3, 'pad A', ha='center', va='top', fontsize=13, fontweight='bold')
+    ax.text(1.7, -0.3, 'pad B', ha='center', va='top', fontsize=13, fontweight='bold')
+    # track crossing the pad border at mid gap, slope s = dx/dz
+    s = 0.45
+    xt = lambda z: (z - (g + 0.3) / 2) * s
+    ax.plot([xt(g + 0.7), xt(-0.3)], [g + 0.7, -0.3], color=DARK, lw=2.2)
+    ax.text(xt(g + 0.7) + 0.12, g + 0.62, 'muon, slope s', fontsize=12)
+    ax.axvline(0, ymin=0.08, ymax=0.88, color=GREY, lw=0.8, ls=':')
+    for z in np.linspace(0.55, g - 0.2, 10):
+        c = TEAL if xt(z) < 0 else RED
+        ax.plot(xt(z), z, 'o', ms=5.5, color=c, zorder=3)
+    # mean heights
+    zb, za = 0.3 + 3 * (g - 0.3) / 4, 0.3 + (g - 0.3) / 4
+    for z, c, lab in [(zb, RED, 'charge over B:\nmean height ¾ g'), (za, TEAL, 'charge over A:\nmean height ¼ g')]:
+        ax.plot([-3.4, 3.4], [z, z], color=c, lw=1, ls='--', alpha=0.7)
+        ax.text(-3.35, z + 0.08, lab, fontsize=11.5, color=c, va='bottom')
+    ax.annotate('', xy=(2.9, 0.3), xytext=(2.9, g), arrowprops=dict(arrowstyle='<->', color=GREY, lw=1.2))
+    ax.text(3.0, 2.0, 'gap g', fontsize=13, color=GREY, style='italic')
+    ax.set_xlim(-3.6, 4.9)
+    ax.set_ylim(-0.9, g + 1.0)
+    save(fig, 'mtpc_geom.png')
+
+
+def fig_mtpc_fit():
+    cz = [r for r in csv.DictReader(open(M48 + 'curve_by_zone.csv')) if r['est'] == 't_pk']
+    toy = list(csv.DictReader(open(M48 + 'toy_curves.csv')))
+    dt = {r['zone']: float(r['T_d']) for r in csv.DictReader(open(M48 + 'drift_time_by_zone.csv')) if r['est'] == 't_pk'}
+    zones = [('gap < 3.6 mm', 'gap 3.3 mm', TEAL, 'thin centre'), ('gap 3.6-4.4 mm', 'gap 4.0 mm (nominal)', NAVY, 'normal zone'),
+             ('gap > 5.5 mm', 'gap 7.0 mm', RED, 'thick ridge')]
+    fig, ax = plt.subplots(figsize=(7.2, 4.9))
+    for zone, model, c, lab in zones:
+        d = [r for r in cz if r['zone'] == zone and r['D'] not in ('', 'nan')]
+        s = np.array([float(r['s']) for r in d])
+        D = np.array([float(r['D']) for r in d])
+        e = np.array([float(r['e']) for r in d])
+        ax.errorbar(s, D, yerr=e, fmt='o', color=c, ms=6.5, elinewidth=1.2, label=f'{lab}: {dt[zone]:.0f} ns')
+        m = [r for r in toy if r['model'] == model]
+        sm = np.array([float(r['s']) for r in m])
+        Dm = np.array([float(r['D_t_pk']) for r in m]) * dt[zone] / float(m[0]['T_d'])
+        ax.plot(sm, Dm, '-', color=c, lw=1.8, alpha=0.8)
+        ax.axhline(dt[zone] / 2, color=c, lw=1, ls=':', alpha=0.7)
+    ax.text(0.005, 118 / 2 + 1.5, '½ T_d (no blur)', fontsize=11, color=NAVY)
+    ax.set_xlabel('|track slope| along the pad pair (tracker)')
+    ax.set_ylabel('D = half the late-minus-early\ntime difference [ns]')
+    ax.set_xlim(0, 0.45)
+    ax.set_ylim(0, 95)
+    ax.legend(frameon=False, loc='lower right', fontsize=12, title='fitted drift time T_d', title_fontsize=12)
+    save(fig, 'mtpc_fit.png')
+    return dt
+
+
+J61 = fig_eff_vs_gap()
+fig_gap_floor(J61)
+nb = fig_newboard_steps()
+print('new board steps (stand eff after read-out fixes): today %.1f, smaller only %.1f-%.1f, further apart %.1f-%.1f, '
+      'new %.1f-%.1f, no pillars %.1f-%.1f' % (nb[0], *nb[1][(0.5, 3.0)], *nb[1][(0.8, 4.11)], *nb[2], *nb[3]))
+fig_newboard_lattice()
+print('det5 check', {k: v for k, v in fig_model_checks().items() if k in ('data', 'const_6.4', 'prop_6.4')})
+fig_mtpc_geom()
+print('micro-TPC drift times', fig_mtpc_fit())
