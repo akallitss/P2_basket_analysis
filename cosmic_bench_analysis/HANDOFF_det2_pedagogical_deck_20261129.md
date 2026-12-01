@@ -1,5 +1,24 @@
 # HANDOFF — pedagogical det2 efficiency deck for the P2 weekly meeting (29 Nov 2026)
 
+**Update 1 Dec 2026 (44 slides now: 34 main, 9 backup + divider).** Added after discussion of the deck:
+- Slide 21 *Efficiency vs Drift Gap, Measured on det2* and slide 22 *What If No Spot Were Thinner Than 4 mm?*, from the new
+  study stage `61_gap_floor_study.py` (outputs `<data>/Cosmic_Bench/Analysis/det2/gap_floor_20261201/`). Result: in the 21 %
+  of det2 below 4 mm (3.7 mm mean), a 4 mm floor gives signal +9 %, time resolution 19.0 -> 19.8 ns, lost DREAM 4.5 -> 4.1 %,
+  lost at the VMM threshold 10.6 -> 9.7 %; whole chamber only +0.1 (DREAM) / +0.2 (VMM) points, +0.2 on the stand and +0.4
+  for P2 electrons in the stage-60 simulation, +0.05-0.2 on the new board. The ridge dominates the pad-to-pad spread.
+- Slides 31-32 *New Board: How We Estimate the +5 to +6 Points* / *Where the Points Come From* (stage 60 method in 4 steps,
+  lattices to scale, one change at a time: smaller only +3.9-5.6, further apart only +3.3-3.4, both +5.2-6.3, no small
+  pillars 94.4-94.6 %), and backup *The Simulation Checked Against Data* (loss vs threshold, gap zones, gain thirds, det5).
+- Backups *Method 3 in Numbers (1)/(2)* (micro-TPC geometry, antisymmetrisation, dilution kappa, fit per zone, ns -> mm:
+  102 / 118 / 166 ns -> 3.6 / 4.4 / 6.6 mm).
+- Corrections: the five-measurement backup table now shows the micro-TPC with wet-gas diffusion (102 / 118 / 166 ns, as the
+  main slides; it showed the dry-diffusion 113 / 129 / 174 before). Slide 20 (Loss 2) DREAM bars now use the 96 % rule (no
+  hit near the track, 4.6 / 4.1 / 3.3 / 1.8 %) instead of no-hit-in-event (3.8 / 3.4 / 2.4 / 0.9). Levers table: new row
+  "No spot thinner than 4 mm, +0.2 to +0.4".
+- Previous version kept in `.build_det2_efficiency_pedagogical/previous_20261129/`. Rebuild venv: `~/venvs/deck` (exists).
+  Run stage 61 before `make_figs.py` if its outputs are missing (`.venv/bin/python 61_gap_floor_study.py`, 2.5 min).
+- The VMM stand deck (`P2_VMM_Stand_Missed_Muons_2026-12-02`) still quotes "+5-6" for the new board without these slides.
+
 Start here if the deck "det2 Efficiency: Where the Muons Go, How to Get Them Back" needs changes.
 
 ## What exists
