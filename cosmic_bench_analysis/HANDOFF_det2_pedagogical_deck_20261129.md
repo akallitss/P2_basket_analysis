@@ -19,6 +19,12 @@
   New-Board Number* (p2_charge_mc chain drawn step by step; what is taken from measurements vs the 9 numbers tuned on det2)
   and backup *Method 3 in Numbers (2): The κ Factor* (p2_deform_model.simulate_pair; κ vs slope for wet and dry
   diffusion). Deck now 46 slides.
+- Third round (user: explain the simulations with cartoons; unclear what differs between the two): slide 31 is now a
+  click-by-click cartoon of the charge simulation (frames `cartoon_charge_1..6.png`, fade-in per click via
+  `click_build()` in build_deck.py; the PDF shows the last frame). New backups *Two Simulations, Two Jobs* (side-by-side
+  table) and *Method 3 (2): The Pad-Pair Simulation* (cartoon `cartoon_pair_1..5.png`); the κ slide says its two curves
+  are the same simulation with two amounts of sideways spread. Deck now 48 slides. `sim_chain.png` is no longer used.
+  Animations checked by LibreOffice import (9 click effects); not opened in PowerPoint itself.
 - Previous version kept in `.build_det2_efficiency_pedagogical/previous_20261129/`. Rebuild venv: `~/venvs/deck` (exists).
   Run stage 61 before `make_figs.py` if its outputs are missing (`.venv/bin/python 61_gap_floor_study.py`, 2.5 min).
 - The VMM stand deck (`P2_VMM_Stand_Missed_Muons_2026-12-02`) still quotes "+5-6" for the new board without these slides.
