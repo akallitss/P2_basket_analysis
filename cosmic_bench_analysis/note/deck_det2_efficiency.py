@@ -437,8 +437,9 @@ keybox(s, 0.6, 6.05, 12.1, 0.65, 'All five agree within 0.3 mm. Normal zone 4.4 
                                  'ridge ~7 mm. The ratios are solid; the millimetres are known to about ±7 %.', size=14)
 
 s = new_slide('Loss 2: Thicker Gap, Fewer Losses, but Slower',
-              'Stage 49 gap classes (3.4 / 4.0 / 4.8 / 6.3 mm on the dry-gas scale, x 1.11), DREAM no-hit share; VMM '
-              'column = bench data cut at x = 0.140 of the median signal (stage 60). Time resolution: single-pad '
+              'Stage 49 gap classes (3.4 / 4.0 / 4.8 / 6.3 mm on the dry-gas scale, x 1.11). DREAM = no hit near the '
+              'track (the 96 % rule; stage 60 part A; until 1 Dec this panel showed the no-hit-in-event share 3.8 / 3.4 / '
+              '2.4 / 0.9). VMM column = bench data cut at x = 0.140 of the median signal (stage 60). Time resolution: single-pad '
               'spread, 0.16 x drift time. Stage 52: +1 mm of gap removes 40-50 % of the lost muons and costs ~5 ns.')
 pic(s, FIG + 'gap_effects.png', 0.4, 1.3, w=12.5, h=4.1)
 text(s, 0.7, 5.5, 7.2, 1.4, [
@@ -447,6 +448,40 @@ text(s, 0.7, 5.5, 7.2, 1.4, [
 ], size=15, space=4)
 keybox(s, 8.0, 5.5, 4.7, 1.0, '+1 mm of gap: about half of the lost muons come back, and the timing gets ~5 ns '
                               'worse', size=14)
+
+s = new_slide('Efficiency vs Drift Gap, Measured on det2',
+              'Stage 61 (61_gap_floor_study.py, 1 Dec), det2 long run 25 Nov 430/730 V, 40,513 tracks >= 2 mm inside '
+              'the live area. Local gap = stage-49 map x 1.11 (true mm). DREAM = no hit near the track (96 % rule, before '
+              'the 0.9 % accidental subtraction); VMM = signal of the pad nearest the track below 0.140 of the chamber '
+              'median (measured pedestals). Lines: logistic fit in ln(gap), gain lnG, tan(theta) and distance to the '
+              'measured 3 mm pillar lattice, drawn at the median gain over the bench mix of angles and pillar positions; '
+              'band = 68 % of the fit uncertainty. Slopes: d logit / d ln(gap) = -1.23 +- 0.17 (DREAM), -1.55 +- 0.12 '
+              '(VMM). The dot spread around the line is mostly gain (e.g. the 3.75-4.0 mm bin has a lower gain). Right: '
+              'stage-49 pads (955), 21 % below 4 mm; 23 % of the muons.')
+pic(s, FIG + 'eff_vs_gap.png', 0.4, 1.25, w=12.5, h=4.43)
+text(s, 0.7, 5.72, 12.0, 0.5, [
+    dict(t='Dots: measured. Line: the same, with the gain differences removed (same gain everywhere).', c=GREY),
+], size=14, space=2)
+keybox(s, 0.6, 6.2, 12.1, 0.55, 'Thin spots lose more, thick spots less, and twice as much at the VMM threshold. '
+                                'One pad in five is thinner than 4 mm.', size=14)
+
+s = new_slide('What If No Spot Were Thinner Than 4 mm?',
+              'Stage 61. Every track below 4.0 mm moved to 4.0 mm, everything else kept (gain, angle, pillars, same 300 V '
+              'drift voltage, so the field there drops from ~805 to 750 V/cm). Signal: x gap x collection(E) (stage 49 '
+              'collection curve). Time: drift time = gap / v_d(E) with v_d measured in det2, time resolution = 0.166 x '
+              'drift time (stage 52, 10-15 deg). Losses: the fit of the previous slide (68 %: DREAM whole chamber '
+              '0.07-0.10, VMM 0.20-0.24 points). Stage-60 simulation, VMM stand thresholds: det2 10.31 -> 10.07-10.08 % '
+              '(+0.23), P2 electrons +0.35-0.51; on the new board +0.05-0.2 (stand), +0.2 (P2). Drift time of the thin '
+              'pads 106 -> 111 ns (118 ns scale).')
+caption(s, 0.6, 1.2, 12.1, 'In the 21 % of det2 that is thinner than 4 mm (3.7 mm on average):', size=14)
+pic(s, FIG + 'gap_floor.png', 0.9, 1.6, w=11.4, h=3.27)
+card(s, 0.6, 4.92, 5.95, 1.22, 'Whole chamber', [
+    'Muons lost: 0.1 point fewer with DREAM, 0.2 fewer with the VMM (0.4 fewer for P2 electrons, simulation)'], size=13)
+card(s, 6.75, 4.92, 5.95, 1.22, 'Variation over the chamber (5–95 % of pads)', [
+    'Signal 0.79–1.53 → 0.90–1.53 of the median; time resolution 18.5–30 → 19.8–30 ns. The 7 mm ridge sets the spread.'],
+     size=13)
+keybox(s, 0.6, 6.22, 12.1, 0.66, 'A 4 mm floor helps the thin spots (signal +9 %, 1 point fewer lost with the VMM, timing +0.8 ns), '
+                                'but det2 as a whole gains only ~0.2 point.', size=14)
 
 s = new_slide('Loss 3: Low-Gain Spots Lose More Muons',
               'Stage 59, connectors 3-5, pads split in three equal groups of the stage-49 intrinsic gain (lnG). VMM-like '
@@ -530,12 +565,13 @@ rows = [['Lever', 'Gain (VMM)', 'Cost / risk', 'Status'],
         ['Thicker drift gap 4.4 → 6 mm', '+1.5 pts', 'timing 22 → 30 ns', 'design choice'],
         ['Drift electrode 730 → 830 V', '+1 to +2 pts (bench)', 'none known', 'to test on the stand'],
         ['Flatter board (uniform gain)', '+0.1 to +0.5 pts', 'mechanics', 'minor'],
+        ['No spot thinner than 4 mm', '+0.2 to +0.4 pts', 'mechanics (frame, spacers)', 'minor'],
         [[('Higher mesh voltage', {'b': True, 'c': GREY})], [('blocked', {'c': GREY})],
          [('430 V is the limit (sparks)', {'c': GREY})], [('not possible', {'c': GREY})]],
         [[('Lower VMM thresholds', {'b': True, 'c': GREY})], [('blocked', {'c': GREY})],
          [('already at the noise floor', {'c': GREY})], [('not possible', {'c': GREY})]]]
 fills = {(2, j): G for j in range(4)}
-table(s, 0.6, 1.45, 12.1, [4.3, 2.2, 3.4, 2.2], rows, size=14, row_h=0.56, fills=fills)
+table(s, 0.6, 1.4, 12.1, [4.3, 2.2, 3.4, 2.2], rows, size=14, row_h=0.5, fills=fills)
 keybox(s, 0.6, 6.15, 12.1, 0.55, 'The board (pillar pattern, drift gap) is the only big lever left.')
 
 s = new_slide('Roadmap: From 86 % to ~94 %',
@@ -553,6 +589,54 @@ text(s, 8.3, 1.4, 4.6, 4.9, [
     dict(t='Electrons at ~13° and with a bit more ionisation do slightly better than cosmics (+0.5 to +1)'),
     dict(t='Ceiling ~95 % today, set by things we do not yet understand (next slide)', c=GREY),
 ], size=15, space=6)
+
+s = new_slide('New Board: How We Estimate the +5 to +6 Points',
+              'Stage 60 (60_vmm_design_study.py, p2_charge_mc.py; STUDY_vmm_efficiency_outlook_20261129 section 3). '
+              'Simulation: Poisson clusters (Ar cluster sizes, 2.8 /mm fitted), wet-gas transverse diffusion, measured '
+              '3.0 mm lattice with a dead disc (0.67 mm radius around the 0.85 mm grown pillar) and a soft ring (40 % '
+              'over 0.27 mm), Polya gain per electron, per-track gap and gain from stage 49, 12 mm pads, ion tail and '
+              'CR-RC^3 shaper. Fitted on 40,381 det2 tracks in 150 cells (threshold x pillar distance x angle). Two '
+              'variants of the low-signal tail (A: partial-charge tracks, B: pointing tail). Scoring: each of the 48,442 '
+              'stand muons carries its channel threshold in units of the chamber median; calibration offset +0.8 / '
+              '+1.2 points so that today = the audit prediction 10.31 %. VMM-side terms after the fixes: 2.2 points. '
+              'Pillar rules for a 0.5 mm pillar: const = same dead-ring width, prop = dead radius scales with diameter.')
+steps = [('1  Simulate det2, muon by muon',
+          'Electron clusters along the track, drift and spread, lost if they land near a pillar, avalanche that '
+          'fluctuates, local gap and gain from the det2 maps'),
+         ('2  Tune it on det2 bench data',
+          'Lost muons at 5 thresholds × 5 distances to a pillar × 5 angles. It finds a dead zone of ~0.67 mm radius '
+          'around each pillar'),
+         ('3  Check it on what was not tuned',
+          'Drift-gap zones, gain thirds, and det5 (CERN pillars, 6.4 mm gap): within ~0.5 point (backup)'),
+         ('4  Swap only the pillar pattern',
+          'Cut every simulated muon at the threshold of a real VMM channel (48 000 stand muons), add the fixed VMM '
+          'losses (2.2 points)')]
+for i, (h, b) in enumerate(steps):
+    card(s, 0.6, 1.35 + i * 1.18, 6.6, 1.08, h, [b], size=13)
+pic(s, FIG + 'newboard_lattice.png', 7.45, 1.4, w=5.4, h=3.32)
+text(s, 7.5, 4.85, 5.3, 1.2, [
+    dict(t='Half as many pillars, each covering less than half the area: 5× less pillar area'),
+], size=14, space=2)
+keybox(s, 0.6, 6.15, 12.1, 0.6, 'Result on the VMM stand: 87.5 → 92.7–93.8 %. The range: two versions of the '
+                                'simulation, and whether the dead ring shrinks with the pillar.', size=14)
+
+s = new_slide('New Board: Where the Points Come From',
+              'Stage 60 pillar grid at a uniform 4.4 mm gap, stand angles, both model variants and both pillar rules '
+              '(results.json design_*/pillar_grid; today and the new board from the roadmap on the det2 gap map). '
+              'Efficiency = 100 - chamber share - 2.2 VMM-side points (after the read-out fixes). The no-pillar bar is '
+              'the limit set by the low-signal tail far from pillars, the 2 % zero-signal muons and the big pillars.')
+pic(s, FIG + 'newboard_steps.png', 0.4, 1.3, w=7.6, h=4.32)
+text(s, 8.25, 1.35, 4.65, 4.7, [
+    dict(t='One change at a time', head=True, size=17),
+    dict(t=[('Smaller pillars: ', {'b': True}), ('each shadows less, +4 to +5.6', {})]),
+    dict(t=[('Further apart: ', {'b': True}), ('half as many pillars, +3.4', {})]),
+    dict(t=[('Both: ', {'b': True}), ('+5.2 to +6.3. ', {}), ('Most of the pillar loss is gone', {})]),
+    dict(t='Why a range', head=True, size=17),
+    dict(t='For a smaller pillar we do not know if the dead ring around it shrinks too: it needs the real pillar '
+           'size (microscope) or the V3B board on the bench'),
+], size=14, space=6)
+keybox(s, 0.6, 6.15, 12.1, 0.6, 'Both changes count; the smaller diameter gives the most, and also carries the '
+                                'uncertainty.', size=14)
 
 s = new_slide('What We Are Still Missing',
               'Open points from the 27-29 Nov audits and stage 60 section 4.')
@@ -606,8 +690,10 @@ rows = [['Item', 'Choice'],
         ['Pillars', 'measured 3.003 mm triangular lattice (stage 41), not the 4 mm Gerber; big pillars fitted'],
         ['Drift gap / gain', 'stage 49 per pad; mm × 1.11 (measured drift velocity, 0.6 % water)'],
         ['VMM stand', 'runs 268-388 (19-22 Nov), P2_MID, 49 482 tagged muons; pedestals measured 29 Nov'],
-        ['Design numbers', 'stage 60 charge model, P2 angle sample (median 13°), ranges over 2 variants × 2 rules']]
-table(s, 0.6, 1.45, 12.1, [3.0, 9.1], rows, size=13, row_h=0.6)
+        ['Design numbers', 'stage 60 charge model, P2 angle sample (median 13°), ranges over 2 variants × 2 rules'],
+        ['Gap ≥ 4 mm study', 'stage 61: fit of the losses vs gap, gain, angle, pillar distance (25 Nov tracks), and the '
+                             'stage 60 simulation with every gap below 4 mm set to 4 mm']]
+table(s, 0.6, 1.45, 12.1, [3.0, 9.1], rows, size=13, row_h=0.56)
 
 s = new_slide('Backup – Shadow Profile vs Track Angle',
               'Stage 41, det2_long_repos, interior tracks; no-hit share vs distance to the nearest point of the '
@@ -637,14 +723,15 @@ pic(s, FIG + 'deformation_maps.png', 0.4, 1.3, w=12.5, h=5.5)
 
 s = new_slide('Backup – Drift Gap: Five Measurements',
               'AUDIT_det2_deformation_20261127.md section 3 (table) and section 8 (water). Micro-TPC values with the '
-              'dry-gas diffusion of the model; with the wet-gas diffusion they are 12 % lower (102 / 118 / 166 ns). '
+              'wet-gas diffusion (stage 48 --dt-scale=0.85, as in the main slides); with the dry-gas diffusion of the '
+              'model they are 9 % higher (113 / 129 / 174 ns; this table showed those until 1 Dec). '
               'Measured v_d / dry Magboltz [um/ns]: 26.1/40.6 at 250 V/cm, 33.5/35.2 at 500, 31.2/31.2 at 750 '
               '(anchor). Thin centre over 16 estimators: 0.87-0.98 of the nominal drift time.', backup=True)
 rows = [['Method', 'Uses', 'Thin centre', 'Normal zone', 'Thick ridge'],
         ['1  Mean pulse shape (stretched pulse)', '25 Nov waveforms', '107–120 ns', '125 ns (ref.)', '170–203 ns'],
         ['2  Spread of arrival times', 'single-pad muons', '113–123 ns', '125 ns (ref.)', '159–212 ns'],
-        ['3  Two pads, inclined muon (micro-TPC)', 'waveforms + tracker slope', '113 ± 7 ns', '129 ± 3 ns (absolute)',
-         '174 ± 6 ns'],
+        ['3  Two pads, inclined muon (micro-TPC)', 'waveforms + tracker slope', '102 ± 7 ns', '118 ± 3 ns (absolute)',
+         '166 ± 5 ns'],
         ['4  Peak time vs drift field', '24 Nov drift scan', '3.3 mm', '4.0 mm (assumed)', '5.8–6.1 mm'],
         ['5  Stretch of amplitude vs drift voltage', '24 Nov drift scan', '0.81–0.88 ×', '1', '1.35–1.52 ×']]
 table(s, 0.6, 1.4, 12.1, [4.0, 2.6, 1.7, 2.1, 1.7], rows, size=13, row_h=0.55)
@@ -655,6 +742,51 @@ text(s, 0.6, 4.95, 12.1, 1.9, [
     dict(t='Result: normal zone 4.4 mm (4.1–4.7), centre ~3.7 mm (least certain: 0.4 ± 0.2 mm thinner), '
            'ridge ~7 mm; same map on 24 and 25 Nov (r = 0.97)'),
 ], size=14, space=5)
+
+s = new_slide('Backup – Method 3 in Numbers (1): What We Compute',
+              'Stage 48 (48_deform_microtpc.py --dt-scale=0.85), det2_long_repos. Pairs: adjacent pads under a track, '
+              'both pulses > 120 ADC and not saturated, track within 3 mm of the shared edge; A = larger pulse. Times: '
+              'peak time (t_pk); 20 % leading edge and charge centroid give the same within 1 ns in the normal zone. '
+              'D > 0 at every slope: the charge at larger tracker z arrives later, i.e. the drift electrode is on top. '
+              'Dilution factor from p2_deform_model.simulate_pair with the same selection, SER fitted to the mean pulse, '
+              'Magboltz v_d, transverse diffusion x 0.85 (0.5-0.75 % water).', backup=True)
+pic(s, FIG + 'mtpc_geom.png', 0.4, 1.35, w=6.0, h=4.0)
+card(s, 6.6, 1.35, 6.2, 4.0, 'The calculation', [
+    [('Select: ', {'b': True}), ('muons firing two neighbouring pads A and B, both above 120 ADC, track within 3 mm '
+                                  'of their border: 3 228 pairs', {})],
+    [('Measure: ', {'b': True}), ('Δt = t(B) − t(A), and the track slope s from A towards B (tracker)', {})],
+    [('Ideal: ', {'b': True}), ('the charge over B starts on average at ¾ g, over A at ¼ g, so B is late by '
+                                 '(¾ − ¼) g / v = ½ T_d', {})],
+    [('Cancel delays: ', {'b': True}), ('D = ½ [ Δt (leaning one way) − Δt (leaning the other way) ]. A cable '
+                                        'delay has the same sign both ways and drops out', {})],
+    [('Real pads: ', {'b': True}), ('diffusion (~0.2 mm) and the threshold blur the split: plateau D = κ · ½ T_d, '
+                                     'κ = 0.82–0.91 from a simulation of the same selection', {})]], size=13)
+keybox(s, 0.6, 6.3, 12.1, 0.5, 'Only time differences inside one event, signed by the tracker: no pulse model, no '
+                               'cable delay.', size=14)
+
+s = new_slide('Backup – Method 3 in Numbers (2): Time to Gap',
+              'Stage 48 drift_time_by_zone.csv (t_pk; t_l20 and t_cen within 1-8 ns), zones from the preliminary per-pad '
+              'gap (< 3.6, 3.6-4.4, > 5.5 mm dry scale; the 4.4-5.5 zone gives 128 +- 6 ns). Fit: least-squares scale of '
+              'the simulated D(|s|) for |s| > 0.10. mm: gap = T_d x v_d(E) with v_d from the det2 drift scan, anchored at '
+              '750 V/cm and scaled by the water fit (x 1.11 on the dry-gas mm, 1.04-1.19); the local field is 300 V / gap, '
+              'so v_d is lower in the thin zone (higher field) and higher in the ridge. With dry-gas diffusion: 113 / 129 '
+              '/ 174 ns.', backup=True)
+pic(s, FIG + 'mtpc_fit.png', 0.4, 1.3, w=6.5, h=4.3)
+rows = [['Zone', 'T_d fitted', 'drift speed', 'gap'],
+        ['thin centre', '102 ± 7 ns', '35 µm/ns', '3.6 mm'],
+        ['normal zone', '118 ± 3 ns', '37 µm/ns', '4.4 mm'],
+        ['thick ridge', '166 ± 5 ns', '40 µm/ns', '6.6 mm']]
+table(s, 7.1, 1.35, 5.7, [1.7, 1.5, 1.4, 1.1], rows, size=13, row_h=0.48)
+text(s, 7.1, 3.4, 5.7, 2.6, [
+    dict(t=[('Fit: ', {'b': True}), ('the simulated curve of each zone is scaled to the data (slopes > 0.1); the '
+                                     'scale gives T_d', {})]),
+    dict(t=[('Example, normal zone: ', {'b': True}), ('plateau ≈ 52 ns, κ ≈ 0.88 → T_d ≈ 2 × 52 / 0.88 ≈ 118 ns; '
+                                                       '× 37 µm/ns = 4.4 mm', {})]),
+    dict(t=[('Drift speed: ', {'b': True}), ('measured in det2 (drift scan); ~0.6 % water makes it ~18 % faster than '
+                                             'dry gas at 750 V/cm', {})]),
+], size=13, space=5)
+keybox(s, 0.6, 6.15, 12.1, 0.6, 'Absolute scale ±7 %: it depends on the diffusion assumed for κ (dry gas would give '
+                                '129 ns). Ratios between zones are solid.', size=14)
 
 s = new_slide('Backup – Roadmap Numbers', 'STUDY_vmm_efficiency_outlook_20261129.md section 1.', backup=True)
 rows = [['Step (cumulative, 430 V, today\'s thresholds)', 'Stand angles', 'P2 electrons', 'σt (P2 angles)'],
@@ -673,6 +805,19 @@ text(s, 0.6, 5.5, 12.1, 1.2, [
     dict(t='Check: det5 (CERN bulk, 6.4 mm gap, not fitted) at x = 0.11 / 0.14 / 0.25: data 2.9 / 3.4 / 6.1 %, '
            'model 2.9–3.4 / 3.3–4.0 / 5.8–7.1 %.', c=GREY),
 ], size=13, space=4)
+
+s = new_slide('Backup – The Simulation Checked Against Data',
+              'Stage 60 validate(): det2_long_repos tracks outside the big pillars; (A) = variant part (fit chi2 315 for '
+              '150 cells), (B) = variant tail (377). Gap zones and gain thirds are not fitted as such. Known misfit: far '
+              'from pillars the simulated spectrum is narrower than data between 20 and 50 % of the median. det5: '
+              'det5 long run, connectors near the tracks, 6.4 mm gap, CERN 0.5 mm pillars on a 2 mm square grid.',
+              backup=True)
+pic(s, FIG + 'model_checks.png', 0.4, 1.3, w=12.5, h=4.0)
+text(s, 0.6, 5.4, 12.1, 1.4, [
+    dict(t='(A) and (B): two versions of the simulation that treat the rare low-signal muons differently'),
+    dict(t='det5, never used in the tuning (CERN pillars 0.5 mm every 2 mm, 6.4 mm gap), lost at 11 / 14 / 25 % of '
+           'the typical signal: data 2.9 / 3.4 / 6.1 %, simulation 2.9–3.4 / 3.3–4.0 / 5.8–7.1 %'),
+], size=14, space=5)
 
 # ---------------------------------------------------------------- move the Back Up divider before the backup slides
 ids = list(sldIdLst)
