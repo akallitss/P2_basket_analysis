@@ -113,3 +113,24 @@ median), so that ×1 sits on today's data.
 - **The drift gap beats the equivalent primary count**, because the footprint over the pillars also widens.
 - **On the new board the VMM threshold costs ~3 points instead of ~7**, and × 1.5 primaries brings the VMM within
   1 point of DREAM.
+
+## Explanatory deck: the levers as simple observables (7 Dec)
+
+Deck `WeeklyMeetings/P2_Primaries_Gain_VMM_Threshold_2026-12-09.pptx` (+ PDF), 17 slides + 3 backup.
+Figures: `deck/make_figs_primaries.py <figdir>`. Builder: `deck/build_deck_primaries.py` (IRFU template, det2 deck helpers).
+Build folder: `WeeklyMeetings/.build_primaries_gain/` (`figs/numbers.txt` holds every number quoted).
+
+- **Where the muons are lost.** At the VMM threshold, 7.5 of the 8.9 % lost muons cross within 0.65 mm of a pillar
+  centre, 1.0 % on the rim (0.65-1.25 mm) and 0.4 % between pillars (few clusters). DREAM loses 2.2 %, all over a pillar.
+- **"Steep, then slow".** More primaries remove the rim and between-pillar losses first (1.4 → 0.1 % by ×1.5). The
+  over-pillar losses fall slowly (7.5 → 5.1 → 3.9 % for ×1 / ×1.5 / ×2): twice a tiny signal is still tiny, and twice
+  zero is zero.
+- **Gap beats primaries.** Among tracks within 0.3 mm of a pillar centre, the share keeping < 5 % of their charge is
+  55 % at 4 mm, 52 % at 4 mm with ×1.5 primaries, and 19 % at 6 mm. The lateral spread is gap × tan θ + diffusion,
+  ~0.9 → 1.2 mm against a 1.3 mm dead disc.
+- **Gas +10 %.** It only moves the muons within 10 % below their threshold: +1.2 points.
+- **Gain.** It acts on the same classes as primaries but is weaker at the same factor (×1.5: 93.9 against 94.8 %). The
+  floor at DREAM's threshold is 2.2 % of zero-charge pillar tracks. The stand settings give about 2 points per electron
+  of threshold.
+- **Fix.** One det1 channel had a negative threshold (edge below the pedestal, a bad calibration entry). It is now
+  dropped in both scripts. REF median 3.65 e; model today 91.1-91.3 %.
