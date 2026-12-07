@@ -387,6 +387,41 @@ class _Config:
 
 
 # --------------------------------------------------------------------------- #
+# STD-v1 adoption for det1 / det3 / det4 / det5 (2026-12-07)
+# --------------------------------------------------------------------------- #
+# The det2 definitions (validated on det2_long_repos, 27 Nov, stage 37) applied to
+# the other chambers' bench keys: trimmed pad->M3 fit (15 mm), 2 mm guards at dead
+# tiles and the outer edge, 20 mm cluster link and 20 mm match radius (the old
+# 40 mm at the far plane compensated the plain-fit bias), the plane z of the
+# std_census trimmed fit, and the std_census defect lists of 29 Nov (p2db.py
+# accept-defects). One list per chamber and cabling, taken from its longest run,
+# so the scans and the long run share one denominator. Products before this
+# change: <run dir>/_pre_std_20261207/.
+_STD_V1 = dict(fit_trim_mm=15.0, dead_guard_mm=2.0, edge_guard_mm=2.0,
+               cluster_link_mm=20.0, match_r=20.0)
+# det1, far plane, FEU 6/7, 7-19 session (census of det1_long5; census z 710)
+_DET1_0719 = dict(plane_z=710.0, dead_channels=((6, 510),),
+                  shorted_channels=(((7, 75), (7, 77)), ((7, 320), (7, 322))),
+                  noisy_pads=(510, 702, 705, 1024, 1025, 1086, 1089))
+# det3, far plane, 7-16 session (census of det3_initial1; census z 710). Pad 510
+# = FEU 6 ch 321, also bad on det4 7-20: a bench channel.
+_DET3_0716 = dict(plane_z=710.0, noisy_pads=(510,))
+# det4, far plane, 7-20 (census of det4_long2; census z 712)
+_DET4_0720 = dict(plane_z=712.0, dead_channels=((6, 321), (6, 510), (7, 510)),
+                  noisy_pads=(702,))
+# det5, P1 plane, FEU 6/7, 9-8/9-9 (census of det5_long1; z 246). The even pin row
+# FEU 6 384-446 and most of the others are bench channels (std_bench_channels).
+_DET5_0908 = dict(
+    dead_channels=((6, 64), (6, 66), (6, 217), (6, 219), (6, 221), (6, 223), (6, 225),
+                   (6, 227), (6, 247), (6, 248), (6, 249), (6, 252), (6, 253), (6, 254),
+                   (6, 320), (6, 322))
+                  + tuple((6, c) for c in range(384, 447, 2)) + ((7, 254), (7, 281)),
+    shorted_channels=(((6, 151), (6, 153)), ((6, 167), (6, 169)), ((6, 176), (6, 178)),
+                      ((6, 193), (6, 195)), ((6, 209), (6, 211)), ((6, 236), (6, 238)),
+                      ((6, 240), (6, 242)), ((7, 280), (7, 282))))
+
+
+# --------------------------------------------------------------------------- #
 # Registry
 # --------------------------------------------------------------------------- #
 RUNS = {
@@ -526,9 +561,8 @@ RUNS = {
         det_tag='det3',
         spark_channel='1:2',
         dead_connectors=(1, 8, 9, 10),
-        match_r=40.0,
-        min_amp=0.0,      # reprocessed w/ real pedestals (thr ~28 ADC)
-        noisy_pads=(510,)),   # FEU6 ch321: 120-150 ADC oscillation, 55% of hits
+        min_amp=0.0,      # reprocessed w/ real pedestals (thr ~28 ADC),
+        **_STD_V1, **_DET3_0716),   # FEU6 ch321: 120-150 ADC oscillation, 55% of hits
     # det3 mesh scan of the same 7-16 evening run (mesh 345..420 in 5 V steps,
     # drift in tandem = mesh + 400). sub_run is only the products dir; stage 16
     # --scan mesh loops the mesh_scan_det3_* sub_runs. Same noisy pad 510.
@@ -576,8 +610,8 @@ RUNS = {
         # 98-100% of its pads have zero hits in every 7-19 det1 run
         # (verified 2026-08-12 on initial_run_det1_430_740). Same cabling as det1_long5.
         dead_connectors=(1, 2, 10),
-        match_r=40.0,               # far plane, like det2/det3 (z ~702)
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET1_0719),
     # Mesh scan of the same run; sub_run is only the products dir, stage 16
     # --scan mesh (and stage 11) loop the mesh_scan_det1_* sub_runs.
     'det1_meshscan1': _Config(
@@ -591,8 +625,8 @@ RUNS = {
         # 98-100% of its pads have zero hits in every 7-19 det1 run
         # (verified 2026-08-12 on mesh_scan_det1_430_740). Same cabling as det1_long5.
         dead_connectors=(1, 2, 10),
-        match_r=40.0,
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET1_0719),
 
     'det4_initial1': _Config(
         'det4_initial1',
@@ -639,7 +673,8 @@ RUNS = {
         # Back to the 20 mm default now that c8-top is mapped correctly: the
         # 40 mm this run briefly used was compensating for that error's 100 mm
         # tail. At core sigma ~4.6 mm, 20 mm is ~4.3 sigma (>99.9% containment).
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET5_0908),
 
     # det5 24 h efficiency long run (9-9-26 10:33) at the point chosen from the
     # 9-8 mesh + drift scans: mesh 420 V / drift 820 V (drift gap 400 V,
@@ -660,7 +695,8 @@ RUNS = {
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET5_0908),
 
     # det5 MESH scan (9-8-26 evening), taken right after the 2 h alignment run.
     # Mesh stepped 420 -> 350 V in 10 V steps with the drift moving in tandem
@@ -682,7 +718,8 @@ RUNS = {
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET5_0908),
 
     # det5 DRIFT scan (9-8-26 night, 21:30 -> 01:34), after the mesh scan.
     # Mesh FIXED at 420 V, drift stepped 420 -> 820 V in 50 V steps (drift gap
@@ -703,7 +740,8 @@ RUNS = {
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET5_0908),
 
     # det2 (P2_2) back on the bench 11-23-26, now on the P1 (LOWER) plane in
     # det5's slot: connectors 2-9 on det5's Dream slots (FEU 6 ch 1-8, then
@@ -863,8 +901,8 @@ RUNS = {
         # 98-100% of its pads have zero hits in every 7-19 det1 run
         # (verified 2026-08-12 on drift_scan_det1_415_615). Same cabling as det1_long5.
         dead_connectors=(1, 2, 10),
-        match_r=40.0,
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET1_0719),
 
     # det1 24 h efficiency long run (7-19-26 19:24) at the working point chosen
     # from today's mesh + drift scans: mesh 415 V / drift 615 V (drift gap
@@ -888,8 +926,8 @@ RUNS = {
         # efficiency at 81.6% while the live area runs ~95-100%.
         # (det4_long2, same far plane and same FEUs 6/7, already lists it.)
         dead_connectors=(1, 2, 10),
-        match_r=40.0,
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET1_0719),
 
     # det4 (P2_4) long run 7-20-26 21:56, now at the far plane (z=702) on FEUs
     # 6+7 (moved from p1_z/FEUs 3+4). Connectors 3,4,5,6,8,9 wired -> dead
@@ -904,8 +942,8 @@ RUNS = {
         det_tag='det4',
         spark_channel='1:0',            # P2_4 mesh = CAEN card 1 ch 0
         dead_connectors=(1, 2, 7, 10),  # not wired this run
-        match_r=40.0,                   # far plane (z ~702)
-        min_amp=0.0),
+        min_amp=0.0,
+        **_STD_V1, **_DET4_0720),
 
     'det3_driftscan1': _Config(
         'det3_driftscan1',
@@ -916,8 +954,8 @@ RUNS = {
         spark_channel='1:2',        # P2_3 mesh = CAEN card 1 ch 2
         # c_2..c_7 wired (FEU6: conns 2-5 both halves, FEU7: conns 6-7)
         dead_connectors=(1, 8, 9, 10),
-        match_r=40.0,               # far plane, like det2 (z ~702)
-        min_amp=0.0),     # reprocessed w/ real pedestals (thr ~28 ADC)
+        min_amp=0.0,
+        **_STD_V1, **_DET3_0716),     # reprocessed w/ real pedestals (thr ~28 ADC)
     'det4_driftscan1': _Config(
         'det4_driftscan1',
         run='p2_det3_det4_drift_scan_7-16-26',
