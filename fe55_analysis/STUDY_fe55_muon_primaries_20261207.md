@@ -1,0 +1,91 @@
+# Fe55 and muon primaries on the VMM (det1), 7 Dec 2026
+
+Script: `fe55_muon_primaries.py`. Products: `<ANALYSIS_ROOT>/det1/fe55_vmm_primaries_20261207/` (`summary.txt`,
+`fe55_muon_primaries.png`, `primaries_scan.csv`, `pads_muon_vs_fe55.csv`, `thresholds_electrons.csv`).
+
+**Question:** can the existing Fe55 data say whether the number of primary electrons explains the DREAM–VMM
+efficiency gap, and whether more primaries would help?
+
+## Data actually usable
+
+| | chamber | use |
+|---|---|---|
+| VMM Fe55, 9 Sep, 750/420 V, 3 mV/fC, per-pad map (`gainmap_150423`) | det1 | **pad-by-pad calibration** (known cabling) |
+| VMM Fe55, 7 Oct cable study, 410/750 V, 1 + 3 mV/fC, Samtec 2.0 m | det1 | linearity, pedestal, chamber-median cross-check (its 5-hybrid cabling is not recorded: per-channel peaks do not match the 9 Sep map, r = 0.1) |
+| DREAM Fe55, 18 Jul, mesh scan | det2 | maps and ratios only (see below) |
+| VMM stand muons, runs 268-388, 430/730 V | det1 at P2_OUT | 39k tested muons |
+
+No VMM Fe55 exists for det2-det5.
+
+## Results (det1, VMM, in primary-electron equivalents; Fe55 = 225 e)
+
+1. **The calibration works pad by pad.** On 191 common pads the muon median follows the Fe55 photopeak
+   (r = 0.65, shuffled 0.07). Muon/Fe55 is 0.101 (IQR 0.092-0.112) with the muon at 430 V and Fe55 at 420 V.
+2. **A muon gives ~17 e on its largest pad** (median of recorded muons; 15-18 e for the gain-slope range, 11-15 e
+   from the 7 Oct chamber medians). With silent muons counted as zero, the median is 15 e.
+   The charge model (`p2_charge_mc`, 3.0 clusters/mm, 4 mm, det1 pillars) predicts 18.8 e, so it agrees within the
+   calibration uncertainty (measured/model 0.9, at worst 0.6).
+   Uncorrected: det1's gain change between 9 Sep and Nov, and chip and cable differences (~10 % each).
+3. **Thresholds in electrons:**
+
+   | threshold | electrons |
+   |---|---|
+   | VMM REF (det1 channels) | 3.6 (16-84 %: 2.6-5.3) |
+   | other stand configurations | 2.9-4.9 |
+   | DREAM (2.5 % of the median muon) | ~0.4 |
+   | Fe55 photopeak, for comparison | 225 = 62 × the VMM threshold |
+
+   Fe55 cannot measure the muon efficiency: it is always above the threshold, and a self-triggered run has no
+   reference count.
+4. **The primaries are as expected.** The DREAM–VMM difference is the threshold in electrons (0.4 e against 3.6 e)
+   acting on a signal of only ~17 e, made small by few clusters and by pillar shadows. Muons do not carry fewer
+   primaries than expected.
+5. **Levers.** Model loss at the measured det1 thresholds in electrons, electron scale 1.0 | 0.8. Each value is the
+   VMM loss, with the VMM − DREAM difference in brackets.
+
+   | case | VMM loss % (VMM − DREAM) |
+   |---|---|
+   | baseline | 7.9 (5.8) \| 9.9 (7.8) |
+   | primaries × 1.1 (gas) | 6.9 (5.1) \| 8.6 (6.8) |
+   | primaries × 1.25 | 6.1 (4.4) \| 7.4 (5.7) |
+   | primaries × 1.5 | 4.9 (3.5) \| 5.8 (4.5) |
+   | primaries × 2 | 3.5 (2.6) \| 4.1 (3.2) |
+   | drift gap 5 mm | 4.9 (3.9) \| 6.2 (5.2) |
+   | drift gap 6 mm | 2.8 (2.5) \| 3.7 (3.4) |
+   | gain × 1.5 | 5.7 (3.8) \| 6.8 (5.0) |
+   | new board 0.5 mm on 4.11 mm | 2.7 (2.3) \| 3.9 (3.6) |
+   | no small pillars (bound) | 0.8 \| 1.6 |
+
+   - More primaries from the **gas** is a weak lever: +10 % gives about 1 point.
+   - More primaries from the **gap** does better. It also spreads the charge over the pillars: +1 mm gives
+     40 % fewer losses, as stage 52 found.
+   - The **pillars** carry most of the VMM–DREAM difference.
+   - These numbers are det1 at the stand's angles; stage 60 stays the reference for design numbers.
+
+## The July DREAM Fe55 cannot give an absolute primary count
+
+On det2, DREAM muon/Fe55 comes out at 0.45-0.73, 5-8 times the VMM value and the physics expectation.
+
+The two runs differ in their set-up:
+
+| | Fe55 runs | muon runs |
+|---|---|---|
+| configuration | self-trigger `P2SelfTrigger.cfg` | `CosmicTb_P2.cfg` |
+| board | FEU 3 | FEU 6/7 |
+| DREAM register 1 | 0x0904 | 0x081F |
+| pulse rise | 183 ns | 159 ns |
+
+Both are on the 200 fC range. A point charge should rise faster, not slower.
+
+The maps and ratios of stages 46 and 57 are not affected. The 1.30 contrast left open in stage 57 may share this
+cause.
+
+Test for this: compare SPS-beam DREAM MIPs read by FEU 3 (det2 at P2_IN) with the July Fe55 on the same FEU. The
+same configuration family would point at the Fe55 configuration.
+
+## Next with new data (optional)
+
+- **One Fe55 run on a stand chamber** at REF gain and thresholds, with the source on the top chamber, plus a muon
+  run on the same day. This removes the September-to-November and chip uncertainties, and gives the threshold in
+  electrons per channel for det2 or det5 as well.
+- **Record the cabling of any Fe55 run**, as a dated setup entry in `setups/fe55_det1_2026.yaml`.
