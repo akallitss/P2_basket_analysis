@@ -89,3 +89,27 @@ same configuration family would point at the Fe55 configuration.
   run on the same day. This removes the September-to-November and chip uncertainties, and gives the threshold in
   electrons per channel for det2 or det5 as well.
 - **Record the cabling of any Fe55 run**, as a dated setup entry in `setups/fe55_det1_2026.yaml`.
+
+## Efficiency against primaries and against gain (`fe55_primaries_efficiency.py`, figure `fe55_primaries_efficiency.png`)
+
+"Efficiency" here is 1 − (share of muons below threshold): the threshold part only. Model on det1 geometry and
+stand angles, at the measured det1 thresholds in electrons. In panel B the model is scaled ×0.90 (measured/model
+median), so that ×1 sits on today's data.
+
+| | VMM | DREAM |
+|---|---|---|
+| today (17 e, VMM threshold 3.6 e) | 91 (measured on the stand, REF: 90.5 ± 0.3) | 98 |
+| primaries × 1.1 / × 1.5 / × 2 | 93 / 95 / 96.7 | 98.2 / 98.8 / 99.2 |
+| gain × 1.5 / × 2 / → DREAM threshold | 94.0 / 95.2 / ~97.7 | — |
+| drift gap 5 / 6 mm | 95.3 / 97.2 | 99.2 / 99.7 |
+| new board, today's primaries / × 1.5 | 97.4 / 98.9 | 99.7 / 99.9 |
+
+- **The measured stand configurations follow the model curve in B.** Gains 3/4.5/6 and threshold sets R2/R10/R50/REF
+  span 3.4–4.9 e: 90.5 → 86 %. The model is 0.5–2 points above the data, the steeper side at the higher thresholds.
+- **Primaries help more than the same factor in gain.** × 1.5 primaries gives 95.1 %; × 1.5 gain gives 94.0 %.
+  More clusters also mean fewer tracks with only one or two clusters, and fewer that are fully shadowed.
+- **Gain alone saturates at ~98 %** even at DREAM's threshold. The remaining ~2 % are pillar zero-signal tracks.
+  Mesh voltage is not available as a lever (430 V maximum).
+- **The drift gap beats the equivalent primary count**, because the footprint over the pillars also widens.
+- **On the new board the VMM threshold costs ~3 points instead of ~7**, and × 1.5 primaries brings the VMM within
+  1 point of DREAM.
