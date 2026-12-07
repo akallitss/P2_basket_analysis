@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 15:31",
+ "made": "2026-12-07 16:26",
  "code": {
-  "commit": "66aedb2",
+  "commit": "efc523a",
   "dirty": true
  },
  "run_key": "det5_initial1",
@@ -24,13 +24,13 @@
   "drift_field_V_per_cm_nominal_gap": 625.0
  },
  "settings": {
-  "profile": "historical",
-  "alignment_fit": "plain least squares",
+  "profile": "std-v1",
+  "alignment_fit": "trimmed 15 mm",
   "plane_z_mm": 246.0,
   "match_r_mm": 20.0,
   "active_r_mm": 8.4,
-  "dead_guard_mm": 0.0,
-  "edge_guard_mm": null,
+  "dead_guard_mm": 2.0,
+  "edge_guard_mm": 2.0,
   "cluster_link_mm": 20.0,
   "drift_gap_mm_assumed": 4.0,
   "mask_gerber": "P2_Mask2.gbr",
@@ -45,8 +45,8 @@
    9,
    10
   ],
-  "n_dead_channels": 0,
-  "n_shorted_channels": 0,
+  "n_dead_channels": 50,
+  "n_shorted_channels": 16,
   "strategy_overrides": {
    "8,top": "linear"
   },
@@ -60,11 +60,11 @@
  "denominator": {
   "n_pads_total": 1280,
   "n_wired": 1024,
-  "n_live": 1024,
-  "n_excluded": 256,
-  "excluded_fraction": 0.2,
-  "n_excluded_wired": 0,
-  "excluded_wired_fraction": 0.0,
+  "n_live": 958,
+  "n_excluded": 322,
+  "excluded_fraction": 0.2516,
+  "n_excluded_wired": 66,
+  "excluded_wired_fraction": 0.0645,
   "connectors_read": [
    1,
    2,
@@ -80,35 +80,65 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/06_efficiency/efficiency_summary_without_connectors_9_10_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.876,
-  "eff_any_pad": 0.928,
+  "eff_within": 0.965,
+  "eff_any_pad": 0.975,
   "rays_total": 15811,
-  "rays_active": 9977,
-  "fired_not_reco": 0.052,
-  "no_hit": 0.072,
-  "rotation_deg": 89.83,
-  "scale": 0.974,
-  "fit_rmse_mm": 44.2,
-  "median_residual_mm": 6.0,
+  "rays_active": 8432,
+  "fired_not_reco": 0.009,
+  "no_hit": 0.025,
+  "rotation_deg": 90.05,
+  "scale": 0.999,
+  "fit_rmse_mm": 4.7,
+  "median_residual_mm": 4.2,
   "eff_vs_time_range": [
-   86.7,
-   88.5
+   95.9,
+   96.9
   ]
+ },
+ "accidentals": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/34_clustering_matching/summary.txt",
+  "n": 8410,
+  "eff": 0.9649,
+  "accidental_rate": 0.0058,
+  "eff_corrected": 0.9647
+ },
+ "pointing_sigma_mm": 0.63,
+ "alignment_robust": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/34_clustering_matching/summary.txt",
+  "plane_z": 245.12,
+  "scale": 0.9993
  },
  "validation": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/12_validation/validation_summary_without_connectors_9_10_spark_vetoed.txt",
-  "n_flags": 1,
+  "n_flags": 0,
   "n_tests": 7,
   "core_sigma_mm": [
-   4.6,
-   4.6
+   3.6,
+   3.4
   ],
   "flags": []
  },
+ "sparks": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/07_hv_spark_qa/spark_qa_summary_without_connectors_9_10.txt",
+  "run_h": 2.02,
+  "n": 39,
+  "per_h": 19.3,
+  "vetoed_fraction": 0.0656,
+  "peak_imon_uA": 6.98
+ },
+ "pedestal": {
+  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/09_pedestal_qa/pedestal_qa_summary_without_connectors_9_10.txt",
+  "rms_median": 5.65,
+  "rms_p90": 5.93,
+  "rms_max": 6.31,
+  "threshold_median": 28.3,
+  "n_noisy": 0,
+  "n_inflated": 0
+ },
  "occupancy": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/05_detector_deep_qa/deep_qa_summary_without_connectors_9_10_spark_vetoed.txt",
-  "hits_per_event": 1.42,
-  "frac_gt10_pads": 0.0032,
+  "hits_per_event": 1.4,
+  "frac_gt10_pads": 0.0031,
   "dropouts": false
  },
  "census": {
@@ -185,14 +215,20 @@
  },
  "figures": {
   "census": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/std_census/census.png",
+  "efficiency_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/06_efficiency/efficiency_map_sliding_without_connectors_9_10_spark_vetoed.png",
   "efficiency_pads": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/06_efficiency/map_within_20mm_without_connectors_9_10_spark_vetoed.png",
+  "efficiency_vs_time": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/06_efficiency/efficiency_vs_time_without_connectors_9_10.png",
   "hitmap": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/05_detector_deep_qa/centroid_hitmap_without_connectors_9_10_spark_vetoed.png",
   "map_validation": [
    "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/02_map_validation/dead_pad_map_without_connectors_9_10_spark_vetoed.png",
    "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/02_map_validation/pad_amplitude_without_connectors_9_10_spark_vetoed.png",
    "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/02_map_validation/pad_occupancy_without_connectors_9_10_spark_vetoed.png"
   ],
-  "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/12_validation/validation_alignment_without_connectors_9_10_spark_vetoed.png"
+  "timing_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/19_timing_surface/timing_map_sliding_without_connectors_9_10_spark_vetoed.png",
+  "sparks": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/07_hv_spark_qa/hv_current_vmon_timeline_without_connectors_9_10.png",
+  "pedestal": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/09_pedestal_qa/pedestal_mean_map_without_connectors_9_10.png",
+  "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/12_validation/validation_alignment_without_connectors_9_10_spark_vetoed.png",
+  "loss_breakdown": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/27_loss_breakdown/loss_breakdown_without_connectors_9_10_spark_vetoed.png"
  },
  "reports": [],
  "flags": [],
@@ -205,23 +241,19 @@
    "det5_long1"
   ]
  },
- "missing": [
-  "34_clustering_matching (accidental subtraction, pointing)",
-  "07_hv_spark_qa",
-  "09_pedestal_qa (needs hits_root/)"
- ],
+ "missing": [],
  "acceptance": {
   "eff_live": {
-   "value": 0.876,
+   "value": 0.965,
    "median": 0.9085000000000001,
    "worst": 0.874,
-   "level": "watch"
+   "level": "ok"
   },
   "eff_any_pad": {
-   "value": 0.928,
+   "value": 0.975,
    "median": 0.9465,
    "worst": 0.907,
-   "level": "watch"
+   "level": "ok"
   },
   "readout_defect_fraction": {
    "value": 0.0625,
@@ -235,8 +267,20 @@
    "worst": 0.0244140625,
    "level": "ok"
   },
+  "sparks_per_h": {
+   "value": 19.3,
+   "median": 3.4000000000000004,
+   "worst": 35.2,
+   "level": "watch"
+  },
+  "pedestal_rms_median": {
+   "value": 5.65,
+   "median": 5.645,
+   "worst": 5.67,
+   "level": "ok"
+  },
   "validation_flags": {
-   "value": 1,
+   "value": 0,
    "median": 1.0,
    "worst": 2,
    "level": "ok"
@@ -693,14 +737,20 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-11-29 15:33",
+ "ingested": "2026-12-07 16:58",
  "thumbs": {
   "census": "det5_initial1/census.jpg",
+  "efficiency_map": "det5_initial1/efficiency_map.jpg",
   "efficiency_pads": "det5_initial1/efficiency_pads.jpg",
+  "efficiency_vs_time": "det5_initial1/efficiency_vs_time.jpg",
   "hitmap": "det5_initial1/hitmap.jpg",
   "map_validation_0": "det5_initial1/map_validation_0.jpg",
   "map_validation_1": "det5_initial1/map_validation_1.jpg",
   "map_validation_2": "det5_initial1/map_validation_2.jpg",
-  "validation": "det5_initial1/validation.jpg"
+  "timing_map": "det5_initial1/timing_map.jpg",
+  "sparks": "det5_initial1/sparks.jpg",
+  "pedestal": "det5_initial1/pedestal.jpg",
+  "validation": "det5_initial1/validation.jpg",
+  "loss_breakdown": "det5_initial1/loss_breakdown.jpg"
  }
 }

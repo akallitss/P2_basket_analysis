@@ -89,25 +89,26 @@
    "id": "qa:det3_initial1",
    "date": "2026-07-16",
    "type": "qa",
-   "title": "Standard QA det3_initial1: 86.0% live area at 420/820 V [attention]",
+   "title": "Standard QA det3_initial1: 88.8% live area at 420/820 V [ok]",
    "runs": [
     "det3_initial1"
    ],
    "numbers": {
-    "eff": 0.86,
-    "eff_any": 0.889,
+    "eff": 0.888,
+    "eff_any": 0.903,
+    "eff_corr": 0.8857,
     "mesh_V": 420,
     "drift_V": 820
    },
-   "details": "live-area efficiency: 0.86 worse than every reference chamber (worst 0.874, median 0.9085); any pad fired: 0.889 worse than every reference chamber (worst 0.907, median 0.9465)",
+   "details": "no flags",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det3_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det3_initial1 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det3_initial1 (2026-12-07 16:29)",
+   "added": "2026-12-07 16:58"
   },
   {
    "date": "2026-07-17",
@@ -182,6 +183,16 @@
    ],
    "source": "data/Cosmic_Bench/Analysis/det2/vmm_stand_audit_20261129/breakdown/results.json classes.P2_IN",
    "added": "2026-11-29 15:32"
+  },
+  {
+   "date": "2026-12-07",
+   "type": "analysis",
+   "title": "Re-analysed with STD-v1: initial 86.0 -> 88.8 % (dying run), drift-scan plateau ~94-95 %",
+   "runs": [
+    "det3_initial1"
+   ],
+   "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
+   "added": "2026-12-07 16:59 ak271430"
   }
  ]
 }

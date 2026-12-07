@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 15:31",
+ "made": "2026-12-07 16:43",
  "code": {
-  "commit": "66aedb2",
+  "commit": "efc523a",
   "dirty": true
  },
  "run_key": "det5_long1",
@@ -24,13 +24,13 @@
   "drift_field_V_per_cm_nominal_gap": 1000.0
  },
  "settings": {
-  "profile": "historical",
-  "alignment_fit": "plain least squares",
+  "profile": "std-v1",
+  "alignment_fit": "trimmed 15 mm",
   "plane_z_mm": 246.0,
   "match_r_mm": 20.0,
   "active_r_mm": 8.4,
-  "dead_guard_mm": 0.0,
-  "edge_guard_mm": null,
+  "dead_guard_mm": 2.0,
+  "edge_guard_mm": 2.0,
   "cluster_link_mm": 20.0,
   "drift_gap_mm_assumed": 4.0,
   "mask_gerber": "P2_Mask2.gbr",
@@ -45,8 +45,8 @@
    9,
    10
   ],
-  "n_dead_channels": 0,
-  "n_shorted_channels": 0,
+  "n_dead_channels": 50,
+  "n_shorted_channels": 16,
   "strategy_overrides": {
    "8,top": "linear"
   },
@@ -60,11 +60,11 @@
  "denominator": {
   "n_pads_total": 1280,
   "n_wired": 1024,
-  "n_live": 1024,
-  "n_excluded": 256,
-  "excluded_fraction": 0.2,
-  "n_excluded_wired": 0,
-  "excluded_wired_fraction": 0.0,
+  "n_live": 958,
+  "n_excluded": 322,
+  "excluded_fraction": 0.2516,
+  "n_excluded_wired": 66,
+  "excluded_wired_fraction": 0.0645,
   "connectors_read": [
    1,
    2,
@@ -80,45 +80,43 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/06_efficiency/efficiency_summary_without_connectors_9_10_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.874,
-  "eff_any_pad": 0.925,
+  "eff_within": 0.966,
+  "eff_any_pad": 0.975,
   "rays_total": 99549,
-  "rays_active": 61742,
-  "fired_not_reco": 0.05,
-  "no_hit": 0.075,
-  "rotation_deg": 90.01,
-  "scale": 0.982,
-  "fit_rmse_mm": 38.4,
-  "median_residual_mm": 5.1,
+  "rays_active": 51954,
+  "fired_not_reco": 0.009,
+  "no_hit": 0.025,
+  "rotation_deg": 90.07,
+  "scale": 0.999,
+  "fit_rmse_mm": 4.6,
+  "median_residual_mm": 4.2,
   "eff_vs_time_range": [
-   85.6,
-   89.1
+   95.9,
+   97.2
   ]
  },
  "accidentals": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/34_clustering_matching/summary.txt",
-  "n": 57645,
-  "eff": 0.9179,
-  "accidental_rate": 0.0067,
-  "eff_corrected": 0.9173
+  "n": 51785,
+  "eff": 0.9656,
+  "accidental_rate": 0.0068,
+  "eff_corrected": 0.9654
  },
  "pointing_sigma_mm": 0.68,
  "alignment_robust": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/34_clustering_matching/summary.txt",
   "plane_z": 245.14,
-  "scale": 0.9994
+  "scale": 0.9993
  },
  "validation": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/12_validation/validation_summary_without_connectors_9_10_spark_vetoed.txt",
-  "n_flags": 2,
+  "n_flags": 0,
   "n_tests": 7,
   "core_sigma_mm": [
-   4.2,
-   4.2
+   3.5,
+   3.4
   ],
-  "flags": [
-   "active-area plateau"
-  ]
+  "flags": []
  },
  "sparks": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/07_hv_spark_qa/spark_qa_summary_without_connectors_9_10.txt",
@@ -131,16 +129,16 @@
  "pedestal": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/09_pedestal_qa/pedestal_qa_summary_without_connectors_9_10.txt",
   "rms_median": 5.61,
-  "rms_p90": 5.91,
-  "rms_max": 14.92,
+  "rms_p90": 5.88,
+  "rms_max": 6.22,
   "threshold_median": 28.1,
-  "n_noisy": 32,
-  "n_inflated": 26
+  "n_noisy": 0,
+  "n_inflated": 0
  },
  "occupancy": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/05_detector_deep_qa/deep_qa_summary_without_connectors_9_10_spark_vetoed.txt",
-  "hits_per_event": 1.46,
-  "frac_gt10_pads": 0.004,
+  "hits_per_event": 1.44,
+  "frac_gt10_pads": 0.0038,
   "dropouts": false
  },
  "census": {
@@ -278,6 +276,7 @@
   "sparks": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/07_hv_spark_qa/hv_current_vmon_timeline_without_connectors_9_10.png",
   "pedestal": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/09_pedestal_qa/pedestal_mean_map_without_connectors_9_10.png",
   "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/12_validation/validation_alignment_without_connectors_9_10_spark_vetoed.png",
+  "loss_breakdown": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/27_loss_breakdown/loss_breakdown_without_connectors_9_10_spark_vetoed.png",
   "drift_gap_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/49_deform_decomposition/consistency.png"
  },
  "reports": [],
@@ -294,16 +293,16 @@
  "missing": [],
  "acceptance": {
   "eff_live": {
-   "value": 0.874,
+   "value": 0.966,
    "median": 0.9085000000000001,
    "worst": 0.874,
-   "level": "watch"
+   "level": "ok"
   },
   "eff_any_pad": {
-   "value": 0.925,
+   "value": 0.975,
    "median": 0.9465,
    "worst": 0.907,
-   "level": "watch"
+   "level": "ok"
   },
   "readout_defect_fraction": {
    "value": 0.0703125,
@@ -330,10 +329,10 @@
    "level": "ok"
   },
   "validation_flags": {
-   "value": 2,
+   "value": 0,
    "median": 1.0,
    "worst": 2,
-   "level": "watch"
+   "level": "ok"
   }
  },
  "verdict": "ok",
@@ -843,7 +842,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-11-29 15:33",
+ "ingested": "2026-12-07 16:58",
  "thumbs": {
   "census": "det5_long1/census.jpg",
   "efficiency_map": "det5_long1/efficiency_map.jpg",
@@ -857,6 +856,7 @@
   "sparks": "det5_long1/sparks.jpg",
   "pedestal": "det5_long1/pedestal.jpg",
   "validation": "det5_long1/validation.jpg",
+  "loss_breakdown": "det5_long1/loss_breakdown.jpg",
   "drift_gap_map": "det5_long1/drift_gap_map.jpg"
  }
 }

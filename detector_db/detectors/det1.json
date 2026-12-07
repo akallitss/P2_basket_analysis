@@ -195,41 +195,17 @@
    "added": "seed 2026-11-29"
   },
   {
-   "id": "qa:det1_long5",
-   "date": "2026-07-19",
-   "type": "qa",
-   "title": "Standard QA det1_long5: 93.4% live area at 415/615 V [ok]",
-   "runs": [
-    "det1_long5"
-   ],
-   "numbers": {
-    "eff": 0.934,
-    "eff_any": 0.968,
-    "eff_corr": 0.9617,
-    "mesh_V": 415,
-    "drift_V": 615
-   },
-   "details": "no flags",
-   "links": [
-    {
-     "label": "QA page",
-     "href": "qa/det1_long5.html"
-    }
-   ],
-   "source": "std_qa/qa_summary.json of det1_long5 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
-  },
-  {
    "id": "qa:det1_initial1",
    "date": "2026-07-19",
    "type": "qa",
-   "title": "Standard QA det1_initial1: 94.7% live area at 430/740 V [ok]",
+   "title": "Standard QA det1_initial1: 97.6% live area at 430/740 V [ok]",
    "runs": [
     "det1_initial1"
    ],
    "numbers": {
-    "eff": 0.947,
-    "eff_any": 0.981,
+    "eff": 0.976,
+    "eff_any": 0.986,
+    "eff_corr": 0.9754,
     "mesh_V": 430,
     "drift_V": 740
    },
@@ -240,8 +216,33 @@
      "href": "qa/det1_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_initial1 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det1_initial1 (2026-12-07 16:31)",
+   "added": "2026-12-07 16:58"
+  },
+  {
+   "id": "qa:det1_long5",
+   "date": "2026-07-19",
+   "type": "qa",
+   "title": "Standard QA det1_long5: 96.3% live area at 415/615 V [ok]",
+   "runs": [
+    "det1_long5"
+   ],
+   "numbers": {
+    "eff": 0.963,
+    "eff_any": 0.974,
+    "eff_corr": 0.9621,
+    "mesh_V": 415,
+    "drift_V": 615
+   },
+   "details": "no flags",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det1_long5.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det1_long5 (2026-12-07 16:53)",
+   "added": "2026-12-07 16:58"
   },
   {
    "date": "2026-07-22",
@@ -391,6 +392,16 @@
    "title": "Read by VMM 8-13 after the MID<->OUT read-out swap",
    "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md sec. 0-1",
    "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-12-07",
+   "type": "analysis",
+   "title": "Re-analysed with STD-v1 (det2 definitions): long5 93.4 -> 96.3 %, initial 94.7 -> 97.6 %, scans plateau ~97 %",
+   "runs": [
+    "det1_long5"
+   ],
+   "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
+   "added": "2026-12-07 16:59 ak271430"
   }
  ]
 }

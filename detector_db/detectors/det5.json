@@ -84,13 +84,14 @@
    "id": "qa:det5_initial1",
    "date": "2026-09-08",
    "type": "qa",
-   "title": "Standard QA det5_initial1: 87.6% live area at 420/670 V [ok]",
+   "title": "Standard QA det5_initial1: 96.5% live area at 420/670 V [ok]",
    "runs": [
     "det5_initial1"
    ],
    "numbers": {
-    "eff": 0.876,
-    "eff_any": 0.928,
+    "eff": 0.965,
+    "eff_any": 0.975,
+    "eff_corr": 0.9647,
     "mesh_V": 420,
     "drift_V": 670
    },
@@ -101,8 +102,8 @@
      "href": "qa/det5_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_initial1 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det5_initial1 (2026-12-07 16:26)",
+   "added": "2026-12-07 16:58"
   },
   {
    "date": "2026-09-09",
@@ -123,14 +124,14 @@
    "id": "qa:det5_long1",
    "date": "2026-09-09",
    "type": "qa",
-   "title": "Standard QA det5_long1: 87.4% live area at 420/820 V [ok]",
+   "title": "Standard QA det5_long1: 96.6% live area at 420/820 V [ok]",
    "runs": [
     "det5_long1"
    ],
    "numbers": {
-    "eff": 0.874,
-    "eff_any": 0.925,
-    "eff_corr": 0.9173,
+    "eff": 0.966,
+    "eff_any": 0.975,
+    "eff_corr": 0.9654,
     "mesh_V": 420,
     "drift_V": 820
    },
@@ -141,8 +142,8 @@
      "href": "qa/det5_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_long1 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det5_long1 (2026-12-07 16:43)",
+   "added": "2026-12-07 16:58"
   },
   {
    "id": "vmm:night_20261123_P2_MID",
@@ -208,6 +209,16 @@
    "title": "Drift gap 6.0-6.75 mm (stage 58); ~1.5 % water in September",
    "source": "cosmic_bench_analysis/AUDIT_det2_deformation_20261127.md sec. 20",
    "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-12-07",
+   "type": "analysis",
+   "title": "Re-analysed with STD-v1: long1 87.4 -> 96.6 %; +9 pt = 66 bench channels (FEU 6 even pin row etc.) no longer counted as misses",
+   "runs": [
+    "det5_long1"
+   ],
+   "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
+   "added": "2026-12-07 16:59 ak271430"
   }
  ]
 }

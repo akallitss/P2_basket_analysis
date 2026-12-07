@@ -86,13 +86,14 @@
    "id": "qa:det4_long2",
    "date": "2026-07-20",
    "type": "qa",
-   "title": "Standard QA det4_long2: 88.3% live area at 410/610 V [ok]",
+   "title": "Standard QA det4_long2: 92.8% live area at 410/610 V [ok]",
    "runs": [
     "det4_long2"
    ],
    "numbers": {
-    "eff": 0.883,
-    "eff_any": 0.907,
+    "eff": 0.928,
+    "eff_any": 0.938,
+    "eff_corr": 0.9277,
     "mesh_V": 410,
     "drift_V": 610
    },
@@ -103,8 +104,8 @@
      "href": "qa/det4_long2.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det4_long2 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det4_long2 (2026-12-07 16:36)",
+   "added": "2026-12-07 16:58"
   },
   {
    "date": "2026-07-24",
@@ -130,6 +131,16 @@
    "title": "Out of the beam; leaky drift frame",
    "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md:366, 459",
    "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-12-07",
+   "type": "analysis",
+   "title": "Re-analysed with STD-v1: long2 88.3 -> 92.8 % (charging up, 75 -> 97 %)",
+   "runs": [
+    "det4_long2"
+   ],
+   "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
+   "added": "2026-12-07 16:59 ak271430"
   }
  ]
 }
