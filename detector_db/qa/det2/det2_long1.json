@@ -230,15 +230,15 @@
  "acceptance": {
   "eff_live": {
    "value": 0.903,
-   "median": 0.9085000000000001,
-   "worst": 0.874,
-   "level": "watch"
+   "median": 0.961,
+   "worst": 0.928,
+   "level": "attention"
   },
   "eff_any_pad": {
    "value": 0.931,
-   "median": 0.9465,
-   "worst": 0.907,
-   "level": "watch"
+   "median": 0.971,
+   "worst": 0.938,
+   "level": "attention"
   },
   "readout_defect_fraction": {
    "value": 0.014322916666666666,
@@ -266,8 +266,8 @@
   },
   "validation_flags": {
    "value": 0,
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "level": "ok"
   }
  },

@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-07 16:53",
+ "made": "2026-12-07 17:14",
  "code": {
-  "commit": "efc523a",
+  "commit": "4f33579",
   "dirty": true
  },
  "run_key": "det1_long5",
@@ -264,14 +264,14 @@
  "acceptance": {
   "eff_live": {
    "value": 0.963,
-   "median": 0.9085000000000001,
-   "worst": 0.874,
+   "median": 0.961,
+   "worst": 0.928,
    "level": "ok"
   },
   "eff_any_pad": {
    "value": 0.974,
-   "median": 0.9465,
-   "worst": 0.907,
+   "median": 0.971,
+   "worst": 0.938,
    "level": "ok"
   },
   "readout_defect_fraction": {
@@ -300,8 +300,8 @@
   },
   "validation_flags": {
    "value": 0,
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "level": "ok"
   }
  },
@@ -420,7 +420,7 @@
    "attribution": "bench"
   }
  ],
- "ingested": "2026-12-07 16:58",
+ "ingested": "2026-12-07 17:14",
  "thumbs": {
   "census": "det1_long5/census.jpg",
   "efficiency_map": "det1_long5/efficiency_map.jpg",

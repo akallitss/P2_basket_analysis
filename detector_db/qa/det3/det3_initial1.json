@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-07 16:29",
+ "made": "2026-12-07 17:14",
  "code": {
-  "commit": "efc523a",
+  "commit": "4f33579",
   "dirty": true
  },
  "run_key": "det3_initial1",
@@ -197,7 +197,10 @@
  "reports": [
   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det3/p2_det3_mesh_scan_det4_initial_7-16-26_final_qa.pdf"
  ],
- "flags": [],
+ "flags": [
+  "live-area efficiency: 0.888 worse than every reference chamber (worst 0.928, median 0.961)",
+  "any pad fired: 0.903 worse than every reference chamber (worst 0.938, median 0.971)"
+ ],
  "flag_rules": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
   "refs": [
@@ -211,15 +214,15 @@
  "acceptance": {
   "eff_live": {
    "value": 0.888,
-   "median": 0.9085000000000001,
-   "worst": 0.874,
-   "level": "watch"
+   "median": 0.961,
+   "worst": 0.928,
+   "level": "attention"
   },
   "eff_any_pad": {
    "value": 0.903,
-   "median": 0.9465,
-   "worst": 0.907,
-   "level": "watch"
+   "median": 0.971,
+   "worst": 0.938,
+   "level": "attention"
   },
   "readout_defect_fraction": {
    "value": 0.0,
@@ -247,12 +250,12 @@
   },
   "validation_flags": {
    "value": 0,
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "level": "ok"
   }
  },
- "verdict": "ok",
+ "verdict": "attention",
  "attribution_channels": [
   {
    "feu": 6,
@@ -262,7 +265,7 @@
    "attribution": "bench"
   }
  ],
- "ingested": "2026-12-07 16:58",
+ "ingested": "2026-12-07 17:15",
  "thumbs": {
   "census": "det3_initial1/census.jpg",
   "efficiency_map": "det3_initial1/efficiency_map.jpg",

@@ -89,7 +89,7 @@
    "id": "qa:det3_initial1",
    "date": "2026-07-16",
    "type": "qa",
-   "title": "Standard QA det3_initial1: 88.8% live area at 420/820 V [ok]",
+   "title": "Standard QA det3_initial1: 88.8% live area at 420/820 V [attention]",
    "runs": [
     "det3_initial1"
    ],
@@ -100,15 +100,15 @@
     "mesh_V": 420,
     "drift_V": 820
    },
-   "details": "no flags",
+   "details": "live-area efficiency: 0.888 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.903 worse than every reference chamber (worst 0.938, median 0.971)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det3_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det3_initial1 (2026-12-07 16:29)",
-   "added": "2026-12-07 16:58"
+   "source": "std_qa/qa_summary.json of det3_initial1 (2026-12-07 17:14)",
+   "added": "2026-12-07 17:15"
   },
   {
    "date": "2026-07-17",

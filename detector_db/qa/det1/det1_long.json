@@ -246,14 +246,14 @@
  "acceptance": {
   "eff_live": {
    "value": 0.54,
-   "median": 0.9085000000000001,
-   "worst": 0.874,
+   "median": 0.961,
+   "worst": 0.928,
    "level": "attention"
   },
   "eff_any_pad": {
    "value": 0.645,
-   "median": 0.9465,
-   "worst": 0.907,
+   "median": 0.971,
+   "worst": 0.938,
    "level": "attention"
   },
   "readout_defect_fraction": {
@@ -282,8 +282,8 @@
   },
   "validation_flags": {
    "value": 3,
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "level": "attention"
   }
  },

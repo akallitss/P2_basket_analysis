@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 15:31",
+ "made": "2026-12-07 17:14",
  "code": {
-  "commit": "66aedb2",
+  "commit": "4f33579",
   "dirty": true
  },
  "run_key": "det2_long_repos",
@@ -281,14 +281,14 @@
  "acceptance": {
   "eff_live": {
    "value": 0.959,
-   "median": 0.9085000000000001,
-   "worst": 0.874,
+   "median": 0.961,
+   "worst": 0.928,
    "level": "ok"
   },
   "eff_any_pad": {
    "value": 0.968,
-   "median": 0.9465,
-   "worst": 0.907,
+   "median": 0.971,
+   "worst": 0.938,
    "level": "ok"
   },
   "readout_defect_fraction": {
@@ -317,8 +317,8 @@
   },
   "validation_flags": {
    "value": 0,
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "level": "ok"
   }
  },
@@ -808,7 +808,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-11-29 15:33",
+ "ingested": "2026-12-07 17:15",
  "thumbs": {
   "census": "det2_long_repos/census.jpg",
   "efficiency_map": "det2_long_repos/efficiency_map.jpg",
