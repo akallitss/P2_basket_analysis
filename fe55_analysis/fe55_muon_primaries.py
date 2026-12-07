@@ -183,7 +183,8 @@ def main():
     ch2 = t.groupby(['pv', 'pc']).e_adc.first().reset_index().rename(columns={'pv': 'vmm', 'pc': 'ch'})
     x = x.merge(ch2, on=['vmm', 'ch'])
     x['thr_e'] = x.thr3 / x.e_adc
-    thr = x[x.lab == 'g4.5 REF'].thr_e.dropna().values
+    x = x[x.thr_e > 0]            # one channel has a negative edge - pedestal (bad calibration entry)
+    thr = x[x.lab == 'g4.5 REF'].thr_e.values
     fq = f.q3 / (f.fe420 * np.exp(10 * s0) / N_E)
     log(f'In primary-electron equivalents (s = {s0}; x {np.exp(-10 * (SLOPES[2] - s0)):.2f}-'
         f'{np.exp(10 * (s0 - SLOPES[0])):.2f} for the slope range):')
