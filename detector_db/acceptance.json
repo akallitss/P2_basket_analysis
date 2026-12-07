@@ -1,5 +1,5 @@
 {
- "made": "2026-11-29 15:31",
+ "made": "2026-12-07 17:15",
  "refs": [
   "det1_long5",
   "det2_long_repos",
@@ -11,26 +11,26 @@
    "better": "higher",
    "label": "live-area efficiency",
    "values": {
-    "det1_long5": 0.934,
+    "det1_long5": 0.963,
     "det2_long_repos": 0.959,
-    "det4_long2": 0.883,
-    "det5_long1": 0.874
+    "det4_long2": 0.928,
+    "det5_long1": 0.966
    },
-   "median": 0.9085000000000001,
-   "worst": 0.874,
+   "median": 0.961,
+   "worst": 0.928,
    "tolerance": 0.005
   },
   "eff_any_pad": {
    "better": "higher",
    "label": "any pad fired",
    "values": {
-    "det1_long5": 0.968,
+    "det1_long5": 0.974,
     "det2_long_repos": 0.968,
-    "det4_long2": 0.907,
-    "det5_long1": 0.925
+    "det4_long2": 0.938,
+    "det5_long1": 0.975
    },
-   "median": 0.9465,
-   "worst": 0.907,
+   "median": 0.971,
+   "worst": 0.938,
    "tolerance": 0.005
   },
   "readout_defect_fraction": {
@@ -89,15 +89,15 @@
    "better": "lower",
    "label": "validation FLAGs",
    "values": {
-    "det1_long5": 1,
+    "det1_long5": 0,
     "det2_long_repos": 0,
-    "det4_long2": 1,
-    "det5_long1": 2
+    "det4_long2": 0,
+    "det5_long1": 0
    },
-   "median": 1.0,
-   "worst": 2,
+   "median": 0.0,
+   "worst": 0,
    "tolerance": 0
   }
  },
- "rule": "ok: at least as good as the reference median; watch: between the median and the worst reference; attention: worse than every reference chamber (each comparison with a small tolerance, TOLERANCE). References = the latest long run of each chamber measured so far (mixed settings profiles: historical and std-v1)."
+ "rule": "ok: at least as good as the reference median; watch: between the median and the worst reference; attention: worse than every reference chamber (each comparison with a small tolerance, TOLERANCE). References = the latest long run of each chamber measured so far, all on the std-v1 settings profile since 7 Dec 2026."
 }

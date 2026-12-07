@@ -553,7 +553,7 @@ def cmd_derive_limits(a):
     acc = dict(made=_now(), refs=refs, metrics=M,
                rule='ok: at least as good as the reference median; watch: between the median and the worst reference; '
                     'attention: worse than every reference chamber (each comparison with a small tolerance, TOLERANCE). References = the latest long run of each chamber '
-                    'measured so far (mixed settings profiles: historical and std-v1).')
+                    'measured so far, all on the std-v1 settings profile since 7 Dec 2026.')
     _save(ACC_PATH, acc)
     for m, s in M.items():
         print(f'{m:26s} median {s["median"]:.4g}  worst {s["worst"]:.4g}  ({s["better"]} is better)')
