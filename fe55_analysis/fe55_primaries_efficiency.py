@@ -55,7 +55,7 @@ def measured():
     M['lab'] = [f'g{g:.1f} ' + ('REF' if fam == 'REF' else f'R{int(R)}') for g, fam, R in zip(M.gain, M.fam, M.R)]
     pts = []
     for lab, d in M.groupby('lab'):
-        th = x[x.lab == lab].thr_e.dropna()
+        th = x[(x.lab == lab) & (x.thr_e > 0)].thr_e
         if len(th) < 50 or len(d) < 1000:
             continue
         k = (d.cls == 3).sum()
@@ -64,7 +64,8 @@ def measured():
         pts.append(dict(lab=lab, thr_e=th.median(), thr_lo=th.quantile(.25), thr_hi=th.quantile(.75), eff=100 * (1 - p),
                         err=100 * np.sqrt(p * (1 - p) / n), n=n))
     found = M[M.cls == 6].n_e
-    return pd.DataFrame(pts), x[x.lab == 'g4.5 REF'].thr_e.dropna().values, found.median()
+    ok = x.thr_e > 0             # one det1 channel has a negative edge - pedestal (bad calibration entry)
+    return pd.DataFrame(pts), x[(x.lab == 'g4.5 REF') & ok].thr_e.values, found.median()
 
 
 def main():
