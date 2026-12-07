@@ -445,7 +445,10 @@ def main():
                 print(f'    {args.scan} {a["x"]}V ({a["subrun"]}): '
                       f'acceptance {a["m3_accept"]:.1%}')
             m3_dropped = [(a['x'], a['m3_accept']) for a in bad]
-            data = [a for a in data if a not in bad]
+            # by identity: the point dicts hold DataFrames, so `a not in bad`
+            # would compare them with == and raise
+            bad_ids = {id(a) for a in bad}
+            data = [a for a in data if id(a) not in bad_ids]
     pooled = [a['matched'] for a in data]
 
     # transform fit sample: only the points with real response — pooling the
