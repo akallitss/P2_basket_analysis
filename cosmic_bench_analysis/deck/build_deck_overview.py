@@ -361,8 +361,51 @@ pic(s, FIG + 'scans.png', 0.5, 1.3, w=12.3, h=4.4)
 keybox(s, 0.6, 5.85, 12.15, 0.65,
        'Drift plateaus at 96-97 % from ~400 V/cm; det5 still rising at 420 V mesh; det3 plateau 94-95 % while dying.', size=14)
 
-# ================================================================ part 4: maps
-divider('4. Drift Gap, Timing and Gain Maps')
+# ================================================================ part 4: surfaces
+divider('4. Efficiency and Timing Surfaces')
+
+SURFNOTE = ('Per pad. Efficiency: tracks in the live area whose nearest pad is this one, closest cluster within 20 mm, '
+            'pooled over 18 mm (stage-06 track list, STD-v1); grey = no live track. Timing: stage-19 timing surface, '
+            'median time of max of the pad minus the chamber median, and its sigma (pads with >= 30 hits). '
+            'Common colour scales on all three chambers.')
+SURF = [
+    ('det1', 'det1: Efficiency and Timing Surfaces', ' det1_long5, 415/615 V, 98.8k tracks.', [
+        ('Efficiency', '5-95 % of pads 88.5-99.1 %. The red islands are the 7 noisy pads: hits dropped, tracks kept (0.6 pt)'),
+        ('Timing', 'pad medians rms 7.8 ns; the pattern is the gain gradient (ion tail), not the gap'),
+        ('Time spread', 'median 20 ns per pad, uniform: the flattest chamber')]),
+    ('det2', 'det2: Efficiency and Timing Surfaces', ' det2_long_repos, 430/730 V, 40.5k tracks.', [
+        ('Efficiency', '5-95 % of pads 93.0-98.7 %. Pads 631, 635, 954 low here and on det1/det5: bench channels'),
+        ('Timing', 'pad medians rms 13.4 ns: the 6-7 mm ridge is +15 ns late, the thin centre early'),
+        ('Time spread', 'median 24 ns, 35-40 ns on the ridge: the thick gap costs resolution')]),
+    ('det5', 'det5: Efficiency and Timing Surfaces', ' det5_long1, 420/820 V, 52.0k tracks.', [
+        ('Efficiency', '85.1-99.4 % (5-95 %): weak chip-edge pads, bench pads 635/327, and a low outer row (to check)'),
+        ('Timing', 'pad medians rms 12.9 ns: late on the thick left side, early in the thin corner'),
+        ('Time spread', 'median 32 ns per pad: the 6+ mm gap, 0.14-0.16 x the drift time')]),
+]
+for d, ttl, run, cards in SURF:
+    s = new_slide(ttl, SURFNOTE + run)
+    pic(s, FIG + f'surf_{d}.png', 0.5, 1.3, w=12.3, h=3.65)
+    for i, (h, b) in enumerate(cards):
+        card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('Two Things the Efficiency Maps Show',
+              'Effect on the live-area efficiency if the pads are taken out of the denominator (same track lists). '
+              'Not applied to any number in this deck: it is a definition choice to make once for all chambers.')
+rows = [['', 'det1', 'det2', 'det5'],
+         ['Live-area efficiency (STD-v1, before accidentals)', '96.26 %', '95.92 %', '96.56 %'],
+         ['Without the noisy pads of the config', '96.87 %', 'none listed', 'none listed'],
+         ['Without pads 327, 631, 635, 954', '96.47 %', '96.13 %', '96.73 %']]
+table(s, 0.6, 1.35, 12.15, [4.65, 2.5, 2.5, 2.5], rows, size=14, row_h=0.55)
+card(s, 0.6, 3.85, 5.95, 1.85, 'Noisy pads (det1)', [
+    'Their hits are dropped, their tracks stay in the denominator: 20 % efficient instead of 96 %',
+    'Exclude them like dead pads (with the guard)?'], size=13)
+card(s, 6.8, 3.85, 5.95, 1.85, 'Same pads low on three chambers', [
+    '40-60 % on det1, det2 and det5, months apart: bench channels (std_bench_channels rule)',
+    'Add them to the bench list and the census'], size=13)
+keybox(s, 0.6, 5.9, 12.15, 0.6, 'Together: det1 ~97.1 %, det2 96.1 %, det5 96.7 % - to decide before the paper numbers.', size=14)
+
+# ================================================================ part 5: maps
+divider('5. Drift Gap, Timing and Gain Maps')
 
 MAPNOTE = ('Per pad, sliding 18 mm. Left: drift gap divided by the chamber median (common colour scale 0.8-1.25). '
            'Middle: intrinsic gain after removing primary charge and collection. Right: ion-tail term S = mean-pulse '
