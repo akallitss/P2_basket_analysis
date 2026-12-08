@@ -98,3 +98,7 @@ calibrated from the scan: `<run>/_variant_tref170_scanvd/`.
   Drift gap (det2 ridge, det5): negative before the peak, positive after (later, wider): amp x1.27 / x1.21, 20 % time +22 +- 2 /
   +17 +- 3, rise +9.9 / +8.7, FWHM +9.7 / +11.1 ns. Gain at fixed drift gap: det1 the reverse (x1.88, -4.8, -6.3, -6.5 ns),
   det2 the same at ~1/2 (x1.56, -1.1, -3.1, -4.3), det5 the drift-gap sign (x1.26, +7.0, +3.5, +2.4).
+- Deck (user request: slide-12 style of the Fe55 deck): average pulses, top in ADC, bottom scaled to 1 (pulses_avg_gap/gain.png).
+  Drift gap: det2 thin (x0.85) vs ridge (x1.59) x1.52, peak +50 ns, FWHM +16; det5 corner vs thicker x1.21, +30, +14 (corner
+  class 179 pulses). Gain at fixed drift gap: det1 x1.88, peak -10, FWHM -6; det2 x1.56, 0, -4; det5 x1.26, +20, +3.
+  Single-pulse slides moved to backup; the difference/bar slide dropped.
