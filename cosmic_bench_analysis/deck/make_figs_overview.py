@@ -135,3 +135,39 @@ for d, k in KEYS.items():
 with open(f'{OUT}/numbers.txt', 'a') as fh:
     fh.write('\n'.join(SURF) + '\n')
 print('\n'.join(SURF))
+
+# ------------------------------------------------------------------ gas: pad-pair drift time vs drift field (stage 50)
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'gas_studies', 'water_scan'))
+import analyze_water as aw  # noqa: E402
+gas = aw.load_gases()
+tabs = sorted([(f, gas[kk]) for kk, f in aw.FAMILIES['h2o'] if kk in gas], key=lambda t: t[0])
+# (scan key, zone, best fit at kappa 0.76 from the stage-50 summary: water %, gap mm)
+G50 = {'det1': ('det1_initial1', 'all', 0.80, 4.2), 'det2': ('det2_initial2', 'nominal', 0.60, 4.4),
+       'det5': ('det5_initial1', 'all', 1.15, 8.0)}
+fig, ax = plt.subplots(figsize=(8.6, 5.6))
+for d, (sk, zn, fw, gp) in G50.items():
+    c = qa.get_config(sk)
+    D = pd.read_csv(os.path.abspath(os.path.join(c.OUT_BASE, '..', '50_deform_scan_microtpc', 'D_vs_dV.csv')))
+    D = D[(D.zone == zn) & D.D.notna() & (D.dV > 20)]
+    ax.errorbar(D.dV, 2 * D.D / 0.76, 2 * np.hypot(D.e, 2.0) / 0.76, fmt='o', color=COL[d], ms=7,
+                label=f'{d}: {fw:g} % water, {gp:g} mm')
+    gm = aw.GasModel.mix(tabs, fw)
+    xx = np.linspace(40, max(560, D.dV.max() + 20), 200)
+    ax.plot(xx, (gp / 10) / gm.v(xx / (gp / 10)), '-', color=COL[d], lw=1.5)
+gm0 = aw.GasModel.mix(tabs, 0.0)
+ax.plot(xx, 0.4 / gm0.v(xx / 0.4), ':', color='#5c5c5c', lw=1.5, label='dry gas, 4 mm')
+ax.set(yscale='log', xlabel='drift voltage minus mesh voltage [V]', ylabel='drift time from pad pairs [ns]',
+       title='Drift time vs drift voltage, Magboltz + water fits')
+ax.grid(color=GRID, which='both'); ax.legend(frameon=False, fontsize=12)
+fig.tight_layout(); fig.savefig(f'{OUT}/gas_fits.png', dpi=160); plt.close(fig)
+
+# ------------------------------------------------------------------ amplification gap: ion tail vs gain (stages 49, 54)
+fig, ax = plt.subplots(figsize=(8.0, 5.6))
+ax.axhspan(-43, -33, color='#d9d9d9', label='prediction if the whole gain map\nwere amplification gap (stage 54)')
+for i, (d, m, e) in enumerate((('det1', -42, 7), ('det2', -16, 5), ('det5', -3, 8))):
+    ax.errorbar(i, m, e, fmt='o', color=COL[d], ms=11, lw=2.2, capsize=6)
+ax.axhline(0, color='#5c5c5c', lw=1)
+ax.set(xticks=[0, 1, 2], xticklabels=['det1', 'det2', 'det5'], xlim=(-0.6, 2.6), ylim=(-60, 15),
+       ylabel='ion-tail term S per e-fold of gain [ns]', title='Does the pulse get shorter where the gain is high?')
+ax.grid(color=GRID, axis='y'); ax.legend(frameon=False, fontsize=12, loc='lower right')
+fig.tight_layout(); fig.savefig(f'{OUT}/ampgap_test.png', dpi=160); plt.close(fig)
