@@ -357,9 +357,8 @@ divider('2. The Measured Gain Test')
 s = new_slide('Pads With More Gain Lose Fewer Muons',
               'det1 on the VMM stand, REF settings (gain 4.5 mV/fC), runs 268-388, 9336 tested muons on 194 pads. Gas gain '
               'of each pad = its Fe55 photopeak (9 Sep, 420 V, corrected to 430 V), relative to the median pad. Pads '
-              'sorted into 4 groups of equal muon count. Lost = silent (no hit above threshold near the track). Model: '
-              'p2_charge_mc at the stand angles, each muon against the threshold in electrons of its own channel, '
-              'electron scale from Fe55, nothing fitted to this plot.')
+              'sorted into 4 groups of equal muon count. Lost = silent (no hit above threshold near the track). The same plot with '
+              'the simulation on top: backup.')
 pic(s, FIG + 'gain_map.png', 0.3, 1.25, w=5.6, h=4.6)
 pic(s, FIG + 'silent_vs_gain.png', 6.1, 1.25, w=6.9, h=4.6)
 keybox(s, 0.6, 6.0, 12.1, 0.62, 'Same chamber, same electronics, same settings: pads with ~1.7x more gas gain lose '
@@ -379,6 +378,19 @@ side(s, [dict(t='The electronic threshold alone: no trend', head=True, size=15),
 keybox(s, 0.6, 6.15, 12.1, 0.55, 'What counts is the signal compared with the threshold: more gas gain = more signal '
        '= fewer muons lost.', size=14)
 
+s = new_slide('The DREAM Control: Same Pads, Lower Threshold',
+              'DREAM: det1_long5 (19-20 Jul, 415/615 V), stage-59 per-track table: every M3 track >= 2 mm inside the live '
+              'area, largest in-time pad amplitude within 22 mm, DREAM hit flag. Same 192 pads as the VMM stand (2 pads '
+              'excluded that read nothing on the DREAM bench in July: bench channels), grouped with the same Fe55 gain '
+              'boundaries. Raised threshold: one common ADC cut at 0.22 x the median found muon = the det1 VMM threshold '
+              'relative to its median muon (3.65 / 16.9 e).')
+pic(s, FIG + 'dream_control.png', 0.3, 1.2, w=12.7, h=4.05)
+side(s, [dict(t='If the low-gain pads were simply worse pads, DREAM would lose more there too. ', b=True),
+         dict(t='DREAM as recorded: almost flat (2.9 -> 1.8 %). The same DREAM muons with a VMM-level threshold: the trend '
+                'appears (8.8 -> 5.1 %), and it grows steadily as the threshold is raised.')],
+     x=0.5, y=5.3, w=12.3, h=0.8, size=13)
+keybox(s, 0.6, 6.2, 12.1, 0.5, 'The gain effect comes from the threshold, not from the pads.', size=14)
+
 s = new_slide('Gain or Primaries: What This Proves',
               'The Fe55 peak is always 225 primary electrons; its height changes from pad to pad only through the gas '
               'gain (amplification gap, mesh). So this test varies the gain, not the primaries.')
@@ -390,15 +402,15 @@ for i, (h, b) in enumerate([
           'Not the primaries: every muon crosses the same 4 mm of the same gas.']),
         ('What it proves',
          ['A bigger signal against the same VMM threshold recovers muons: 13.5 -> 6.8 %.',
-          'The model with the Fe55 electron scale predicts the same numbers.']),
+          'DREAM on the same pads is nearly flat: it is the threshold, not the pads.']),
         ('What it says about primaries',
          ['More primaries also make the signal bigger, so they act on the same muons.',
-          'The (now checked) model: x1.5 primaries 94.8 %, x1.5 gain 93.9 %. A direct test needs a muon run with more '
+          'Simulation: x1.5 primaries 94.8 %, x1.5 gain 93.9 %. A direct test needs a muon run with more '
           'primaries: a thicker gap with the same pillars, or another gas.'])]):
     card(s, 0.6 + i * 4.1, 2.45, 3.95, 3.0, h, b, size=13)
-caption(s, 0.6, 5.65, 12.1, 'Open checks: (1) DREAM control, the same det1 pads on the DREAM bench: with its much lower '
-        'threshold the loss should NOT depend on the pad gain; if it does, part of the trend is the pads, not the '
-        'threshold. (2) The Fe55 map is from September, the muons from November.', size=12)
+caption(s, 0.6, 5.65, 12.1, 'Size: the raised-threshold DREAM data give about half the VMM spread (3.7 vs 6.7 points '
+        'between the extreme groups). Likely reason: the gain map is from September, the DREAM muons from July (det1 '
+        'repaired on 19 Jul) and the VMM muons from November; a gain pattern that changed blurs the grouping.', size=12)
 
 # ================================================================ part A
 divider('3. What More Primaries Would Do')
@@ -553,6 +565,18 @@ table(s, 0.6, 1.35, 12.1, [3.2, 5.6, 3.3], [
 ], size=12, row_h=0.52)
 keybox(s, 0.6, 6.0, 12.1, 0.6, 'The July DREAM Fe55 cannot be used this way: its muon/Fe55 ratio is 5-8x too high '
        '(other configuration and FEU).', size=13)
+
+s = new_slide('The Gain Test With the Simulation on Top', backup=True,
+              notes='p2_charge_mc, det1 board, stand angles. Each simulated muon is compared with the VMM threshold of a '
+                    'muon of that gain group, converted to electrons with that pad\'s Fe55 peak.')
+pic(s, FIG + 'silent_vs_gain_model.png', 0.4, 1.3, w=6.6, h=4.8)
+side(s, [dict(t='What the simulation is', head=True, size=16),
+         dict(t='A muon crossing 4 mm of gas: clusters, diffusion, pillars, avalanche, shaper (next slide)'),
+         dict(t='It counts electrons, so it can be compared with the thresholds in electrons from Fe55'),
+         dict(t='Why it is on this plot', head=True, size=16),
+         dict(t='To check that the size of the measured trend is what a threshold effect gives, with nothing tuned to '
+                'this plot'),
+         dict(t='It is not needed for the measurement itself')], x=7.3, w=5.6, h=4.8)
 
 s = new_slide('The Simulation Used Here', backup=True,
               notes='Same model as the new-board slides of the det2 deck (stage 60). Here: det1 board, stand angles, '
