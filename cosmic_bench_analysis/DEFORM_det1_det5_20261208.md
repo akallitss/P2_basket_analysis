@@ -70,3 +70,18 @@ calibrated from the scan: `<run>/_variant_tref170_scanvd/`.
 - Stages 50-52 not run on det1/det5 (50 needs stage-49 pads.csv with a usable gap class; 52 is det2-specific).
 - det4 (being recorded this week) and det3 when data exist: `43 <key>`, then this chain with `44 --det <det>`
   after adding a SETUPS entry.
+
+## Gas and amplification gap (added 8 Dec, afternoon)
+- Stage 50 (pad-pair drift time at every drift-scan point, Magboltz Ar/iC4H10 95/5 + water family, zone = all pads):
+  `50 det1_initial1 det1_long5 --drift-key det1_driftscan2`: kappa 0.76 -> **0.80 % water (0.65-0.90), gap 4.2 mm
+  (4.0-4.4)**, chi2 13.6/9; dry gas best chi2 53. Agrees with stage 57 C (0.72 %, 0.55-0.75 with T_op).
+  `50 det5_initial1 det5_long1 --gap-max 9`: only 5 points with pairs; kappa 0.76 -> **1.15 % (0.75-1.8), gap 8.0 mm
+  (6.8-9.0)**; kappa 0.85 -> 1.5 %, 6.9 mm; dry best chi2 34 vs 9. Consistent with stage 58 (1.5 %, 6.5-6.75 mm).
+  The nominal zone (dry-scale 3.6-4.4 mm of stage 49) is empty on both chambers; use the "all" zone.
+- Amplification gap vs gain map (stage 49 S-vs-lnG slope against the stage-54 prediction for a gain map that is all
+  amplification gap: -33 to -43 ns per e-fold, I = 125 ns, 1 e-fold = 34.5 um):
+  det1 -42 +- 7 (24 regions; -36 +- 5 on 48; -41 within connectors) -> share 0.5-1 (0.5-0.8 if det1's July response
+  had det2's July ion transit of 190 ns), amplification-gap rms ~7-13 um. det2 -16 +- 5 -> 0.4-0.5 (~6 um).
+  det5 -3 +- 8 (+18 within connectors) -> share < 0.5 at 2 sigma, best 0: det5's gain variation is not the gap.
+- Efficiency maps (deck section 4): det1's 7 config noisy pads stay in the denominator at ~20 % (cost 0.6 pt);
+  pads 327 / 631 / 635 / 954 are 40-60 % on det1, det2 and det5 (bench channels, 0.2 pt each). Not applied; to decide.
