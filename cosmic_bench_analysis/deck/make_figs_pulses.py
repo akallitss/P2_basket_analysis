@@ -6,7 +6,7 @@ saturated, 200-3000 ADC. Pads are classed with 49_deform_decomposition/pads.csv 
   gap figure:  gap / chamber median, with |ln G| < 0.2 (same gain);
   gain figure: lowest / highest 20 % of ln G of the chamber's pulses, with |gap / median - 1| < 0.03 (same drift gap).
 Time axis = ns after the trigger (sample x 60 + ftst x 10). Mean shapes = each pulse divided by its amplitude,
-interpolated on a 10 ns grid and averaged. Out: pulses_gap.png, pulses_gain.png, pulses_signatures.png, pulses_numbers.txt
+interpolated on a 10 ns grid and averaged. Out: pulses_gap.png, pulses_gain.png, pulses_signatures.png, pulses_avg_gap.png, pulses_avg_gain.png, pulses_numbers.txt
 Usage: python make_figs_pulses.py FIGDIR
 """
 import os
@@ -162,6 +162,52 @@ for j, (q, lab, f) in enumerate(QS):
     axb[j].set(xticks=range(5), xticklabels=['det2\ngap', 'det5\ngap', 'det1\ngain', 'det2\ngain', 'det5\ngain'], title=lab)
     axb[j].grid(color=GRID, axis='y'); axb[j].set_axisbelow(True)
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_signatures.png', dpi=150); plt.close(fig)
+
+
+# ---------------------------------------------------------------- pedagogical: two average pulses per comparison
+LIGHT = {'gap': '#9bbfe9', 'gain': '#9bbfe9'}
+DARK = '#1a56a6'
+
+
+def avg_pair(axt, axb, klo, khi, llo, lhi, title):
+    out = {}
+    for k, lab, col in ((klo, llo, '#9bbfe9'), (khi, lhi, DARK)):
+        y, g = CL[k]
+        med = g.amp.median()
+        axt.plot(TG, y * med, color=col, lw=2.4, label=f'{lab} ({len(g)} pulses)')
+        i = int(np.argmax(y)); fw, _ = width(y)
+        axb.plot(TG, y / y[i], color=col, lw=2.4)
+        axb.axvline(TG[i], color=col, ls=':', lw=1.3)
+        out[k] = (med, TG[i], fw)
+    (m0, p0, w0), (m1, p1, w1) = out[klo], out[khi]
+    axb.text(0.97, 0.96, f'bigger: x{m1 / m0:.2f}\npeak {"later" if p1 >= p0 else "earlier"}: {p1 - p0:+.0f} ns\n'
+             f'width (FWHM): {w1 - w0:+.0f} ns', transform=axb.transAxes, ha='right', va='top', fontsize=12,
+             bbox=dict(boxstyle='round', fc='white', ec='#bbbbbb'))
+    axt.set(xlim=(0, 1500), ylabel='average pulse [ADC]', title=title)
+    axb.set(xlim=(150, 900), ylim=(0, 1.05), xlabel='time after the trigger [ns]', ylabel='same pulses, scaled to 1')
+    for a in (axt, axb):
+        a.grid(color=GRID)
+    axt.set_ylim(top=1.42 * max(out[klo][0], out[khi][0]))
+    axt.legend(frameon=False, fontsize=11, loc='upper right')
+    NUM.append(f'AVG {title}: x{m1 / m0:.2f}, peak {p1 - p0:+.0f} ns, FWHM {w1 - w0:+.0f} ns')
+
+
+def lab_gap(d, k):
+    return f'{k.split("_")[0]} drift gap (x{CL[(d, k)][1].grel.median():.2f} of median)'
+
+
+fig, ax = plt.subplots(2, 2, figsize=(13.5, 9.0))
+avg_pair(ax[0, 0], ax[1, 0], ('det2', 'thin_gap'), ('det2', 'thick_gap'), lab_gap('det2', 'thin_gap'),
+         lab_gap('det2', 'thick_gap'), 'det2: pads grouped by drift gap (same gain)')
+avg_pair(ax[0, 1], ax[1, 1], ('det5', 'thinner_gap'), ('det5', 'thicker_gap'), lab_gap('det5', 'thinner_gap'),
+         lab_gap('det5', 'thicker_gap'), 'det5: pads grouped by drift gap (same gain)')
+fig.tight_layout(); fig.savefig(f'{OUT}/pulses_avg_gap.png', dpi=150); plt.close(fig)
+
+fig, ax = plt.subplots(2, 3, figsize=(19.0, 9.0))
+for i, d in enumerate(('det1', 'det2', 'det5')):
+    avg_pair(ax[0, i], ax[1, i], (d, 'low'), (d, 'high'), 'lowest-gain pads (20 %)', 'highest-gain pads (20 %)',
+             f'{d}: pads grouped by gain (same drift gap)')
+fig.tight_layout(); fig.savefig(f'{OUT}/pulses_avg_gain.png', dpi=150); plt.close(fig)
 
 with open(f'{OUT}/pulses_numbers.txt', 'w') as fh:
     fh.write('\n'.join(NUM) + '\n')
