@@ -90,3 +90,48 @@ for d, k in KEYS.items():
 with open(f'{OUT}/numbers.txt', 'w') as fh:
     fh.write('\n'.join(NUM) + '\n')
 print('\n'.join(NUM))
+
+# ------------------------------------------------------------------ efficiency and timing surfaces (stages 06, 19)
+import glob  # noqa: E402
+SURF = []
+for d, k in KEYS.items():
+    b = qa.get_config(k).OUT_BASE
+    fe = [f for f in glob.glob(f'{b}/06_efficiency/efficiency_map_sliding_*_spark_vetoed.npz')
+          if not (d == 'det1' and '_1_10_' in f)][0]
+    ft = [f for f in glob.glob(f'{b}/19_timing_surface/timing_surface_*_spark_vetoed.csv')][0]
+    import p2_study_cache as sc
+    from scipy.spatial import cKDTree
+    fr = fe.replace('efficiency_map_sliding_', 'ray_hit_miss_list_').replace('.npz', '.csv')
+    Rr = pd.read_csv(fr, usecols=['in_active', 'pad_idx', 'within'])
+    Rr = Rr[Rr.in_active]
+    ct = sc.channel_table(qa.get_config(k)); padc = ct[ct['mapped']].drop_duplicates('channel_id')
+    den = np.bincount(Rr.pad_idx, minlength=len(padc)).astype(float)
+    num = np.bincount(Rr.pad_idx[Rr.within], minlength=len(padc)).astype(float)
+    xy = padc[['pad_cx', 'pad_cy']].to_numpy()
+    nb = cKDTree(xy).query_ball_point(xy, 18.0)
+    Ns = np.array([num[i].sum() for i in nb]); Ds = np.array([den[i].sum() for i in nb])
+    live = den > 0
+    eff = np.where(live & (Ds >= 100), 100 * Ns / np.maximum(Ds, 1), np.nan)
+    T = pd.read_csv(ft); T = T[T.n >= 30]
+    t0 = T.median_ns.median()
+    fig, ax = plt.subplots(1, 3, figsize=(16.5, 4.9))
+    sc0 = ax[0].scatter(xy[:, 0], xy[:, 1], c=eff, cmap='RdYlGn', vmin=88, vmax=100, s=22, marker='s', lw=0)
+    ax[0].scatter(xy[~live, 0], xy[~live, 1], c='#bdbdbd', s=22, marker='s', lw=0)
+    ax[0].set_title('efficiency [%] (sliding 18 mm)', fontsize=15)
+    fig.colorbar(sc0, ax=ax[0], fraction=0.04, pad=0.02)
+    for a, v, cm, lo, hi, ttl in ((ax[1], T.median_ns - t0, 'RdBu_r', -15, 15, 'median peak time - chamber [ns]'),
+                                  (ax[2], T.sigma_ns, 'viridis', 15, 40, 'time spread per pad (sigma) [ns]')):
+        sc = a.scatter(T.pad_cx, T.pad_cy, c=v, cmap=cm, vmin=lo, vmax=hi, s=22, marker='s', lw=0)
+        a.set_title(ttl, fontsize=15); fig.colorbar(sc, ax=a, fraction=0.04, pad=0.02)
+    for a in ax:
+        a.set_aspect('equal'); a.set_xticks([]); a.set_yticks([])
+        for s in a.spines.values():
+            s.set_visible(False)
+    fig.tight_layout(); fig.savefig(f'{OUT}/surf_{d}.png', dpi=160); plt.close(fig)
+    ev = eff[np.isfinite(eff)]
+    SURF.append(f'{d}: eff per pad (sliding 18 mm, {os.path.basename(fr)}): 5-95 % {np.percentile(ev, 5):.1f}-{np.percentile(ev, 95):.1f} %, '
+                f'{int(den.sum())} tracks in the live area, {int((~live).sum())} pads outside it (grey); timing {os.path.basename(ft)}: {len(T)} pads, median {t0:.1f} ns, '
+                f'rms of pad medians {T.median_ns.std():.1f} ns, sigma median {T.sigma_ns.median():.1f} ns')
+with open(f'{OUT}/numbers.txt', 'a') as fh:
+    fh.write('\n'.join(SURF) + '\n')
+print('\n'.join(SURF))
