@@ -383,6 +383,11 @@ s = new_slide('What Each One Does to the Pulse (DREAM)',
               'e-fold, pure amplification gap -33 to -43: det1\'s gain map is the amplification gap (det2: about half; '
               'det5: none).')
 pic(s, FIG + 'waveforms_two_gaps.png', 0.3, 1.2, w=8.6, h=4.75)
+box(s, 9.05, 4.05, 3.95, 1.85, [[('Each curve is an AVERAGE of thousands of muon pulses ', {'b': True, 'size': 11}),
+    ('(det1: 5343 and 5180 pulses; det2: 10523 and 3953). DREAM samples every 60 ns; the trigger fine time (10 ns) places '
+     'each pulse in time, so the average is drawn on a 10 ns grid. Each pulse is first scaled to its own peak (big pulses '
+     'do not dominate); the average is then multiplied by the median peak (top) or scaled to 1 (bottom).',
+     {'size': 11})]], fill=LIGHT, align=PP_ALIGN.LEFT)
 side(s, [dict(t='det1, left: amplification gap', head=True, size=15),
          dict(t='High-gain pads: x1.42 bigger'),
          dict(t='Pulse slightly shorter: peak 9 ns earlier, 5 ns narrower'),
@@ -390,7 +395,7 @@ side(s, [dict(t='det1, left: amplification gap', head=True, size=15),
          dict(t='det2, right: drift gap', head=True, size=15),
          dict(t='6.4 mm pads: x1.58 bigger'),
          dict(t='Pulse longer: peak 47 ns later, 10 ns wider'),
-         dict(t='= more primaries, arriving over a longer time')], x=9.05, y=1.25, w=3.95, h=4.6, size=13)
+         dict(t='= more primaries, arriving over a longer time')], x=9.05, y=1.2, w=3.95, h=2.8, size=12)
 keybox(s, 0.6, 6.05, 12.1, 0.6, 'The det1 pad-to-pad gain of the next slides is the amplification gap, not the drift '
        'gap.', size=14)
 
