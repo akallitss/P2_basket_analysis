@@ -4,9 +4,10 @@
 Each figure shows one observable:
   fe55_vs_muon      measured: Fe55 and muon pulse heights on det1 through the VMM, both in primary electrons
   pad_scatter       measured: muon median vs Fe55 peak, pad by pad (the calibration holds)
-  thr_hist          measured: VMM threshold of every det1 channel in electrons, DREAM and Fe55 for scale
+  thr_hist          measured: VMM threshold of every det1 channel in electrons
+  electron_chain    model: from the primary electrons of a muon to the pulse height on its pad (medians, 16-84 %)
   anatomy           model: signal of each muon vs distance of its track from the nearest pillar
-  loss_vs_d         model: share of muons below threshold vs distance from the pillar, VMM and DREAM
+  loss_vs_d         model: share of muons below threshold vs distance from the pillar, VMM and a near-zero threshold
   maps              model: the same as a map of one pillar cell, five cases
   classes_primaries model: lost muons split by where the track is (over / rim / away), vs primaries and gap
   footprint         model: fraction of a track's charge that survives, tracks over a pillar, gap 4 / 6 mm, x1.5
@@ -58,7 +59,10 @@ def save(fig, name):
 
 # ------------------------------------------------------------------ measured inputs
 pts, thr_ref, med_meas = E.measured()
+# A near-zero threshold for illustration (2.5 % of the median muon). DREAM's own threshold in electrons is NOT
+# calibrated (no DREAM Fe55 in the muon configuration): the figures call this line "near-zero threshold".
 dream_e = F.DREAM_X * med_meas
+LOW = 'near-zero threshold (illustration)'
 thr_med = float(np.median(thr_ref))
 M = F.muons(lambda s: None)
 rng0 = np.random.default_rng(11)
@@ -134,28 +138,45 @@ mm['e_adc'] = np.where(dd < 1, ((fe.pad_peak_adc - F.PED_FE) * F.lin(fe.pad_peak
 mm = mm[mm.e_adc.notna() & mm.cls.isin([3, 6])]
 mu_e = (mm.q3 / mm.e_adc)[mm.cls == 6].dropna().values
 n_sil = int((mm.cls == 3).sum())
-fig, ax = plt.subplots(figsize=(11, 5.6), layout='constrained')
-w = np.diff(bins)
+fig, axs = plt.subplots(1, 2, figsize=(15, 5.6), layout='constrained', gridspec_kw=dict(width_ratios=(1.35, 1)))
+ax = axs[0]
 ax.step(bins[:-1], hf / hf.max(), where='post', color=MAG, lw=2, label='Fe55, 5.9 keV X-rays (one point of charge)')
 hm = np.histogram(mu_e, bins)[0]
 ax.step(bins[:-1], hm / hm.max(), where='post', color=BLUE, lw=2, label='cosmic muons, largest pad')
 ax.axvline(thr_med, color=BLUE, ls=(0, (2, 3)), lw=1.3)
-ax.axvline(dream_e, color=ORANGE, ls=(0, (2, 3)), lw=1.3)
 ax.axvline(F.N_E, color=MAG, ls=(0, (2, 3)), lw=1.3)
 ax.axvline(med_meas, color=BLUE, ls=(0, (2, 3)), lw=1.3)
-yt = ax.get_ylim()[1]
-for xv, t in ((dream_e, 'DREAM\nthreshold'), (thr_med, 'VMM\nthreshold'), (med_meas, 'typical\nmuon'),
-              (F.N_E, 'Fe55\nphotopeak')):
-    ax.text(xv * 1.07, yt * 0.97, t, va='top', fontsize=11.5, color=INK)
-ax.text(F.N_E * 0.5, 0.62, 'Ar escape\npeak', ha='center', fontsize=11, color=MUTED)
+for xv, t in ((thr_med, 'VMM\nthreshold'), (med_meas, 'median\nrecorded\nmuon'), (F.N_E, 'Fe55\nphotopeak')):
+    ax.text(xv * 1.07, 1.06, t, va='top', fontsize=11.5, color=INK)
+ax.text(F.N_E * 0.5, 0.3, 'Ar escape\npeak', ha='center', fontsize=11, color=MUTED)
 ax.set_xscale('log')
-ax.set_xlim(0.3, 700)
+ax.set_xlim(0.9, 700)
+ax.set_ylim(0, 1.08)
 ax.set_xlabel('signal [primary electrons]  (Fe55 photopeak = 225 electrons)')
-ax.set_ylabel('events per bin (equal steps in log), peak = 1')
-ax.legend(loc='upper left', bbox_to_anchor=(0.0, 0.8), fontsize=12)
-ax.text(0.01, 0.02, f'det1, VMM, 3 mV/fC. Fe55: 7 Oct, each channel scaled to its own photopeak. '
-        f'Muons: stand runs 268-388, {n_sil / (len(mu_e) + n_sil) * 100:.0f} % silent (not drawn)',
-        transform=ax.transAxes, fontsize=10, color=MUTED)
+ax.set_ylabel('events per bin (log steps), peak = 1')
+ax.legend(loc='upper left', bbox_to_anchor=(0.6, 0.86), fontsize=11)
+ax.set_title('Recorded signals', loc='left', fontsize=14, fontweight='bold')
+ax = axs[1]
+ntot = len(mu_e) + n_sil
+xs = np.logspace(0, 2.3, 300)
+cum = (n_sil + np.searchsorted(np.sort(mu_e), xs)) / ntot * 100
+ax.plot(xs, cum, color=BLUE, lw=2.4)
+ax.axvline(thr_med, color=BLUE, ls=(0, (2, 3)), lw=1.3)
+ax.axvline(med_meas, color=BLUE, ls=(0, (2, 3)), lw=1.3)
+q16 = np.percentile(np.r_[np.zeros(n_sil), mu_e], 16)
+ax.axhline(n_sil / ntot * 100, color=INK, lw=1, ls=':')
+ax.text(1.05, n_sil / ntot * 100 + 1.5, f'{n_sil / ntot * 100:.0f} % never above the threshold (silent)', fontsize=11.5)
+ax.annotate(f'1 muon in 6 gives\nless than {q16:.0f} e', (q16, 16), (1.1, 42), fontsize=11.5,
+            arrowprops=dict(arrowstyle='->', color=MUTED))
+m_all = np.median(np.r_[np.zeros(n_sil), mu_e])
+ax.plot(m_all, 50, 'o', color=BLUE, ms=8)
+ax.text(m_all * 1.12, 47, f'half of all muons\nbelow {m_all:.0f} e', fontsize=11.5)
+ax.set_xscale('log')
+ax.set_xlim(1, 200)
+ax.set_ylim(0, 100)
+ax.set_xlabel('signal [primary electrons]')
+ax.set_ylabel('muons with a smaller signal [%]')
+ax.set_title('All muons, silent ones included', loc='left', fontsize=14, fontweight='bold')
 save(fig, 'fe55_vs_muon')
 
 # ------------------------------------------------------------------ 2 pad scatter (measured)
@@ -176,8 +197,6 @@ fig, ax = plt.subplots(figsize=(7.2, 5.2), layout='constrained')
 ax.hist(thr_ref, bins=np.linspace(0, 10, 41), color=BLUE, alpha=0.85, edgecolor='white', lw=1)
 ax.axvline(thr_med, color=INK, lw=1.5)
 ax.text(thr_med + 0.15, ax.get_ylim()[1] * 0.93, f'median {thr_med:.1f} e', fontsize=12)
-ax.axvline(dream_e, color=ORANGE, lw=2)
-ax.text(dream_e + 0.12, ax.get_ylim()[1] * 0.6, f'DREAM\n{dream_e:.1f} e', fontsize=12, color=INK)
 ax.set_xlabel('VMM threshold of the channel [primary electrons]')
 ax.set_ylabel('det1 channels')
 save(fig, 'thr_hist')
@@ -193,7 +212,7 @@ ax.axvspan(0, R_DEAD, color=INK, alpha=0.06, lw=0)
 ax.text(0.03, 150, 'track right\nover a pillar', fontsize=11.5, color=INK)
 ax.text(1.2, 150, 'track between pillars', fontsize=11.5, color=INK)
 ax.text(1.76, thr_med, ' VMM threshold', va='center', fontsize=11.5, color=BLUE)
-ax.text(1.76, dream_e, ' DREAM threshold', va='center', fontsize=11.5, color=ORANGE)
+ax.text(1.76, dream_e, ' near-zero\n threshold\n (illustration)', va='center', fontsize=11, color=ORANGE)
 ax.text(1.76, 0.13, ' no charge\n at all', va='center', fontsize=11, color=MUTED)
 ax.set_ylim(0.11, 300)
 ax.set_xlim(0, 1.75)
@@ -215,7 +234,7 @@ def prof(c, thr=None):
 
 fig, ax = plt.subplots(1, 2, figsize=(14, 5.4), layout='constrained', sharey=True)
 ax[0].plot(dc, prof(T), color=BLUE, lw=2.4, label=f'VMM threshold ({thr_med:.1f} e)')
-ax[0].plot(dc, prof(T, dream_e), color=ORANGE, lw=2.4, label=f'DREAM threshold ({dream_e:.1f} e)')
+ax[0].plot(dc, prof(T, dream_e), color=ORANGE, lw=2.4, label=LOW)
 ax[0].set_title('Today: where the muons are lost', loc='left', fontsize=14, fontweight='bold')
 for k, col, ls in (('today', BLUE, '-'), ('x1.5', BLUE, '-.'), ('x2', BLUE, ':'), ('gap6', AQUA, '-')):
     ax[1].plot(dc, prof(CASES[k]), color=col, lw=2.4, ls=ls, label=LAB[k])
@@ -250,7 +269,7 @@ def cellmap(axx, c, thr, title, pitch=3.0):
 
 
 fig, ax = plt.subplots(1, 5, figsize=(17, 4.4), layout='constrained')
-cellmap(ax[0], T, dream_e, 'DREAM threshold, today')
+cellmap(ax[0], T, dream_e, 'near-zero threshold, today')
 cellmap(ax[1], T, None, 'VMM threshold, today')
 cellmap(ax[2], CASES['x2'], None, 'VMM, primaries x2')
 cellmap(ax[3], CASES['gap6'], None, 'VMM, drift gap 6 mm')
@@ -330,7 +349,7 @@ ax.stackplot(xg, Cg[:, 0], Cg[:, 1], Cg[:, 2], colors=(INK, ORANGE, BLUE), alpha
 ax.axvline(thr_med, color=INK, lw=1.2, ls='--')
 ax.text(thr_med * 0.97, 12.3, 'VMM today', fontsize=11.5, ha='left')
 ax.axvline(dream_e, color=ORANGE, lw=1.2, ls='--')
-ax.text(dream_e * 1.03, 12.3, 'DREAM', fontsize=11.5, ha='right')
+ax.text(dream_e * 1.03, 12.3, 'near zero', fontsize=11.5, ha='right')
 for g in (1.5, 2.0):
     ax.axvline(thr_med / g, color=MUTED, lw=0.8, ls=':')
     ax.text(thr_med / g * 0.97, 10.8, f'gain x{g:g}', ha='left', fontsize=10.5, color=MUTED)
@@ -339,7 +358,7 @@ ax.set_xlim(6, 0.38)
 ax.set_ylim(0, 13)
 ax.set_xticks([5, 3, 2, 1, 0.5])
 ax.set_xticklabels(['5', '3', '2', '1', '0.5'])
-ax.set_xlabel('threshold in primary electrons  ->  more gain')
+ax.set_xlabel('threshold in primary electrons  (lower = more gain)')
 ax.set_ylabel('muons lost [%]')
 ax.legend(loc='center right', fontsize=11.5)
 save(fig, 'classes_gain')
@@ -355,7 +374,7 @@ for k, col, ls in (('today', BLUE, '-'), ('x1.5', BLUE, '-.'), ('x2', BLUE, ':')
 ax.errorbar(pts.thr_e, pts.eff, yerr=pts.err, fmt='o', ms=8, color=INK, mfc='white', mew=2, elinewidth=1.2,
             label='measured on the VMM stand (7 settings)')
 ax.axvline(dream_e, color=ORANGE, lw=1.2, ls='--')
-ax.text(dream_e * 1.03, 90, 'DREAM', fontsize=11.5, ha='right')
+ax.text(dream_e * 1.03, 90, 'near zero', fontsize=11.5, ha='right')
 ax.axvline(thr_med, color=INK, lw=1.2, ls='--')
 ax.text(thr_med * 0.97, 81, 'VMM today', fontsize=11.5)
 ax.set_xscale('log')
@@ -363,7 +382,7 @@ ax.set_xlim(6.5, 0.38)
 ax.set_xticks([5, 3, 2, 1, 0.5])
 ax.set_xticklabels(['5', '3', '2', '1', '0.5'])
 ax.set_ylim(80, 100.5)
-ax.set_xlabel('threshold in primary electrons  ->  more gain')
+ax.set_xlabel('threshold in primary electrons  (lower = more gain)')
 ax.set_ylabel('efficiency, threshold part [%]')
 ax.legend(loc='lower left', bbox_to_anchor=(0.42, 0.02), fontsize=11)
 save(fig, 'eff_thr')
@@ -404,7 +423,7 @@ y = np.arange(len(effs))[::-1]
 ax.barh(y + 0.19, [e[1] - 80 for e in effs], left=80, height=0.36, color=BLUE, edgecolor='white', lw=1.5,
         label='VMM threshold')
 ax.barh(y - 0.19, [e[2] - 80 for e in effs], left=80, height=0.36, color=ORANGE, edgecolor='white', lw=1.5,
-        label='DREAM threshold')
+        label=LOW)
 for yy, e in zip(y, effs):
     ax.text(e[1] + 0.12, yy + 0.19, f'{e[1]:.1f}', va='center', fontsize=11)
 ax.set_yticks(y)
@@ -415,10 +434,58 @@ ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=11.5)
 ax.grid(axis='y', visible=False)
 save(fig, 'levers')
 pd.DataFrame(effs, columns=['case', 'vmm', 'dream']).to_csv(os.path.join(OUT, 'levers.csv'), index=False)
+# ------------------------------------------------------------------ 14 electron chain of one muon (model)
+def chain_run(pil, theta, smear, vd):
+    rng = np.random.default_rng(5)
+    tr = dict(gap=np.full(N, 4.0), tx=ang[:, 0], ty=ang[:, 1], lnG=np.zeros(N))
+    return mc.simulate(tr, dict(r_off=0.25 if pil else -10.0, s_p=0.7, theta=theta, s_smear=smear),
+                       dict(pitch=3.0, diam=0.8), rng, v_d=vd)['amp']
+
+
+rng = np.random.default_rng(1)
+path = 4.0 * np.sqrt(1 + ang[:, 0] ** 2 + ang[:, 1] ** 2)
+ncl = rng.poisson(3.0 * path)
+cs = np.searchsorted(mc.CLUSTER_CDF, rng.random(ncl.sum())) + 1
+tot = np.bincount(np.repeat(np.arange(N), ncl), cs, minlength=N)
+steps = [('primary clusters in 4 mm', ncl),
+         ('primary electrons', tot),
+         ('... on the largest pad', chain_run(False, 1e7, 0, 1e7)),
+         ('... as pulse height (spread in time)', chain_run(False, 1e7, 0, mc.V_D)),
+         ('... after the pillars', chain_run(True, 1e7, 0, mc.V_D)),
+         ('... with avalanche fluctuations (model)', chain_run(True, 0.5, 0.15, mc.V_D)),
+         ('measured on the VMM stand (Fe55 scale)', None)]
+fig, ax = plt.subplots(figsize=(12, 5.6), layout='constrained')
+rows = []
+for k, (lab, v) in enumerate(steps):
+    y = len(steps) - 1 - k
+    if v is None:
+        med, lo, hi = med_meas, np.percentile(mu_e, 16), np.percentile(mu_e, 84)
+        col = INK
+    else:
+        med, lo, hi = np.median(v), np.percentile(v, 16), np.percentile(v, 84)
+        col = MUTED if k == 0 else BLUE
+    rows.append((lab, med, lo, hi, float(np.mean(v)) if v is not None else np.nan))
+    ax.plot([lo, hi], [y, y], color=col, lw=6, alpha=0.35, solid_capstyle='round')
+    ax.plot(med, y, 'o', color=col, ms=11, mec='white', mew=2)
+    ax.text(hi + 1.2, y, f'{med:.0f}  ({lo:.0f}-{hi:.0f})', va='center', fontsize=12)
+ax.axvline(thr_med, color=BLUE, ls='--', lw=1.4)
+ax.text(thr_med + 0.4, -0.45, 'VMM threshold (median channel)', fontsize=11, color=INK)
+ax.set_yticks(range(len(steps)))
+ax.set_yticklabels([s_[0] for s_ in steps][::-1], fontsize=12.5)
+ax.set_xlim(0, 60)
+ax.set_ylim(-0.6, len(steps) - 0.2)
+ax.set_xlabel('electrons per muon: median (dot) and 16-84 % of muons (bar)')
+ax.grid(axis='y', visible=False)
+save(fig, 'electron_chain')
+pd.DataFrame(rows, columns=['step', 'median', 'p16', 'p84', 'mean']).to_csv(os.path.join(OUT, 'electron_chain.csv'),
+                                                                         index=False)
+
 with open(os.path.join(OUT, 'numbers.txt'), 'w') as f:
     f.write(f'scale {SCALE:.3f}\nthr_med {thr_med:.3f}\ndream_e {dream_e:.3f}\nmed_meas {med_meas:.2f}\n')
     f.write('classes_primaries (over, rim, away):\n' + '\n'.join(f'  {k}: {C[i].round(2).tolist()}' for i, k in enumerate(keys)) + '\n')
     f.write('classes_gain thr_e -> (over, rim, away):\n' + '\n'.join(f'  {xg[i]:.2f}: {Cg[i].round(2).tolist()}' for i in range(len(xg))) + '\n')
+    f.write('electron chain (median, 16, 84, mean):\n' + '\n'.join(f'  {r_[0]}: {r_[1]:.1f} {r_[2]:.1f} {r_[3]:.1f} {r_[4]:.1f}' for r_ in rows) + '\n')
+    f.write(f'muons below 16 %: {q16:.1f} e; silent {n_sil / ntot * 100:.1f} %\n')
     f.write('levers:\n' + '\n'.join(f'  {e[0]}: VMM {e[1]:.1f} DREAM {e[2]:.1f}' for e in effs) + '\n')
     for k, c in CASES.items():
         sel = (c['d'] < 0.3) & (c['a0'] > 0)
