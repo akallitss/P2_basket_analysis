@@ -6,7 +6,7 @@ saturated, 200-3000 ADC. Pads are classed with 49_deform_decomposition/pads.csv 
   gap figure:  gap / chamber median, with |ln G| < 0.2 (same gain);
   gain figure: lowest / highest 20 % of ln G of the chamber's pulses, with |gap / median - 1| < 0.03 (same drift gap).
 Time axis = ns after the trigger (sample x 60 + ftst x 10). Mean shapes = each pulse divided by its amplitude,
-interpolated on a 10 ns grid and averaged. Out: pulses_gap.png, pulses_gain.png, pulses_numbers.txt
+interpolated on a 10 ns grid and averaged. Out: pulses_gap.png, pulses_gain.png, pulses_signatures.png, pulses_numbers.txt
 Usage: python make_figs_pulses.py FIGDIR
 """
 import os
@@ -31,6 +31,7 @@ GRID = '#e6e6e6'
 TG = np.arange(0, 1921, 2.0)
 RNG = np.random.default_rng(8)
 NUM = []
+CL = {}   # (chamber, class label) -> (mean normalised pulse, class table)
 
 
 def leading(k):
@@ -72,6 +73,7 @@ def panel_pair(axr, axm, R, WF, classes, title):
             axr.plot(np.arange(len(w)) * 60 + r.ftst * 10, w, '-', color=col, lw=1.3, alpha=0.85,
                      label=f'{lab}' if j == 0 else None)
         y = shape(WF, g.row.to_numpy(), g.ftst.to_numpy())
+        CL[(title.split(',')[0], lab.split(' ')[0] + ('_gap' if title.endswith('same gain') else ''))] = (y, g)
         fw, tp = width(y)
         axm.plot(TG, y, '-', color=col, lw=2.4, label=f'peak {tp:.0f} ns, FWHM {fw:.0f} ns')
         NUM.append(f'{title} | {lab}: {len(g)} pulses, median amp {med:.0f} ADC, mean-shape peak {tp:.0f} ns, '
@@ -110,6 +112,56 @@ for i, d in enumerate(('det1', 'det2', 'det5')):
           (f'high gain (ln G {R.lnG[hi].median():+.2f})', hi, '#e50019')]
     panel_pair(ax[0, i], ax[1, i], R, WF, cl, f'{d}, same drift gap')
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_gain.png', dpi=150); plt.close(fig)
+
+# ---------------------------------------------------------------- signatures: difference of mean shapes, measured changes
+PAIRS = [('det2: thicker drift gap\n(ridge x1.59 vs nominal)', ('det2', 'thick_gap'), ('det2', 'nominal_gap'), '#e50019'),
+         ('det5: thicker drift gap\n(x1.06 vs corner x0.94)', ('det5', 'thicker_gap'), ('det5', 'thinner_gap'), '#f47230'),
+         ('det1: higher gain\n(same drift gap)', ('det1', 'high'), ('det1', 'low'), '#257de0'),
+         ('det2: higher gain\n(same drift gap)', ('det2', 'high'), ('det2', 'low'), '#3e4a83'),
+         ('det5: higher gain\n(same drift gap)', ('det5', 'high'), ('det5', 'low'), '#2e8b3e')]
+
+
+def boot_diff(a, b, f, nb=300):
+    a = a.to_numpy(float); b = b.to_numpy(float)
+    v = [f(RNG.choice(a, len(a))) - f(RNG.choice(b, len(b))) for _ in range(nb)]
+    return f(a) - f(b), np.std(v)
+
+
+fig = plt.figure(figsize=(19.5, 9.6))
+gs = fig.add_gridspec(2, 4, height_ratios=[1.15, 1])
+axd = fig.add_subplot(gs[0, :2]); axe = fig.add_subplot(gs[0, 2:])
+axb = [fig.add_subplot(gs[1, j]) for j in range(4)]
+for name, kh, kl, col in PAIRS:
+    yh, gh = CL[kh]; yl, gl = CL[kl]
+    ax_ = axd if 'thicker' in name else axe
+    ax_.plot(TG, 100 * (yh - yl), color=col, lw=2.4, label=name.replace('\n', ' '))
+ref = CL[('det2', 'nominal_gap')][0]
+for ax_, ttl, yl in ((axd, 'Thicker DRIFT gap: shape difference (thick - thin)', 24),
+                     (axe, 'Higher GAIN at the same drift gap: shape difference (high - low)', 8)):
+    ax2 = ax_.twinx(); ax2.fill_between(TG, 0, ref, color='#d9d9d9', alpha=0.5, lw=0); ax2.set_ylim(-1.1, 1.1)
+    ax2.set_yticks([]); ax2.spines['right'].set_visible(False); ax_.set_zorder(ax2.get_zorder() + 1); ax_.patch.set_visible(False)
+    ax_.axhline(0, color='#5c5c5c', lw=1)
+    ax_.set(xlim=(100, 1100), ylim=(-yl, yl), xlabel='time after trigger [ns]', ylabel='difference [% of peak]', title=ttl)
+    ax_.grid(color=GRID); ax_.legend(frameon=False, fontsize=11, loc='upper right')
+    ax_.text(105, -0.94 * yl, 'grey: det2 mean pulse (for orientation)', fontsize=10, color='#6b6b6b')
+QS = [('amp', 'amplitude ratio', lambda v: np.median(v)), ('t_l20', 'arrival (20 % of peak) [ns]', np.median),
+      ('rise', 'rise (30 % to peak) [ns]', np.median), ('fwhm', 'width (FWHM) [ns]', np.median)]
+for j, (q, lab, f) in enumerate(QS):
+    for i, (name, kh, kl, col) in enumerate(PAIRS):
+        gh, gl = CL[kh][1], CL[kl][1]
+        if q == 'amp':
+            m = np.median(gh.amp) / np.median(gl.amp)
+            e = m * np.hypot(1.25 * gh.amp.std() / np.sqrt(len(gh)) / np.median(gh.amp),
+                             1.25 * gl.amp.std() / np.sqrt(len(gl)) / np.median(gl.amp))
+        else:
+            m, e = boot_diff(gh[q], gl[q], f)
+        axb[j].bar(i, m - (1 if q == 'amp' else 0), 0.7, bottom=1 if q == 'amp' else 0, color=col)
+        axb[j].errorbar(i, m, e, color='#222222', capsize=4, lw=1.4)
+        NUM.append(f'{name.replace(chr(10), " ")} | {q}: {m:+.2f} +- {e:.2f}')
+    axb[j].axhline(1 if q == 'amp' else 0, color='#5c5c5c', lw=1)
+    axb[j].set(xticks=range(5), xticklabels=['det2\ngap', 'det5\ngap', 'det1\ngain', 'det2\ngain', 'det5\ngain'], title=lab)
+    axb[j].grid(color=GRID, axis='y'); axb[j].set_axisbelow(True)
+fig.tight_layout(); fig.savefig(f'{OUT}/pulses_signatures.png', dpi=150); plt.close(fig)
 
 with open(f'{OUT}/pulses_numbers.txt', 'w') as fh:
     fh.write('\n'.join(NUM) + '\n')
