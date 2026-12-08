@@ -89,3 +89,8 @@ calibrated from the scan: `<run>/_variant_tref170_scanvd/`.
   class: det2 ridge (x1.59) vs nominal +22 ns at 20 %, rise +10, FWHM +9, amplitude 1400 vs 1100; det5 corner -> thick (+-6 %)
   +17 ns at 20 %. Same gap (+-3 %), lowest vs highest 20 % ln G: det1 rise -6, FWHM -6 ns (d ln G 0.72); det2 -3 / -4
   (0.70); det5 rise +3, FWHM +3 (0.34) and arrival +7-8 ns (delay, no shape change; same at +-2 %). Agrees with the S slopes.
+- Pulse model (`deck/make_figs_pulse_model.py`, stage-54 shaper and ion transit tuned on det2; v_d Magboltz 0.6 % water;
+  I ~ g^1.85; d ln G/dg -0.035/um). Not fitted to the changes. Predictions vs measured (20 % time / rise / FWHM, ns):
+  det2 ridge drift gap +14 / +15 / +13 vs +22 / +10 / +9; det1 gain as 21 um of amp. gap -5 / -7 / -7 vs -5 / -6 / -6;
+  det2 same prediction vs -1 / -3 / -4 (about half); det5 (10 um) -3 / -3 / -3 vs +7 / +3 / +3 (opposite: not amp. gap).
+  Agrees with the det1 Fe55 deck waveform slide (fe55_analysis/deck/make_figs_waveforms.py: Fe55 gain quarters -9 ns peak, -5 FWHM).
