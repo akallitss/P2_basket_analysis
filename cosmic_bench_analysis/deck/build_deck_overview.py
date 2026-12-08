@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Weekly-meeting deck: "P2 Pre-production Chambers: Measurements and Analysis Pipeline" (det1-det5, Dec 2026).
+
+Same IRFU template, fonts, colours and drawing helpers as the det2 and primaries decks (title slide, section
+divider and Back Up divider taken from P2_Detector_Performance_Gain_2026-11-20.pptx).
+
+Usage: python build_deck_overview.py det2_deck_helpers_src.py TEMPLATE_PPTX FIGDIR OUT_PPTX
+Figures: make_figs_overview.py FIGDIR. Numbers: RERUN_STD_V1_20261207.md, DEFORM_det1_det5_20261208.md."""
+import ast
+import copy
+import sys
+
+from lxml import etree  # noqa: F401  (used by the helpers)
+from PIL import Image  # noqa: F401
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE  # noqa: F401
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.opc.packuri import PackURI
+from pptx.oxml.ns import qn  # noqa: F401
+from pptx.util import Inches, Pt
+
+BUILD, TEMPLATE, FIG, OUT = sys.argv[1:5]
+FIG = FIG.rstrip('/') + '/'
+
+# ---------------------------------------------------------------- the deck's helpers, verbatim from build.py
+src = open(BUILD).read()
+tree = ast.parse(src)
+WANT = {'_bullet', '_nobullet', 'text', 'pic', 'box', 'arrow', 'caption', 'table', 'stat', '_cell_lines', 'style_chart',
+        'plain_table', 'outline'}
+CONST = {'RED', 'DARK', 'NAVY', 'TEAL', 'GREY', 'LIGHT', 'PALERED', 'PALENAVY', 'GREEN', 'WHITE', 'FONT', 'LINEGREY'}
+code = []
+for node in tree.body:
+    if isinstance(node, ast.FunctionDef) and node.name in WANT:
+        code.append(ast.get_source_segment(src, node))
+    elif isinstance(node, ast.Assign) and any(getattr(t, 'id', None) in CONST for t in node.targets):
+        code.append(ast.get_source_segment(src, node))
+exec('\n\n'.join(code), globals())
+AMBER = RGBColor(0xE8, 0xA3, 0x3D)
+PALEGREEN = RGBColor(0xE6, 0xF2, 0xE8)
+PALEAMBER = RGBColor(0xFB, 0xF0, 0xDE)
+
+# ---------------------------------------------------------------- template: keep title + backup divider
+prs = Presentation(TEMPLATE)
+slides = list(prs.slides)
+title_slide = slides[0]
+find = lambda txt: next(s for s in slides if any(sh.has_text_frame and sh.text_frame.text.strip() == txt
+                                                 for sh in s.shapes))
+div_src = find('Detector Performance')
+backup_div = find('Back Up')
+ref = next(s for s in slides if s.shapes.title is not None and s.shapes.title.text.startswith('Summary'))
+foot_xml = [copy.deepcopy(sh._element) for sh in ref.shapes
+            if sh.is_placeholder and sh.placeholder_format.idx in (11, 12)]
+div_layout = div_src.slide_layout
+div_xml = [copy.deepcopy(sh._element) for sh in div_src.shapes]
+LAYOUT = [l for l in prs.slide_layouts if l.name == 'Title and Content'][0]
+
+sldIdLst = prs.slides._sldIdLst
+for sldId, s in zip(list(sldIdLst), slides):
+    if s is title_slide or s is backup_div:
+        continue
+    prs.part.drop_rel(sldId.rId)
+    sldIdLst.remove(sldId)
+backup_div.part.partname = PackURI('/ppt/slides/slide900.xml')
+BACKUP = []
+
+
+def new_slide(title, notes=None, backup=False):
+    s = prs.slides.add_slide(LAYOUT)
+    for ph in list(s.placeholders):
+        if ph.placeholder_format.idx == 1:
+            ph._element.getparent().remove(ph._element)
+    s.shapes.title.text = title
+    for x in foot_xml:
+        s.shapes._spTree.append(copy.deepcopy(x))
+    if notes:
+        s.notes_slide.notes_text_frame.text = notes
+    if backup:
+        BACKUP.append(s)
+    return s
+
+
+def divider(label_text, notes=None):
+    s = prs.slides.add_slide(div_layout)
+    for ph in list(s.placeholders):
+        ph._element.getparent().remove(ph._element)
+    for x in div_xml:
+        s.shapes._spTree.append(copy.deepcopy(x))
+    for sh in s.shapes:
+        if sh.has_text_frame and sh.text_frame.text.strip() == 'Detector Performance':
+            r = sh.text_frame.paragraphs[0].runs
+            r[0].text = label_text
+            for extra in r[1:]:
+                extra._r.getparent().remove(extra._r)
+            sh.width = Inches(10.0)
+    if notes:
+        s.notes_slide.notes_text_frame.text = notes
+    return s
+
+
+def card(slide, x, y, w, h, head, body, fill=LIGHT, head_color=RED, size=13):
+    """A tinted card: bold head line, then plain lines."""
+    b = box(slide, x, y, w, h, '', fill=fill)
+    tf = b.text_frame
+    tf.vertical_anchor = MSO_ANCHOR.TOP
+    tf.margin_left = tf.margin_right = Inches(0.15)
+    tf.margin_top = Inches(0.1)
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    r = p.add_run(); r.text = head
+    r.font.name = FONT; r.font.size = Pt(size + 1); r.font.bold = True; r.font.color.rgb = head_color
+    for ln in body:
+        p = tf.add_paragraph(); p.alignment = PP_ALIGN.LEFT
+        p.space_before = Pt(4)
+        runs = ln if isinstance(ln, list) else [(ln, {})]
+        for rt, ro in runs:
+            r = p.add_run(); r.text = rt
+            r.font.name = FONT; r.font.size = Pt(ro.get('size', size))
+            r.font.bold = ro.get('b', False); r.font.color.rgb = ro.get('c', DARK)
+    return b
+
+
+def keybox(slide, x, y, w, h, txt, size=15):
+    """The one-line take-away at the bottom of a slide."""
+    return box(slide, x, y, w, h, [[(txt, {'b': True, 'size': size, 'c': DARK})]], fill=PALENAVY,
+               align=PP_ALIGN.LEFT)
+
+
+def click_build(slide, pics):
+    """Stack of frame pictures: the first is shown, each later one fades in on a click (PowerPoint animation).
+    Frames are opaque, so a PDF export (no animation) shows the last, complete frame on top."""
+    from lxml import etree as ET
+    P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
+    ids = [p.shape_id for p in pics[1:]]
+    n = [2]
+
+    def nid():
+        n[0] += 1
+        return n[0]
+    clicks = ''
+    for sid in ids:
+        a, b, c, d, e = nid(), nid(), nid(), nid(), nid()
+        clicks += (f'<p:par><p:cTn id="{a}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst>'
+                   f'<p:childTnLst><p:par><p:cTn id="{b}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                   f'<p:childTnLst><p:par><p:cTn id="{c}" presetID="10" presetClass="entr" presetSubtype="0" '
+                   f'fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+                   f'<p:set><p:cBhvr><p:cTn id="{d}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/>'
+                   f'</p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl><p:attrNameLst>'
+                   f'<p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to>'
+                   f'<p:strVal val="visible"/></p:to></p:set>'
+                   f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{e}" dur="400"/>'
+                   f'<p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+                   f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
+    xml = (f'<p:timing xmlns:p="{P}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">'
+           f'<p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq">'
+           f'<p:childTnLst>{clicks}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl>'
+           f'<p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl>'
+           f'<p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
+           f'</p:timing>')
+    el = ET.fromstring(xml)
+    sld = slide._element
+    ext = sld.find(f'{{{P}}}extLst')
+    if ext is not None:
+        ext.addprevious(el)
+    else:
+        sld.append(el)
+
+
+
+from pptx.chart.data import CategoryChartData  # noqa: E402
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION  # noqa: E402
+
+DETC = {'det1': RGBColor(0x25, 0x7D, 0xE0), 'det2': RED, 'det3': GREY, 'det4': AMBER, 'det5': GREEN}
+OK, PART, NO = PALEGREEN, PALEAMBER, PALERED
+
+
+def side(slide, paras, x=8.75, y=1.3, w=4.15, h=5.0, size=14):
+    return text(slide, x, y, w, h, paras, size=size, space=5)
+
+
+def flow(slide, steps, x0, y, w, h, gap, fill=PALENAVY, size=12):
+    """A row of boxes joined by arrows; steps = list of (head, sub)."""
+    for i, (hd, sub) in enumerate(steps):
+        x = x0 + i * (w + gap)
+        box(slide, x, y, w, h, [[(hd, {'b': True, 'size': size + 1})], [(sub, {'size': size - 1})]], fill=fill)
+        if i < len(steps) - 1:
+            arrow(slide, x + w + 0.03, y + h / 2, x + w + gap - 0.03, y + h / 2)
+
+
+# ================================================================ title
+for sh in title_slide.shapes:
+    if not sh.has_text_frame:
+        continue
+    tf = sh.text_frame
+    old = tf.text.strip()
+
+    def settext(new):
+        runs = [r for p in tf.paragraphs for r in p.runs if r.text.strip()]
+        keep = runs[-1] if runs else None
+        for p in tf.paragraphs:
+            for r in list(p.runs):
+                if keep is None or r._r is not keep._r:
+                    r._r.getparent().remove(r._r)
+        if keep is not None:
+            keep.text = new
+    if 'R&D Final Phase' in old:
+        settext('The Five Pre-production Chambers: What We Measured and How We Analyse It')
+    elif 'November' in old:
+        settext('Wednesday, 9 December 2026')
+title_slide.notes_slide.notes_text_frame.text = (
+    'Starting point for the overview paper on the five pre-production chambers. For each chamber: which data we have, '
+    'how they go through the analysis pipeline (one set of definitions for all of them since 7 Dec), the efficiency '
+    'and the maps of drift gap, timing and gain that came out of it this week.')
+
+# ================================================================ answer in one slide
+s = new_slide('Five Chambers in One Slide',
+              'Live-area efficiency, closest cluster within 20 mm of the M3 track, accidental subtraction applied, the same '
+              'STD-v1 definitions for every chamber (7 Dec). Maps: stages 43-49 on the long runs (8 Dec).')
+CH = [
+    ('det1', '96.3 %', '24 h long run, both scans', 'Gap flat; the timing map is its gain gradient'),
+    ('det2', '95.9 %', 'long run, both scans, waveforms', 'Gap 3.3 / 4.0 / 6-7 mm: the reference study'),
+    ('det3', '88.8 %', 'drift scan only (dying chamber)', 'No long run: not a performance number'),
+    ('det4', '92.8 %', 'one long run, charging up 75 to 97 %', 'New bench run being recorded this week'),
+    ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6-8 mm absolute'),
+]
+for i, (d, e, have, msg) in enumerate(CH):
+    x = 0.6 + i * 2.48
+    box(s, x, 1.35, 2.3, 0.55, [[(d, {'b': True, 'size': 18, 'c': WHITE})]], fill=DETC[d])
+    text(s, x, 1.98, 2.3, 0.7, [dict(t=e, bullet=False, b=True, c=DETC[d], size=32)], align=PP_ALIGN.CENTER)
+    card(s, x, 2.8, 2.3, 2.75, 'Data', [have, [('Result', {'b': True, 'c': RED, 'size': 15})], msg],
+         size=14)
+keybox(s, 0.6, 5.85, 12.15, 0.65,
+       'One set of definitions for all chambers: det1, det2 and det5 agree at 96 %. det3 and det4 still need a clean bench run.')
+
+# ================================================================ part 1: data
+divider('1. What Was Measured')
+
+s = new_slide('The Data Behind Each Chamber',
+              'Bench = DREAM cosmic bench, Ar/iC4H10 95/5, M3 telescope. Green = usable, amber = usable with a caveat, '
+              'red = missing or unusable. Waveforms = decoded_root kept (needed for drift-gap, timing and gain maps). '
+              'Source: inventory of 7 Dec (detector_db/qa, LaCie Cosmic_Bench, mpgd26 report data).')
+rows = [['', 'Long run', 'Mesh scan', 'Drift scan', 'Waveforms', 'Fe55', 'SPS beam'],
+        ['det1', '24 h, 415/615 V', '355-430 V', '465-965 V', 'long run (10/15 files)', 'VMM, Sep-Oct', 'MID, whole test'],
+        ['det2', '7.6 h, 430/730 V', '340-420 V', '430-955 V', 'everything', 'DREAM, 7-18', '~1 day'],
+        ['det3', 'none', 'taken while dying', '470-900 V', 'none', 'dead (7-18)', 'OUT, whole test'],
+        ['det4', '10 h, charging up', 'none', 'dead (5 %)', 'none', 'none', '~2 days'],
+        ['det5', '12 h, 420/820 V', '350-420 V, no plateau', '420-820 V', 'long run', 'none', '2D scan, then VMM']]
+st = {(1, 1): OK, (1, 2): OK, (1, 3): OK, (1, 4): PART, (1, 5): PART, (1, 6): OK,
+      (2, 1): PART, (2, 2): OK, (2, 3): OK, (2, 4): OK, (2, 5): OK, (2, 6): PART,
+      (3, 1): NO, (3, 2): NO, (3, 3): PART, (3, 4): NO, (3, 5): NO, (3, 6): OK,
+      (4, 1): PART, (4, 2): NO, (4, 3): NO, (4, 4): NO, (4, 5): NO, (4, 6): PART,
+      (5, 1): OK, (5, 2): PART, (5, 3): OK, (5, 4): OK, (5, 5): NO, (5, 6): OK}
+table(s, 0.6, 1.4, 12.15, [1.0, 1.95, 1.95, 1.65, 2.1, 1.6, 1.9], rows, size=13, row_h=0.62, fills=st)
+keybox(s, 0.6, 5.55, 12.15, 0.85,
+       'Complete sets for det1, det2 and det5. det3 and det4 lack a usable long run and scans on the bench; '
+       'Fe55 on DREAM exists only for det2.', size=14)
+
+s = new_slide('What Is Missing for the Overview Paper',
+              'det4 is on the bench now (week of 8 Dec). det3 afterwards; it is alive on the VMM stand. '
+              'A drift scan with a real zero-field point (dV = 0, mesh already at its setting) is what lets the chamber '
+              'calibrate its own drift velocity: det1 7-19 does not have one.')
+card(s, 0.6, 1.35, 3.85, 3.3, 'det4: this week', [
+    'Long run at a stable gain (the July run was still charging up)',
+    'Mesh and drift scan, waveforms kept',
+    'Then: standard QA, efficiency and the maps with the same chain'], fill=PALEGREEN, head_color=GREEN, size=14)
+card(s, 4.6, 1.35, 3.85, 3.3, 'det3: next', [
+    'Same programme as det4',
+    'Today only a 2 h initial run that lost 12 points while running, and a drift scan',
+    'Check first that the drift HV holds (July autopsy: drift-foil decoupling)'], fill=PALEAMBER, head_color=AMBER, size=14)
+card(s, 8.6, 1.35, 4.15, 3.3, 'For every chamber', [
+    'Drift scan with a clean zero-field point and more statistics there',
+    'Fe55 on DREAM: an electron scale for every chamber, not only det2 / det1 (VMM)',
+    'Keep the waveforms of every run (needed for the maps)'], size=14)
+keybox(s, 0.6, 4.95, 12.15, 0.85,
+       'With det4 and det3 re-measured, all five chambers go through one pipeline with one set of definitions.', size=14)
+
+# ================================================================ part 2: pipeline
+divider('2. The Analysis Pipeline')
+
+s = new_slide('From Raw Data to an Efficiency',
+              'Every run goes through the same chain. Run keys live in detector_db (p2db register-run); the stage numbers '
+              'are the scripts in cosmic_bench_analysis/. std_* stages are the standard procedure, numbered stages are studies.')
+flow(s, [('Decode', 'DREAM .fdf to\nwaveforms'), ('Hits', 'pedestal, CNS,\n5 sigma peaks'),
+         ('Tracks', 'M3 telescope\nreconstruction'), ('Align', 'pad to M3 frame,\ntrimmed fit (34)'),
+         ('Census', 'dead, noisy, shorted,\nflipped (std_census)'), ('Efficiency', 'closest cluster\nwithin 20 mm')],
+     0.6, 1.5, 1.78, 1.25, 0.29, size=13)
+flow(s, [('Accidentals', 'event mixing,\nsubtracted (34)'), ('Robustness', 'radius, plane z,\nactive area (12)'),
+         ('Scans', 'efficiency vs mesh\nand drift (11, 16)'), ('QA summary', 'verdict against other\nchambers (std_qa)'),
+         ('Database', 'p2db ingest-qa,\nsite rebuilt')],
+     0.6, 3.25, 2.18, 1.25, 0.31, fill=PALEGREEN, size=13)
+caption(s, 0.6, 4.6, 12.0, 'One driver: run_standard_qa.sh <run key>  (census first, defects accepted with p2db accept-defects, then the full run)',
+        size=12)
+keybox(s, 0.6, 5.55, 12.15, 0.85,
+       'Defects come from the data (std_census), not from plots; a defect seen on two chambers through one FEU channel '
+       'is the bench (std_bench_channels).', size=14)
+
+s = new_slide('One Set of Definitions for Every Chamber (STD-v1)',
+              'Validated on det2_long_repos (27 Nov, stage 37), applied to det1/det3/det4/det5 on 7 Dec. '
+              'Old products kept in <run>/_pre_std_20261207/.')
+for i, (h, b) in enumerate([
+        ('Alignment', ['Trimmed pad to M3 fit (15 mm)', 'Plane z from the census fit: det1 710, det4 712 mm (nominal 702)']),
+        ('Denominator', ['2 mm guard at dead tiles and the outer edge', 'Census defect list per chamber and cabling',
+                         'Quote the excluded fraction too']),
+        ('Numerator', ['Closest cluster (20 mm links) within 20 mm of the track (was 40 mm on the far plane)']),
+        ('Accidentals', ['Event mixing: 0.6-1.4 % subtracted', 'No seed threshold'])]):
+    card(s, 0.6 + i * 3.08, 1.35, 2.95, 3.0, h, b, size=13)
+keybox(s, 0.6, 4.65, 12.15, 0.85,
+       'Biggest single change: det5 +9 points. The old number counted 66 bench channels (FEU 6 even pin row) as misses.', size=14)
+caption(s, 0.6, 5.65, 12.0, 'Pillar lattice (stage 41) searched on every long run: nothing above the noise ceiling on the far-plane '
+        'runs; det1 shows the 2.60 mm row spacing of a 3.0 mm lattice at 4.5 sigma (ceiling 4.6).', size=12)
+
+s = new_slide('From Pulse Shapes to Drift Gap, Timing and Gain',
+              'Chain built on det2 (27 Nov audit), generalised this week: 44 --det, 49 --gap0 --water, 50 --drift-key. '
+              'Needs waveforms of a long run plus a drift scan of the same chamber.')
+flow(s, [('43 Waveforms', 'every hit and\ntrack-near pulse'), ('47 Pulse maps', 'drift time and\nspread per pad'),
+         ('48 Pad pairs', 'absolute drift time\nfrom inclined tracks'), ('45 Track height', 'which surface\nmoves')],
+     0.6, 1.5, 2.75, 1.25, 0.38, size=13)
+flow(s, [('44 Drift scan', 'v_d and collection\nvs field, per region'), ('49 Decomposition', 'gap, gain, ion tail,\nlosses per class')],
+     0.6, 3.2, 2.75, 1.25, 0.38, fill=PALEGREEN, size=13)
+side(s, [dict(t='What each map is', head=True, size=16),
+         dict(t='Gap: the drift time per pad converted with the measured v_d'),
+         dict(t='Gain: amplitude divided by primary charge and collection'),
+         dict(t='Ion tail S: the part of the pulse width not due to drift')], x=6.95, y=3.1, w=5.8, h=2.0, size=14)
+keybox(s, 0.6, 5.55, 12.15, 0.85,
+       'A timing map is three things at once (drift, ion tail, delay): only the cross-checks say which one it is.', size=14)
+
+# ================================================================ part 3: efficiency
+divider('3. Efficiency')
+
+s = new_slide('Old and New Efficiency, Same Runs',
+              'Live-area efficiency (%) before and after the STD-v1 re-run of 7 Dec; det2 was already on these '
+              'definitions. det3: 2 h run during which the chamber lost 12 points. det4: charging up, 75 to 97 % over 10 h.')
+cd = CategoryChartData()
+cd.categories = ['det1', 'det2', 'det3', 'det4', 'det5']
+cd.add_series('old definitions', (93.4, 95.9, 86.0, 88.3, 87.4))
+cd.add_series('STD-v1 (7 Dec)', (96.3, 95.9, 88.8, 92.8, 96.6))
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.3), Inches(7.6), Inches(4.6), cd)
+ch = gf.chart
+style_chart(ch, 13)
+ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.TOP; ch.legend.include_in_layout = False
+va = ch.value_axis; va.minimum_scale = 80; va.maximum_scale = 100; va.major_unit = 5
+va.major_gridlines.format.line.color.rgb = RGBColor(0xE6, 0xE6, 0xE6)
+va.format.line.fill.background()
+ch.category_axis.format.line.color.rgb = RGBColor(0xA6, 0xA6, 0xA6)
+for ser, col in zip(ch.plots[0].series, (RGBColor(0xBF, 0xBF, 0xBF), RED)):
+    ser.format.fill.solid(); ser.format.fill.fore_color.rgb = col
+pl = ch.plots[0]; pl.gap_width = 70; pl.has_data_labels = True
+pl.data_labels.number_format = '0.0'; pl.data_labels.number_format_is_linked = False
+pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END; pl.data_labels.font.size = Pt(12)
+side(s, [dict(t='Reading', head=True, size=16),
+         dict(t='det1, det2, det5 agree at 96 % on the bench'),
+         dict(t='det5 +9 pt: bench channels, not the chamber; the old "det5 has less gain" conclusion is void'),
+         dict(t='det1 +2.9, det4 +4.5: alignment, guards, defect lists'),
+         dict(t='Stage 12 passes 7/7 on every far-plane run')], x=8.55, y=1.4, w=4.2, h=4.6)
+
+s = new_slide('Efficiency vs Mesh and Drift Voltage',
+              'eff_reco per scan point, about 2-3k tracks per point (+-0.5 pt), no accidental subtraction (subtract ~1 %). '
+              'det5 field axis uses a 6.4 mm gap (stage 58: 6.0-6.75 mm). det2 = 24 Nov; det1 = 19 Jul; det3 = 16 Jul; det5 = 8 Sep.')
+pic(s, FIG + 'scans.png', 0.5, 1.3, w=12.3, h=4.4)
+keybox(s, 0.6, 5.85, 12.15, 0.65,
+       'Drift plateaus at 96-97 % from ~400 V/cm; det5 still rising at 420 V mesh; det3 plateau 94-95 % while dying.', size=14)
+
+# ================================================================ part 4: maps
+divider('4. Drift Gap, Timing and Gain Maps')
+
+MAPNOTE = ('Per pad, sliding 18 mm. Left: drift gap divided by the chamber median (common colour scale 0.8-1.25). '
+           'Middle: intrinsic gain after removing primary charge and collection. Right: ion-tail term S = mean-pulse '
+           'width not due to drift.')
+s = new_slide('det2, the Reference: a Bent Chamber', MAPNOTE + ' det2_long_repos 25 Nov, 430/730 V. Ridge saturates the scale.')
+pic(s, FIG + 'maps_det2.png', 0.5, 1.3, w=12.3, h=3.65)
+for i, (h, b) in enumerate([('Gap', '3.3 mm centre, 4.0 mm over most, 6-7 mm ridge along the left side'),
+                            ('Drift time', '118 ns in the nominal zone, two methods agree'),
+                            ('Losses', 'thicker gap and more gain both reduce them (no-hit 3.2 %)')]):
+    card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('det1: Flat Gap, Strong Gain Gradient', MAPNOTE + ' det1_long5 19 Jul, 415/615 V, 0.7 % water.')
+pic(s, FIG + 'maps_det1.png', 0.5, 1.3, w=12.3, h=3.65)
+for i, (h, b) in enumerate([('Gap map not confirmed', 'drift scan per region r = -0.11; pad pairs run the wrong way'),
+                            ('It is the gain', 'ion tail follows gain: r = -0.78 (-0.90 within connectors)'),
+                            ('Drift time', '109-116 ns: gap ~4.4-4.7 mm (wet), like the det2 nominal zone')]):
+    card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('det5: a Real Gap Map, Absolute Scale Open', MAPNOTE + ' det5_long1 9 Sep, 420/820 V, 1.5 % water, T_ref 203 ns.')
+pic(s, FIG + 'maps_det5.png', 0.5, 1.3, w=12.3, h=3.65)
+for i, (h, b) in enumerate([('Confirmed', 'drift scan per region r = +0.79 (timing), +0.80 (amplitude)'),
+                            ('Shape', 'thin corner, 0.72-0.85 of the median; the board side moves'),
+                            ('Absolute', '6-8 mm: drift time 183-207 ns trades against the water')]):
+    card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('Three Chambers Side by Side',
+              'Long runs; time spread = single-pad s68 of the leading-edge time (includes the trigger). Gain spread = robust sd '
+              'of ln G over pads (sliding 18 mm). Losses = tracks with no hit, before the efficiency definition.')
+rows = [['', 'det1', 'det2', 'det5'],
+        ['Voltages (mesh / drift)', '415 / 615 V', '430 / 730 V', '420 / 820 V'],
+        ['Drift time (pad pairs)', '109-116 ns', '118 ns', '183-207 ns'],
+        ['Drift gap', '~4.4-4.7 mm, flat', '3.3 / 4.0 / 6-7 mm', '6-8 mm (ratios only)'],
+        ['Time spread per pad', '18 ns', '21 ns', '29 ns'],
+        ['Gain spread (ln G)', '0.34', '0.31', '0.21'],
+        ['What the timing map shows', 'gain (ion tail)', 'gap', 'gap'],
+        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain']]
+table(s, 0.6, 1.35, 12.15, [3.6, 2.85, 2.85, 2.85], rows, size=14, row_h=0.52)
+keybox(s, 0.6, 5.75, 12.15, 0.7,
+       'Time spread scales with the drift time (0.14-0.17 x T_d) on all three: the gap sets the time resolution.', size=14)
+
+# ================================================================ summary
+s = new_slide('Summary and Next Steps',
+              'Documents: RERUN_STD_V1_20261207.md, DEFORM_det1_det5_20261208.md, HANDOFF_det2_deformation_20261127.md.')
+card(s, 0.6, 1.35, 5.95, 3.4, 'Where we are', [
+    'One pipeline and one set of definitions for all five chambers',
+    'det1, det2, det5: 96 % on the bench, full scans, maps',
+    'det1 flat gap, det2 bent, det5 thin corner',
+    'Time resolution follows the drift time'], size=16)
+card(s, 6.8, 1.35, 5.95, 3.4, 'Next', [
+    'det4 bench run this week, det3 after: same chain',
+    'Drift scans with a clean zero-field point',
+    'Fe55 on DREAM for an electron scale on every chamber',
+    'det5 absolute gap: frame measurement or known water'], fill=PALEGREEN, head_color=GREEN, size=16)
+keybox(s, 0.6, 5.0, 12.15, 0.8, 'Then the overview paper: bench + beam for all five chambers on one footing.', size=15)
+
+# ================================================================ backup
+s = new_slide('Commands to Run a New Chamber', backup=True,
+              notes='python = P2_basket_analysis/.venv/bin/python; run from cosmic_bench_analysis/.')
+rows = [['Step', 'Command'],
+        ['Register, QA', 'p2db register-run; run_standard_qa.sh <key> --census-only; p2db accept-defects; run_standard_qa.sh <key>'],
+        ['Waveforms', '43_deformation_waveforms.py <long key>'],
+        ['Pulse maps', '47_deform_pulse_maps.py <long key> --t-ref <T_d from 48>'],
+        ['Alignment cache', '37_alignment_validation.py <long key>  (writes clusters_cc20.pkl for 45)'],
+        ['Pad pairs', '48_deform_microtpc.py <long key>  and  --dt-scale=0.85'],
+        ['Track height', '45_deform_local_z.py <long key>'],
+        ['Drift scan', '44_deform_scan_regions.py --det <det>  (add a SETUPS entry)'],
+        ['Decomposition', '49_deform_decomposition.py <long key> --scan-dir <44 out> --water <%> [--gap0 <mm>]']]
+table(s, 0.6, 1.35, 12.15, [2.4, 9.75], rows, size=13, row_h=0.5)
+
+s = new_slide('Why det5 Has No Absolute Gap Yet', backup=True,
+              notes='Stage 58 fitted the 9-8 drift scan with the wet-gas family: 6.0-6.75 mm, T_d 170 ns. Stage 48 (pad pairs) '
+                    'gives 183-207 ns; its dilution factor kappa assumes 0.5-0.75 % water.')
+rows = [['Assumption', 'Drift time', 'Median gap'],
+        ['Stage 58 scan fit (wet gas)', '170 ns', '6.0-6.75 mm'],
+        ['T_ref 170 ns, v_d from the scan, dry anchor', '170 ns', '5.55 mm'],
+        ['T_ref 203 ns (pad pairs), 1.5 % water', '203 ns', '7.68 mm']]
+table(s, 0.6, 1.35, 8.0, [4.2, 1.8, 2.0], rows, size=14, row_h=0.55)
+side(s, [dict(t='Why', head=True, size=16),
+         dict(t='More water slows the drift: same time, thinner gap'),
+         dict(t='The pad-pair dilution factor depends on the diffusion, which depends on the water'),
+         dict(t='The zero-field point has 13 pulses above 300 ADC'),
+         dict(t='Ratios between zones do not depend on any of this')], x=8.9, y=1.35, w=3.85, h=4.6)
+
+# ---------------------------------------------------------------- order: main, backup divider, backups
+order = [sid for sid in list(sldIdLst)]
+bd = next(i for i in order if prs.part.related_part(i.rId) is backup_div.part)
+order.remove(bd)
+bk = [i for i in order if prs.part.related_part(i.rId) in [b.part for b in BACKUP]]
+for i in bk:
+    order.remove(i)
+for i in list(sldIdLst):
+    sldIdLst.remove(i)
+for i in order + [bd] + bk:
+    sldIdLst.append(i)
+prs.save(OUT)
+print('saved', OUT, len(prs.slides), 'slides')
