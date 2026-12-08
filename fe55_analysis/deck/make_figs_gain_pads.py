@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measured test of "more gas gain -> fewer muons lost on the VMM", from existing data (det1).
+"""Measured test of "more avalanche gain -> fewer muons lost on the VMM", from existing data (det1).
 
-The gas gain of each det1 pad is read from the Fe55 map (9 Sep, ADC per primary electron at 430 V); each pad also has its
-VMM stand muons (runs 268-388, REF settings). Pads are sorted by gas gain, and by electronic threshold in ADC, and the
+The avalanche gain of each det1 pad is read from the Fe55 map (9 Sep, ADC per primary electron at 430 V); each pad also has its
+VMM stand muons (runs 268-388, REF settings). Pads are sorted by avalanche gain, and by electronic threshold in ADC, and the
 silent share (no hit above threshold near the track) is compared. Model column: p2_charge_mc at the stand angles, each
 muon compared with the threshold in electrons of its own channel (same as the deck figures).
 
@@ -94,12 +94,12 @@ ax.scatter(fe.pad_cx, fe.pad_cy, color=GRID, marker='s', s=62, lw=0)
 ug = used.merge(R.groupby(['pcx', 'pcy']).g_rel.first().reset_index(), on=['pcx', 'pcy'])
 sc = ax.scatter(ug.pcx, ug.pcy, c=ug.g_rel, cmap='viridis', vmin=0.6, vmax=1.4, marker='s', s=62, lw=0)
 cb = fig.colorbar(sc, ax=ax, shrink=0.85)
-cb.set_label('gas gain of the pad / chamber median (Fe55)')
+cb.set_label('avalanche gain of the pad / chamber median (Fe55)')
 ax.set_aspect('equal')
 ax.set_xlabel('x [mm]')
 ax.set_ylabel('y [mm]')
 ax.grid(False)
-ax.set_title('det1: gas gain from the Fe55 peak of each pad\n(grey: pads without stand muons)', fontsize=12.5,
+ax.set_title('det1: avalanche gain from the Fe55 peak of each pad\n(grey: pads without stand muons)', fontsize=12.5,
              loc='left')
 save(fig, 'gain_map')
 
@@ -115,14 +115,14 @@ for with_model in (False, True):
         ax.text(xv + 0.025, yv + 0.25, f'{yv:.1f} %', fontsize=12)
     ax.set_xlim(0.65, 1.4)
     ax.set_ylim(0, 16)
-    ax.set_xlabel('gas gain of the pad / chamber median  (Fe55)\n(4 groups of pads, ~2300 muons each)')
+    ax.set_xlabel('avalanche gain of the pad / chamber median  (Fe55)\n(4 groups of pads, ~2300 muons each)')
     ax.set_ylabel('muons lost by the VMM (silent) [%]')
     save(fig, 'silent_vs_gain_model' if with_model else 'silent_vs_gain')
 
-# ------------------------------------------------------------------ 3 ADC threshold vs gas gain, same pads
+# ------------------------------------------------------------------ 3 ADC threshold vs avalanche gain, same pads
 fig, axs = plt.subplots(1, 2, figsize=(12.5, 5.0), layout='constrained', sharey=True)
 for ax, g, col, xl, t in ((axs[0], aq, ORANGE, 'electronic threshold of the channel [ADC]', 'Sorted by electronic threshold'),
-                          (axs[1], gq, BLUE, 'gas gain of the pad / chamber median', 'Sorted by gas gain (Fe55)')):
+                          (axs[1], gq, BLUE, 'avalanche gain of the pad / chamber median', 'Sorted by avalanche gain (Fe55)')):
     ax.bar(range(4), g.sil, yerr=g.err, color=col, width=0.62, edgecolor='white', error_kw=dict(ecolor=INK, lw=1.3))
     lab = [f'{v:.0f}' for v in g.med] if g is aq else [f'{v:.2f}' for v in g.med]
     ax.set_xticks(range(4))
@@ -206,7 +206,7 @@ ax.errorbar(xg, dc.dream, yerr=dc.dream_e, fmt='D-', ms=9, lw=2, color=INK, labe
 ax.set_xticks(xg)
 ax.set_xticklabels([f'lowest\n{gq.med.iloc[0]:.2f}', f'{gq.med.iloc[1]:.2f}', f'{gq.med.iloc[2]:.2f}',
                     f'highest\n{gq.med.iloc[3]:.2f}'])
-ax.set_xlabel('gas gain of the pad / chamber median (Fe55), same pads')
+ax.set_xlabel('avalanche gain of the pad / chamber median (Fe55), same pads')
 ax.set_ylabel('muons lost [%]')
 ax.set_ylim(0, 16)
 ax.legend(loc='upper right', fontsize=10.5)
