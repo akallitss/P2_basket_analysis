@@ -474,6 +474,11 @@ def main():
     else:
         Bt = pd.read_csv(fB)
     vd, gas = vdrift_func()
+    # drift points taken while the mesh was not at its setting (det1 7-19 "415_415": mesh still at 363 V)
+    offm = R[(R.kind == 'drift') & ((R.vmesh - R.mesh_set).abs() > 5)].subrun.tolist()
+    if offm:
+        R = R[~R.subrun.isin(offm)]; T = T[~T.subrun.isin(offm)]; L = L[~L.subrun.isin(offm)]
+        Bt = Bt[~Bt.subrun.isin(offm)]
     Rd = R[R.kind == 'drift']
     ZERO = Rd.loc[Rd.dV.idxmin(), 'subrun']                       # zero-field point
     Ral = R[R.kind == 'alignment'].iloc[0]
@@ -485,6 +490,7 @@ def main():
     REP_LBL = REP.split(f'_{DET}_')[-1]
     ZERO_LBL = ZERO.split(f'_{DET}_')[-1].replace('_', '/')
     S = []   # summary lines
+    HAS_ZERO = bool(Rd.dV.min() < 10)
 
     def P(s=''):
         print(s, flush=True); S.append(s)
@@ -497,6 +503,11 @@ def main():
           f'| trig {r.ntrig} lead {r.n_lead} ({r.n_lead / r.ntrig:.3f}/trig) | sparks {r.n_sparks} live {r.live:.3f} '
           f'mesh dev {r.mesh_dev_s:.0f}s drift dev {r.drift_dev_s:.0f}s | vetoed ev {r.n_vetoed} hot/noisy pads {r.n_dropped_pads}')
     P(f'  leading pads outside regions.csv: {int(R.n_lead_noregion.sum())} in total')
+    if offm:
+        P(f'  DROPPED (measured mesh more than 5 V from the setting): {offm}')
+    if not HAS_ZERO:
+        P(f'  WARNING: no zero-field point (lowest dV {Rd.dV.min():.0f} V): the "zero-drift" t0, lambda and proxy sections '
+          f'below use the lowest-field point {ZERO} and are NOT a zero-field reference')
 
     # ---------------- 5a chamber-wide drift scan
     ch = T[(T.scheme == 'all')].copy()
