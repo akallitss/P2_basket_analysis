@@ -66,8 +66,17 @@ CLASS_NAMES = ['< 3.6', '3.6-4.4', '4.4-5.5', '> 5.5']
 SER_PAR = dict(T_ion=278.0, t_peak=174.0, f_e=0.6)      # model SER fitted to the reference mean pulse
 
 
-def make_vd(gas_csv=None):
-    """v_d(E) [mm/ns]; default the dry Magboltz table of p2_deform_model."""
+def make_vd(gas_csv=None, water=None):
+    """v_d(E) [mm/ns]; default the dry Magboltz table of p2_deform_model; water = % H2O of the wet-gas
+    Magboltz family of gas_studies/water_scan (CLAUDE.md section 7)."""
+    if water is not None:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gas_studies', 'water_scan'))
+        import analyze_water as aw
+        gas = aw.load_gases()
+        tabs = sorted([(f, gas[k]) for k, f in aw.FAMILIES['h2o'] if k in gas], key=lambda t: t[0])
+        gm = aw.GasModel.mix(tabs, water)
+        return (lambda E: 10.0 * gm.v(np.clip(np.asarray(E, float), 1.0, None))), \
+            f'Magboltz Ar/iC4H10 95/5 + {water:g} % H2O (gas_studies/water_scan family)'
     if gas_csv is None:
         return dm.vdrift, 'Magboltz dry Ar/iC4H10 95/5 (garfield_inputs/gas_table.csv)'
     g = pd.read_csv(gas_csv)
@@ -144,6 +153,9 @@ def main():
                     help='nominal amplification gap [um] (P2 bulks: 150); sets E_amp for d ln G / d gap')
     ap.add_argument('--s-radius', type=float, default=45.0,
                     help='smoothing radius [mm] of the ion-tail term S; use ~20 when the gain varies on a short scale (det1)')
+    ap.add_argument('--water', type=float, default=None,
+                    help='%% water of the wet-gas Magboltz family for v_d (replaces the scan calibration of v_d; '
+                         'use when the drift scan has no zero-field point, e.g. det1 7-19: 0.7)')
     ap.add_argument('--gap0', type=float, default=4.0,
                     help='nominal drift gap of the chamber [mm] (det1-det4 4.0; det5 ~6.4, stage 58); scales the gap '
                          'classes and picks the regions that calibrate v_d(E) from the drift scan')
@@ -159,7 +171,7 @@ def main():
     out = cfg.out_dir('49_deform_decomposition')
     d47 = cfg.out_dir('47_deform_pulse_maps')
     L = []
-    vd, gas_name = make_vd(a.gas)
+    vd, gas_name = make_vd(a.gas, a.water)
     if a.dv is None:
         nums = [int(x) for x in cfg.SUB_RUN.split('_') if x.isdigit()]
         a.dv = float(abs(nums[-1] - nums[-2]))
@@ -177,7 +189,13 @@ def main():
     # In the regions whose gap is nominal, (median peak time - zero-drift time) is proportional to
     # T_d(E) = GAP0 / v_d(E), so its ratio to the value at the nominal field gives v_d(E) / v_d(E0)
     # with no gas model. Only the anchor v_d(E0) is taken from the table (checked by the micro-TPC).
-    if a.scan_dir and os.path.isfile(f'{a.scan_dir}/region_stats.csv') and a.gas is None:
+    has_zero = False
+    if a.scan_dir and os.path.isfile(f'{a.scan_dir}/region_stats.csv'):
+        _r = pd.read_csv(f'{a.scan_dir}/region_stats.csv')
+        has_zero = bool(((_r.kind == 'drift') & (_r.dV < 5)).any())
+        if not has_zero and a.water is None and a.gas is None:
+            L.append('   the drift scan has no zero-field point: v_d NOT calibrated from it (dry table; give --water)')
+    if has_zero and a.gas is None and a.water is None:
         rs = pd.read_csv(f'{a.scan_dir}/region_stats.csv')
         g24 = P.groupby('reg24').gap_dry.mean()
         good = g24[(g24 - GAP0).abs() < 0.25 * GAP0 / 4.0].index.tolist()
