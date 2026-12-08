@@ -134,3 +134,22 @@ Build folder: `WeeklyMeetings/.build_primaries_gain/` (`figs/numbers.txt` holds 
   of threshold.
 - **Fix.** One det1 channel had a negative threshold (edge below the pedestal, a bad calibration entry). It is now
   dropped in both scripts. REF median 3.65 e; model today 91.1-91.3 %.
+
+### Deck revision (8 Dec)
+
+- **Added an electron chain** (model, medians, 16–84 %):
+  - 12 clusters (9–16) give 24 primary electrons (15–41). The mean is 31: PDG argon gives ~38 in 4 mm, and the mean is
+    set by the cluster tail.
+  - 23 e reach the largest pad and give 22.6 as pulse height (3 % ballistic loss). After the pillars 19.0; after the
+    avalanche fluctuations 18.8 (8–36).
+  - Measured 16.9 (8–38, recorded muons only).
+  - Counting the silent muons: 1 muon in 6 gives < 5 e, and the median of all muons is 15 e.
+- **Added a worked threshold example** (VMM 14 ch 1, REF, gain 4.5):
+  - Edge 64.9 − pedestal 47.4 = 17.5 ADC; × 3/4.5 = 11.7 ADC.
+  - Fe55 (529 − 40) × 1.07 × 1.36 = 713 ADC = 225 e, so 3.17 ADC per electron.
+  - Threshold 3.7 e.
+- **DREAM:** no number in electrons any more. The 2.5 %-of-median line is labelled "near-zero threshold
+  (illustration)". What is needed:
+  - A: the DREAM threshold in ADC per channel (pedestal noise; available).
+  - B: DREAM ADC per electron, from an Fe55 run in the MUON configuration (missing).
+  - C: or a bridge through the same pads read by both electronics.
