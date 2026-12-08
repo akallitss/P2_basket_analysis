@@ -153,3 +153,24 @@ Build folder: `WeeklyMeetings/.build_primaries_gain/` (`figs/numbers.txt` holds 
   - A: the DREAM threshold in ADC per channel (pedestal noise; available).
   - B: DREAM ADC per electron, from an Fe55 run in the MUON configuration (missing).
   - C: or a bridge through the same pads read by both electronics.
+
+## Measured gain test: det1 pads with more gas gain lose fewer muons (8 Dec)
+
+Script: `deck/make_figs_gain_pads.py`; table `gain_quartiles.csv` in the deck figure folder.
+Data: stand REF settings, 9336 muons on 194 pads; pad gain from the Fe55 map, relative to the median pad.
+
+Silent share by gain group:
+
+| pad gain (relative to median) | 0.74 | 0.93 | 1.06 | 1.29 |
+|---|---|---|---|---|
+| silent, measured | 13.5 % | 10.5 % | 7.1 % | 6.8 % |
+| silent, model (Fe55 electron scale, no fit) | 12.6 % | 8.8 % | 7.8 % | 6.5 % |
+
+Checks:
+- Sorted by the electronic threshold in ADC instead, the same muons show no trend (9.5 / 10.2 / 8.7 / 9.7 %).
+- Inside each of VMM 14-19, the higher-gain half of the pads loses fewer muons: 4.5 ± 1.0 points on average.
+
+This varies the gas gain, not the primaries: Fe55 is always 225 e.
+Open:
+- DREAM control: the same pads on the bench should show no gain dependence.
+- The map is from September and the muons from November.
