@@ -192,3 +192,20 @@ that read nothing on the July bench are excluded.
 - The size of the effect is about half the VMM one. A likely cause is the gain pattern changing between July, September
   and November.
 - Script: `deck/make_figs_gain_pads.py`, section 5.
+
+### "Gain" definitions and DREAM pulse signatures (8 Dec)
+
+Script: `deck/make_figs_waveforms.py`. Two effects that both raise the amplitude leave opposite signatures on the average
+DREAM pulse:
+
+| Effect | Data | Amplitude | Peak time | FWHM |
+|---|---|---|---|---|
+| Amplification gap (det1, highest vs lowest Fe55-gain quarter of the pads) | det1_long5 | ×1.42 | −9 ns | −5 ns |
+| Drift gap (det2, 6.4 vs 3.4 mm gap class) | det2_long_repos | ×1.58 | +47 ns | +10 ns |
+
+- A thinner amplification gap means faster ions, so a shorter pulse. A thicker drift gap means more primaries arriving
+  over a longer time, so a later and wider pulse.
+- With the stage-57 slope of −0.033 to −0.040 per µm on the nominal 150 µm gap, the det1 gain groups differ by ~15 µm of
+  amplification gap.
+- In the deck, "gain" now means only the avalanche gain. "Primaries" means the drift-gap or gas effect, and "electronics
+  gain" means mV/fC.
