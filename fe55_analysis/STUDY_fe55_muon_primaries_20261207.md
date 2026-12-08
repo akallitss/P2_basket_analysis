@@ -174,3 +174,21 @@ This varies the gas gain, not the primaries: Fe55 is always 225 e.
 Open:
 - DREAM control: the same pads on the bench should show no gain dependence.
 - The map is from September and the muons from November.
+
+### DREAM control (8 Dec)
+
+Data: det1_long5 (19-20 Jul, 415/615 V), the stage-59 per-track table. Same 192 stand pads, same Fe55 gain groups; two pads
+that read nothing on the July bench are excluded.
+
+| Loss by gain group, lowest → highest | Lowest − highest |
+|---|---|
+| DREAM as recorded: 2.9 / 3.8 / 2.2 / 1.8 % | ~1 point |
+| Same DREAM muons with a common VMM-level threshold (0.22 × median found = 109 ADC): 8.8 / 9.3 / 6.3 / 5.1 % | 3.7 points |
+| VMM stand | 6.7 points |
+
+- The lowest − highest difference grows steadily with the threshold: 0.2 points at 0.02 × median, 1.7 at 0.10, 3.4 at
+  0.20, 6.1 at 0.30.
+- The trend is threshold-driven, not bad pads.
+- The size of the effect is about half the VMM one. A likely cause is the gain pattern changing between July, September
+  and November.
+- Script: `deck/make_figs_gain_pads.py`, section 5.
