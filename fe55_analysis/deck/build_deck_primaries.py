@@ -225,9 +225,9 @@ for i, (h, b) in enumerate([
          'takes part of their charge.'),
         ('More primaries: helps, then saturates',
          'x1.5 primaries: 91.1 to 94.8 %; x2: 96.1 %. Muons that lose all their charge to the pillar stay lost.'),
-        ('More gain: the same, but weaker',
-         'Gain x1.5: 93.9 %. Even with a near-zero threshold 97.9 %: the last 2 % have no charge at all. Mesh is at '
-         'its maximum anyway.'),
+        ('Measured: more gain, fewer lost',
+         'det1 pads with 1.3x the median gas gain lose 6.8 % of the muons, pads with 0.74x lose 13.5 % (same '
+         'electronics, same settings).'),
         ('What moves the shadow: gap and board',
          'Drift gap 6 mm: 96.9 %. New board: 96.8 %. Both: 99.3 %. They change how much charge the pillar takes.')]):
     card(s, 0.6 + i * 3.08, 3.3, 2.95, 3.25, h, [b], size=13)
@@ -351,8 +351,57 @@ keybox(s, 0.6, 5.05, 12.1, 0.62, 'DREAM threshold [e] = A / B. Until B exists, n
 caption(s, 0.6, 5.85, 12.1, 'What does not depend on it: the DREAM bench efficiency is measured directly (det1 '
         '96.3 %, STD-v1), and the VMM numbers of this deck.', size=12)
 
+# ================================================================ part 2: measured gain test
+divider('2. The Measured Gain Test')
+
+s = new_slide('Pads With More Gain Lose Fewer Muons',
+              'det1 on the VMM stand, REF settings (gain 4.5 mV/fC), runs 268-388, 9336 tested muons on 194 pads. Gas gain '
+              'of each pad = its Fe55 photopeak (9 Sep, 420 V, corrected to 430 V), relative to the median pad. Pads '
+              'sorted into 4 groups of equal muon count. Lost = silent (no hit above threshold near the track). Model: '
+              'p2_charge_mc at the stand angles, each muon against the threshold in electrons of its own channel, '
+              'electron scale from Fe55, nothing fitted to this plot.')
+pic(s, FIG + 'gain_map.png', 0.3, 1.25, w=5.6, h=4.6)
+pic(s, FIG + 'silent_vs_gain.png', 6.1, 1.25, w=6.9, h=4.6)
+keybox(s, 0.6, 6.0, 12.1, 0.62, 'Same chamber, same electronics, same settings: pads with ~1.7x more gas gain lose '
+       'half as many muons (13.5 -> 6.8 %).')
+
+s = new_slide('Is It Really the Gain?',
+              'Left: the same 9336 muons sorted by the electronic threshold of their channel (edge - pedestal, ADC, '
+              'gain-3 units) and by the gas gain of their pad. Right: inside each VMM chip, pads split at the chip\'s '
+              'median gain. Error bars: binomial.')
+pic(s, FIG + 'adc_vs_gain.png', 0.3, 1.25, w=7.9, h=3.6)
+pic(s, FIG + 'per_chip.png', 8.35, 1.25, w=4.7, h=3.6)
+side(s, [dict(t='The electronic threshold alone: no trend', head=True, size=15),
+         dict(t='Channels with a higher threshold in ADC do not lose more: the threshold spread is small next to the '
+                'gain spread'),
+         dict(t='The gas gain: a clear trend, in every chip', head=True, size=15),
+         dict(t='So it is not one bad chip or one region of the chamber')], x=0.5, y=4.95, w=12.3, h=1.1, size=13)
+keybox(s, 0.6, 6.15, 12.1, 0.55, 'What counts is the signal compared with the threshold: more gas gain = more signal '
+       '= fewer muons lost.', size=14)
+
+s = new_slide('Gain or Primaries: What This Proves',
+              'The Fe55 peak is always 225 primary electrons; its height changes from pad to pad only through the gas '
+              'gain (amplification gap, mesh). So this test varies the gain, not the primaries.')
+box(s, 0.6, 1.35, 12.1, 0.85, [[('signal on the pad  =  primary electrons  x  gas gain          lost if  signal < VMM '
+                                  'threshold', {'b': True, 'size': 18, 'c': NAVY})]], fill=PALENAVY)
+for i, (h, b) in enumerate([
+        ('What we varied',
+         ['The gas gain: pad to pad on det1, a factor ~1.7 between the lowest and the highest group.',
+          'Not the primaries: every muon crosses the same 4 mm of the same gas.']),
+        ('What it proves',
+         ['A bigger signal against the same VMM threshold recovers muons: 13.5 -> 6.8 %.',
+          'The model with the Fe55 electron scale predicts the same numbers.']),
+        ('What it says about primaries',
+         ['More primaries also make the signal bigger, so they act on the same muons.',
+          'The (now checked) model: x1.5 primaries 94.8 %, x1.5 gain 93.9 %. A direct test needs a muon run with more '
+          'primaries: a thicker gap with the same pillars, or another gas.'])]):
+    card(s, 0.6 + i * 4.1, 2.45, 3.95, 3.0, h, b, size=13)
+caption(s, 0.6, 5.65, 12.1, 'Open checks: (1) DREAM control, the same det1 pads on the DREAM bench: with its much lower '
+        'threshold the loss should NOT depend on the pad gain; if it does, part of the trend is the pads, not the '
+        'threshold. (2) The Fe55 map is from September, the muons from November.', size=12)
+
 # ================================================================ part A
-divider('2. What More Primaries Would Do')
+divider('3. What More Primaries Would Do')
 
 s = new_slide('Which Muons Are Small?',
               'Each dot = one simulated muon: its largest-pad signal against the distance of its track (mid-gap point) '
@@ -430,7 +479,7 @@ sim_tag(s, y=5.75)
 keybox(s, 0.6, 6.1, 12.1, 0.62, 'A gas change for primaries alone is not worth it: ~1 point per 10 % more primaries.')
 
 # ================================================================ part B
-divider('3. What More Gain Would Do')
+divider('4. What More Gain Would Do')
 
 s = new_slide('More Gain = a Lower Threshold in Electrons',
               'Points: the seven stand settings of det1 (gains 3 / 4.5 / 6, thresholds R2 / R10 / R50 / REF), '
