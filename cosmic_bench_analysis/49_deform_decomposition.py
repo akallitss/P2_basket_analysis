@@ -144,7 +144,17 @@ def main():
                     help='nominal amplification gap [um] (P2 bulks: 150); sets E_amp for d ln G / d gap')
     ap.add_argument('--s-radius', type=float, default=45.0,
                     help='smoothing radius [mm] of the ion-tail term S; use ~20 when the gain varies on a short scale (det1)')
+    ap.add_argument('--gap0', type=float, default=4.0,
+                    help='nominal drift gap of the chamber [mm] (det1-det4 4.0; det5 ~6.4, stage 58); scales the gap '
+                         'classes and picks the regions that calibrate v_d(E) from the drift scan')
     a = ap.parse_args()
+    global GAP0, CLASS_EDGES, CLASS_NAMES
+    if a.gap0 != GAP0:
+        f_ = a.gap0 / GAP0
+        GAP0 = a.gap0
+        CLASS_EDGES = [0] + [round(e * f_, 2) for e in CLASS_EDGES[1:-1]] + [30]
+        CLASS_NAMES = ([f'< {CLASS_EDGES[1]:g}'] + [f'{lo:g}-{hi:g}' for lo, hi in zip(CLASS_EDGES[1:-2], CLASS_EDGES[2:-1])]
+                       + [f'> {CLASS_EDGES[-2]:g}'])
     cfg = qa.get_config(a.run_key)
     out = cfg.out_dir('49_deform_decomposition')
     d47 = cfg.out_dir('47_deform_pulse_maps')
@@ -170,13 +180,21 @@ def main():
     if a.scan_dir and os.path.isfile(f'{a.scan_dir}/region_stats.csv') and a.gas is None:
         rs = pd.read_csv(f'{a.scan_dir}/region_stats.csv')
         g24 = P.groupby('reg24').gap_dry.mean()
-        good = g24[(g24 - GAP0).abs() < 0.25].index.tolist()
+        good = g24[(g24 - GAP0).abs() < 0.25 * GAP0 / 4.0].index.tolist()
+        if len(good) < 3:   # few regions at the nominal gap: the six closest to it
+            good = (g24 - GAP0).abs().sort_values().index[:6].tolist()
         d_ = rs[(rs.scheme == 'reg24') & (rs.kind == 'drift') & rs.region.isin(good)]
         w_ = 1 / d_.tom_med_e_300 ** 2
         cur = (d_.assign(wt=w_ * d_.tom_med_300, w=w_).groupby('dV')[['wt', 'w']].sum())
         cur['tom'] = cur.wt / cur.w
         cur['E'] = cur.index / (GAP0 / 10.0)
-        t0 = float(cur.tom[cur.index < 5].iloc[0])
+        z_ = cur.tom[(cur.index < 5) & cur.tom.notna()]
+        if len(z_):
+            t0 = float(z_.iloc[0])
+        else:   # too few pulses per region at zero field: chamber-wide zero-field time
+            zc = rs[(rs.scheme == 'all') & (rs.kind == 'drift') & (rs.dV < 5)]
+            t0 = float(zc.tom_med_300.iloc[0]) if np.isfinite(zc.tom_med_300.iloc[0]) else float(zc.tom_med_150.iloc[0])
+            L.append(f'   zero-drift time from the whole chamber ({len(zc)} point, too few pulses per region): {t0:.1f} ns')
         cur = cur[cur.index > 90]
         tn = float(np.interp(a.dv, cur.index, cur.tom)) - t0
         cur['T_rel'] = (cur.tom - t0) / tn
@@ -229,7 +247,9 @@ def main():
     f_note = 'no drift scan given: field dependence of the collection NOT corrected'
     if a.scan_dir and os.path.isfile(f'{a.scan_dir}/region_stats.csv'):
         rs = pd.read_csv(f'{a.scan_dir}/region_stats.csv')
-        c = rs[(rs.scheme == 'all') & (rs.kind == 'drift') & (rs.dV > 60)].sort_values('E')
+        c = rs[(rs.scheme == 'all') & (rs.kind == 'drift') & (rs.dV > 60)].copy()
+        c['E'] = c.dV / (GAP0 / 10.0)   # stage 44 divides by 4 mm
+        c = c.sort_values('E')
         pc = np.polyfit(np.log(c.E), np.log(c.amp_med), 4, w=c.amp_med / c.amp_med_e)
         f0 = np.polyval(pc, np.log(E0))
         F_rel = lambda E: np.exp(np.polyval(pc, np.log(np.clip(E, c.E.min(), c.E.max()))) - f0)
@@ -316,14 +336,17 @@ def main():
         gl = pd.read_csv(f'{a.scan_dir}/gap_from_lambda_highfield.csv'); gl = gl[gl.scheme == 'reg24'].set_index('region')
         ac = pd.read_csv(f'{a.scan_dir}/amplitude_collapse.csv')
         ac = ac[(ac.scheme == 'reg24') & (ac.col == 'amp_med')]; ac = ac[ac.dVmin == ac.dVmin.min()].set_index('region')
-        q24 = q24.join(gl[['d_mm', 'd_e']].rename(columns={'d_mm': 'gap_scan', 'd_e': 'e_gap_scan'}))
+        q24 = q24.join(gl[['d_mm', 'd_e']].rename(columns={'d_mm': 'gap_scan', 'd_e': 'e_gap_scan'}) * GAP0 / 4.0)  # 44 assumes 4 mm
         q24 = q24.join((ac.s * GAP0).rename('gap_ampcurve')).join((ac.s_e_scaled * GAP0).rename('e_gap_ampcurve'))
         q24['lnG_scan'] = np.log(ac.g / ac.s); q24['lnG_scan'] -= q24.lnG_scan.median()
         for col, nm in (('gap_scan', 'drift-scan timing'), ('gap_ampcurve', 'amplitude-curve stretch')):
-            r_ = np.corrcoef(q24.gap, q24[col])[0, 1]
-            p_ = np.polyfit(q24.gap, q24[col], 1)
-            L.append(f'gap per region (this stage, 24 regions) vs {nm} (stage 44, other day): r = {r_:+.2f}, '
-                     f'{col} = {p_[0]:.2f} * gap {p_[1]:+.2f}, rms of the difference {np.std(q24[col] - q24.gap):.2f} mm')
+            kq = np.isfinite(q24.gap) & np.isfinite(q24[col])
+            if kq.sum() < 4:
+                L.append(f'gap per region vs {nm} (stage 44): fewer than 4 finite regions, skipped'); continue
+            r_ = np.corrcoef(q24.gap[kq], q24[col][kq])[0, 1]
+            p_ = np.polyfit(q24.gap[kq], q24[col][kq], 1)
+            L.append(f'gap per region (this stage, {kq.sum()} regions) vs {nm} (stage 44, other day): r = {r_:+.2f}, '
+                     f'{col} = {p_[0]:.2f} * gap {p_[1]:+.2f}, rms of the difference {np.std(q24[col][kq] - q24.gap[kq]):.2f} mm')
         L.append(f'intrinsic gain per region vs the drift-scan gain (stage 44, g/s): r = {np.corrcoef(q24.lnG, q24.lnG_scan)[0, 1]:+.2f}; '
                  f'S vs scan gain: r = {np.corrcoef(q24.S, q24.lnG_scan)[0, 1]:+.2f}, slope '
                  f'{np.polyfit(q24.lnG_scan, q24.S, 1)[0]:+.1f} ns per e-fold')
