@@ -29,8 +29,13 @@ the source and on this data):
 Regions: the 43_deformation partition (reg8/reg24, pad frame) of the 11-25
 run, valid here (same chamber, same cabling).
 
-Usage: python3 44_deform_scan_regions.py [--rebuild]
-Out:   <Analysis>/det2/<11-24 run>/44_deform_scan_regions/
+Usage: python3 44_deform_scan_regions.py [--det det2|det1|det5] [--rebuild]
+Out:   <Analysis>/<det>/<run of the alignment key>/44_deform_scan_regions/
+
+Other chambers (7 Dec 2026): --det picks the run keys of SETUPS (alignment / initial run, drift scan, mesh
+scan, long run whose 43_deformation/regions.csv gives the regions). HV channels come from run_config.json,
+the zero-field point is the drift point with the smallest dV, the repeatability point is the drift point
+whose dV is closest to the alignment run's. det2 output is unchanged.
 """
 import argparse
 import glob
@@ -58,8 +63,18 @@ import p2_study_cache as sc      # noqa: E402
 
 warnings.filterwarnings('ignore', category=RuntimeWarning)
 HERE = os.path.dirname(os.path.abspath(__file__))
-REGIONS = ('/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/'
-           'p2_det2_long_run_430_repositioned_11-25-26/long_run_det2_430_730/43_deformation/regions.csv')
+# run keys per chamber: alignment (or initial) run, drift scan, mesh scan, long run (regions from its stage 43)
+SETUPS = {
+    'det2': dict(alignment='det2_initial2', drift='det2_driftscan2', mesh='det2_meshscan2', long='det2_long_repos',
+                 label='det2 24 Nov 2026'),
+    'det1': dict(alignment='det1_initial1', drift='det1_driftscan2', mesh='det1_meshscan1', long='det1_long5',
+                 label='det1 19 Jul 2026'),
+    'det5': dict(alignment='det5_initial1', drift='det5_driftscan1', mesh='det5_meshscan1', long='det5_long1',
+                 label='det5 8 Sep 2026'),
+}
+DET = 'det2'                         # set in main()
+REGIONS = None                       # set in main()
+HV_CH = {'mesh': '1:0', 'drift': '1:1'}   # set in main() from run_config.json
 GAS1 = os.path.join(HERE, 'garfield_inputs', 'gas_table.csv')
 GAS2 = os.path.join(HERE, '..', 'gas_studies', 'results', 'ar_iso_95_5.csv')
 GAP_CM = 0.40
@@ -144,16 +159,19 @@ def cell_stats(g, ntrig, live):
 
 
 # ----------------------------------------------------------------------------- loading
-def subruns(run_dir):
+def subruns(run_dirs):
     out = []
-    for d in sorted(glob.glob(os.path.join(run_dir, '*_det2_*'))):
+    if isinstance(run_dirs, str):
+        run_dirs = [run_dirs]
+    for d in sorted(x for rd in dict.fromkeys(run_dirs) for x in glob.glob(os.path.join(rd, f'*_{DET}_*'))):
         nm = os.path.basename(d)
-        m = re.match(r'(alignment|drift_scan|mesh_scan)_det2_(\d+)_(\d+)$', nm)
+        m = re.match(rf'(alignment|initial_run|drift_scan|mesh_scan)_{DET}_(\d+)_(\d+)$', nm)
         if not m or not glob.glob(os.path.join(d, 'combined_hits_root', '*.root')):
             continue
         f = os.path.basename(glob.glob(os.path.join(d, 'combined_hits_root', '*.root'))[0])
         st = re.search(r'datrun_(\d{6})_(\d\d)H(\d\d)', f)
-        out.append(dict(subrun=nm, kind=m.group(1).split('_')[0], mesh_set=int(m.group(2)),
+        kind = 'alignment' if m.group(1) == 'initial_run' else m.group(1).split('_')[0]
+        out.append(dict(subrun=nm, kind=kind, mesh_set=int(m.group(2)),
                         drift_set=int(m.group(3)), start=f'{st.group(1)} {st.group(2)}:{st.group(3)}', dir=d))
     return sorted(out, key=lambda r: r['start'])
 
@@ -165,7 +183,7 @@ def hv_info(d, sv, t_lo, t_hi):
     if sv.intervals:
         w &= ~ps._in_intervals(t, sv.intervals)
     o = {}
-    for nm, c in [('mesh', '1:0'), ('drift', '1:1')]:
+    for nm, c in [('mesh', HV_CH['mesh']), ('drift', HV_CH['drift'])]:
         v = h[f'{c} vmon'].to_numpy(float); v0 = h[f'{c} v0'].to_numpy(float)
         o[f'v{nm}'] = float(v[w].mean()); o[f'v{nm}_rms'] = float(v[w].std())
         dev = np.abs(v - v0) > 3
@@ -176,13 +194,12 @@ def hv_info(d, sv, t_lo, t_hi):
 
 
 def build(out):
-    cfgs = {k: qa.get_config(v) for k, v in
-            [('alignment', 'det2_initial2'), ('drift', 'det2_driftscan2'), ('mesh', 'det2_meshscan2')]}
+    cfgs = {k: qa.get_config(SETUPS[DET][k]) for k in ('alignment', 'drift', 'mesh')}
     cfg0 = cfgs['alignment']
     ct = sc.channel_table(cfg0)
     reg = pd.read_csv(REGIONS)
     lead_all, runs, log = [], [], []
-    for s in subruns(cfg0.run_dir):
+    for s in subruns([c.run_dir for c in cfgs.values()]):
         cfg = cfgs[s['kind']]; d = s['dir']
         hd = os.path.join(d, 'combined_hits_root')
         drop = set(p2io.drop_pads_for(cfg, ct, hits_dir=hd))
@@ -427,9 +444,19 @@ class PhysFit:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--rebuild', action='store_true')
+    ap.add_argument('--det', default='det2', choices=sorted(SETUPS))
     args = ap.parse_args()
-    cfg0 = qa.get_config('det2_initial2')
-    out = os.path.join(qa.ANALYSIS_ROOT, 'det2', cfg0.RUN, '44_deform_scan_regions')
+    global DET, REGIONS
+    DET = args.det; su = SETUPS[DET]
+    cfg0 = qa.get_config(su['alignment'])
+    REGIONS = os.path.join(qa.get_config(su['long']).out_dir('43_deformation'), 'regions.csv')
+    import json
+    rc = json.load(open(cfg0.run_config_path))
+    hv = [x.get('hv_channels', {}) for x in rc.get('detectors', []) if x.get('name') == cfg0.DET_NAME]
+    if hv and 'mesh' in hv[0] and 'drift' in hv[0]:
+        HV_CH.update(mesh='{}:{}'.format(*hv[0]['mesh']), drift='{}:{}'.format(*hv[0]['drift']))
+    LBL = su['label']
+    out = os.path.join(qa.ANALYSIS_ROOT, DET, cfg0.RUN, '44_deform_scan_regions')
     os.makedirs(out, exist_ok=True)
     fL = os.path.join(out, 'leading_pad_hits.csv.gz'); fR = os.path.join(out, 'subruns_hv.csv')
     if args.rebuild or not (os.path.isfile(fL) and os.path.isfile(fR)):
@@ -447,6 +474,16 @@ def main():
     else:
         Bt = pd.read_csv(fB)
     vd, gas = vdrift_func()
+    Rd = R[R.kind == 'drift']
+    ZERO = Rd.loc[Rd.dV.idxmin(), 'subrun']                       # zero-field point
+    Ral = R[R.kind == 'alignment'].iloc[0]
+    REP = Rd.loc[(Rd.dV - Ral.dV).abs().idxmin(), 'subrun']       # repeatability partner of the alignment run
+    MESH_D = int(Rd.mesh_set.median())                            # mesh voltage of the drift scan
+    AL_LBL = f'{int(Ral.mesh_set)}/{int(Ral.drift_set)}'
+    Rm = R[R.kind == 'mesh']
+    MESH_GAP = int((Rm.drift_set - Rm.mesh_set).median()) if len(Rm) else 0
+    REP_LBL = REP.split(f'_{DET}_')[-1]
+    ZERO_LBL = ZERO.split(f'_{DET}_')[-1].replace('_', '/')
     S = []   # summary lines
 
     def P(s=''):
@@ -474,7 +511,7 @@ def main():
           f'{r.tot_med_300:5.0f} {r.ioa_med_300:4.2f} | {r.n_150:5d} {r.tom_med_150:6.1f}+-{r.tom_med_e_150:3.1f} {r.tom_s68_150:5.1f}+-{r.tom_s68_e_150:3.1f} '
           f'| {r.amp_mpv:5.0f}+-{r.amp_mpv_e:3.0f} {r.ev_per_trig:.3f}')
     al = ch[ch.kind == 'alignment'].iloc[0]
-    P(f'   alignment 430/730 (1 h): n {al.n_300} med(tom) {al.tom_med_300:.1f}+-{al.tom_med_e_300:.1f} s68 {al.tom_s68_300:.1f}+-{al.tom_s68_e_300:.1f} '
+    P(f'   alignment {AL_LBL}: n {al.n_300} med(tom) {al.tom_med_300:.1f}+-{al.tom_med_e_300:.1f} s68 {al.tom_s68_300:.1f}+-{al.tom_s68_e_300:.1f} '
       f'med(time) {al.time_med_300:.1f} MPV {al.amp_mpv:.0f}')
     fit_rows = []
     for cut in (300, 150):
@@ -530,20 +567,20 @@ def main():
     axs[1, 1].set(xlabel='T_gas = d / v_d(E) [ns]', ylabel='[ns]', title='Median and width vs predicted drift time')
     axs[1, 2].errorbar(dr.E, dr.amp_mpv, dr.amp_mpv_e, fmt='o-', color='#c0392b', ms=4, label='MPV (log-KDE mode)')
     axs[1, 2].errorbar(dr.E, dr.amp_med, dr.amp_med_e, fmt='s--', color='#2471a3', ms=4, label='median')
-    axs[1, 2].set(xlabel='drift field [V/cm]', ylabel='leading-pad amplitude [ADC]', title='Leading-pad amplitude vs drift field (mesh 430 V)')
+    axs[1, 2].set(xlabel='drift field [V/cm]', ylabel='leading-pad amplitude [ADC]', title=f'Leading-pad amplitude vs drift field (mesh {MESH_D} V)')
     for a in axs.ravel():
         a.grid(color=GRID); a.legend(frameon=False, fontsize=7)
-    fig.suptitle('det2 drift scan 24 Nov 2026 (mesh 430 V): chamber-wide leading-pad timing')
+    fig.suptitle(f'{LBL} drift scan (mesh {MESH_D} V): chamber-wide leading-pad timing')
     fig.tight_layout(); fig.savefig(os.path.join(out, 'drift_chamber.png'), dpi=120, facecolor='white'); plt.close(fig)
 
     # ---------------- 5b region deviations
     P('\n=== 5b  Region-to-region pattern vs drift field (drift scan, A>=300 unless stated)')
     P('   deviation D_r(E) = q_r(E) - q_chamber(E), regressed vs a drift-time proxy x(E): D_r = a_r + b_r x')
     drs = dr.set_index('subrun')
-    zc0 = L[(L.subrun == 'drift_scan_det2_430_430') & ~L.saturated & ~L.trunc_left & ~L.trunc_right].tom.median()
+    zc0 = L[(L.subrun == ZERO) & ~L.saturated & ~L.trunc_left & ~L.trunc_right].tom.median()
     proxies = {'Tgas': drs.Tgas, 'chamber_med_tom-t0(0V)': drs.tom_med_300 - zc0}
     P(f'   proxies: T_gas = 4 mm / v_d(E) (Magboltz); chamber median tom minus the chamber zero-drift t0 '
-      f'({zc0:.1f} ns, 430/430 point) -> with the 2nd proxy the intercept a_r is the field-independent offset')
+      f'({zc0:.1f} ns, {ZERO_LBL} point) -> with the 2nd proxy the intercept a_r is the field-independent offset')
     DEV = {}
     for scheme in ('reg24', 'reg8'):
         for q in ('tom_med', 'tom_s68', 'time_med'):
@@ -572,14 +609,14 @@ def main():
     # reproducibility: alignment run vs drift_scan 430_730 region pattern
     for scheme in ('reg24', 'reg8'):
         a1 = T[(T.kind == 'alignment') & (T.scheme == scheme)].set_index('region')
-        a2 = T[(T.subrun == 'drift_scan_det2_430_730') & (T.scheme == scheme)].set_index('region')
+        a2 = T[(T.subrun == REP) & (T.scheme == scheme)].set_index('region')
         c1 = T[(T.kind == 'alignment') & (T.scheme == 'all')].iloc[0]
-        c2 = T[(T.subrun == 'drift_scan_det2_430_730') & (T.scheme == 'all')].iloc[0]
+        c2 = T[(T.subrun == REP) & (T.scheme == 'all')].iloc[0]
         d1 = a1.tom_med_300 - c1.tom_med_300; d2 = a2.tom_med_300 - c2.tom_med_300
         e = np.sqrt(a1.tom_med_e_300 ** 2 + a2.tom_med_e_300 ** 2)
         chi = float((((d1 - d2) / e) ** 2).sum())
         rho = np.corrcoef(d1, d2)[0, 1]
-        P(f'   repeatability {scheme}: alignment (1 h) vs drift_scan 430_730 (30 min) region offsets of med(tom): '
+        P(f'   repeatability {scheme}: alignment ({AL_LBL}) vs drift_scan {REP_LBL} (30 min) region offsets of med(tom): '
           f'diff chi2 {chi:.1f}/{len(d1)}, Pearson r {rho:.2f}; rms of offsets {d1.std():.1f} / {d2.std():.1f} ns')
     # pooled region offsets (weighted mean over E >= 300 V/cm and over E 62-250 V/cm)
     P('   reg24 offsets of med(tom) [ns] from the chamber, weighted mean in field bands (A>=300):')
@@ -608,8 +645,8 @@ def main():
 
     # zero-drift reference: the 430/430 point (dV ~ 0.5 V) only shows charge created at / below the
     # mesh (no drift), so its per-region median time_of_max is the region's electronics + trigger t0.
-    P('\n   Zero-drift reference (drift_scan_det2_430_430, dV ~ 0.5 V): per-region t0 = median tom of clean leading pads')
-    z0 = L[(L.subrun == 'drift_scan_det2_430_430') & ~L.saturated & ~L.trunc_left & ~L.trunc_right]
+    P(f'\n   Zero-drift reference ({ZERO}, dV ~ {Rd.dV.min():.1f} V): per-region t0 = median tom of clean leading pads')
+    z0 = L[(L.subrun == ZERO) & ~L.saturated & ~L.trunc_left & ~L.trunc_right]
     ZR = []
     for amin in (0, 100):
         zz = z0[z0.amplitude >= amin]
@@ -699,7 +736,7 @@ def main():
         axs[0].annotate(str(rid), (r.off0, r.off_high), fontsize=7)
     lim = [min(G.off0.min(), G.off_high.min()) - 3, max(G.off0.max(), G.off_high.max()) + 3]
     axs[0].plot(lim, lim, 'k:', lw=1)
-    axs[0].set(xlabel='t0 offset at zero drift field (430/430) [ns]', ylabel='med(tom) offset at E 625-1312 V/cm [ns]',
+    axs[0].set(xlabel=f't0 offset at zero drift field ({ZERO_LBL}) [ns]', ylabel='med(tom) offset at E 625-1312 V/cm [ns]',
                title='reg24: electronics/trigger offset vs high-field offset')
     axs[1].errorbar(G.lam_high, G.lam_low, G.lam_low_e, G.lam_high_e, fmt='o', color='#c0392b')
     for rid, r in G.iterrows():
@@ -748,7 +785,7 @@ def main():
     axs[1, 2].legend(frameon=False, fontsize=7, ncol=2)
     for a in axs.ravel():
         a.grid(color=GRID)
-    fig.suptitle('det2 drift scan: region-to-region timing pattern vs field')
+    fig.suptitle(f'{LBL} drift scan: region-to-region timing pattern vs field')
     fig.tight_layout(); fig.savefig(os.path.join(out, 'drift_region_offsets.png'), dpi=120, facecolor='white'); plt.close(fig)
 
     # ---------------- 5c amplitude collapse
@@ -883,7 +920,7 @@ def main():
     fig.tight_layout(); fig.savefig(os.path.join(out, 'physfit.png'), dpi=120, facecolor='white'); plt.close(fig)
 
     # ---------------- 7 mesh scan
-    P('\n=== 7  Mesh scan (drift = mesh + 300 V, 750 V/cm nominal)')
+    P(f'\n=== 7  Mesh scan (drift = mesh + {MESH_GAP} V, {MESH_GAP / GAP_CM:.0f} V/cm nominal)')
     ms = ch[ch.kind == 'mesh'].sort_values('vmesh')
     P('   mesh V | n300 n150 | med tom(300) s68 | med tom(150) s68 | tom-time(300) | TOT(300) | int/amp(300) | MPV  median  sat  ev/trig')
     for r in ms.itertuples():
@@ -908,7 +945,7 @@ def main():
     pd.DataFrame(MB).to_csv(os.path.join(out, 'mesh_band_slopes.csv'), index=False)
     # amplitude dependence at fixed voltage (time walk): pooled alignment run, chamber
     ab = Bt[(Bt.kind == 'alignment') & (Bt.scheme == 'all')]
-    P('   Amplitude dependence at fixed voltage (alignment run 430/730, chamber): band: med tom / time / tom-time / TOT / int/amp')
+    P(f'   Amplitude dependence at fixed voltage (alignment run {AL_LBL}, chamber): band: med tom / time / tom-time / TOT / int/amp')
     for r in ab.itertuples():
         P(f'     {r.band_lo:4d}-{r.band_hi:4d} (n {r.n:5d}, med amp {r.amp_med:5.0f}): {r.tom_med:6.1f}+-{r.tom_med_e:3.1f}  '
           f'{r.time_med:6.1f}+-{r.time_med_e:3.1f}  {r.dtm_med:6.1f}+-{r.dtm_med_e:3.1f}  {r.tot_med:5.0f}+-{r.tot_med_e:3.0f}  {r.ioa_med:5.2f}+-{r.ioa_med_e:4.2f}')
@@ -943,7 +980,7 @@ def main():
     axs[1, 2].set(xlabel='mesh voltage [V]', ylabel='leading amplitude [ADC]', yscale='log', title='Leading-pad amplitude vs mesh voltage')
     for a in axs.ravel():
         a.grid(color=GRID); a.legend(frameon=False, fontsize=7)
-    fig.suptitle('det2 mesh scan 24 Nov 2026 (drift = mesh + 300 V): pulse shape/timing at fixed amplitude')
+    fig.suptitle(f'{LBL} mesh scan (drift = mesh + {MESH_GAP} V): pulse shape/timing at fixed amplitude')
     fig.tight_layout(); fig.savefig(os.path.join(out, 'mesh_scan.png'), dpi=120, facecolor='white'); plt.close(fig)
 
     with open(os.path.join(out, 'results_log.txt'), 'w') as f:
