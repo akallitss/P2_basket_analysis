@@ -467,10 +467,9 @@ keybox(s, 0.6, 5.95, 12.15, 0.55,
 s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'Signal on a pad = primaries x avalanche gain x collection. The drift gap sets the primaries and when they arrive; the '
               'amplification gap (mesh to pad, ~150 um) sets the avalanche gain and how fast the ions leave. Both raise the '
-              'amplitude, so the amplitude alone cannot tell them apart: the shape can. Numbers from the pulse model of the next '
-              'slide (stage 54 tuned on det2): +1 mm of drift gap: +25 % amplitude, +12 ns arrival, +6 ns rise; -10 um of '
-              'amplification gap: +42 % amplitude, -3 ns arrival, -4 ns rise and width. Same picture as the det1 Fe55 deck '
-              '(P2_Primaries_Gain_VMM_Threshold_2026-12-09, waveform slide).')
+              'amplitude, so the amplitude alone cannot tell them apart; the shape of the real pulses can (next three slides, '
+              'all from recorded DREAM waveforms, no simulation). Same reading as the waveform slide of the det1 Fe55 deck '
+              '(P2_Primaries_Gain_VMM_Threshold_2026-12-09).')
 card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (~4 mm, 6-7 mm on det5)', [
     'More primaries: amplitude grows ~ gap',
     'Electrons arrive over a longer time (T_d = gap / v_d): pulse later and wider',
@@ -478,29 +477,13 @@ card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (~4 mm, 6-7 mm on det5)', [
     'Seen as: amplitude AND timing move together'],
     fill=PALERED, head_color=RED, size=15)
 card(s, 6.8, 1.35, 5.95, 4.4, 'Amplification gap (~150 um)', [
-    'Avalanche gain is exponential: ~ -3.5 % gain per um (10 um = x1.4)',
+    'Avalanche gain is exponential in the gap: a few um change the gain by tens of %',
     'Ions cross a thinner gap faster: pulse slightly earlier and narrower',
     'Arrival of the electrons unchanged',
     'Seen as: amplitude up, pulse a few ns shorter, no delay'],
     fill=PALENAVY, head_color=NAVY, size=15)
 keybox(s, 0.6, 5.95, 12.15, 0.55,
        'Both make bigger pulses; a thicker drift gap makes them later and wider, a thinner amplification gap makes them shorter.', size=14)
-
-s = new_slide('Building a Muon Pulse, Step by Step',
-              'Model = stage 54 (54_deform_ion_transit.py). TUNED on det2 mean pulse at 430/730 V: DREAM shaper (3-pole, peaking '
-              '167 ns, chi2 16/109) and ion transit (125-150 ns at 150 um). PHYSICS, not tuned: drift velocity of Ar/iC4H10 95/5 + '
-              '0.6 % water (Magboltz) at 300 V over the gap; primaries ~ gap; ion transit ~ gap^1.85; ln G slope -0.035 per um '
-              '(stage 57, Magboltz + Penning). A: electrons reach the mesh uniformly during T_d. B: one avalanche gives a prompt '
-              'electron spike (1/ln G = 11 %, not drawn) and an ion current that lasts the ion transit. D: pad current = A x B, '
-              'pulse = pad current x shaper (C). The shaper (167 ns) is longer than both, so the gaps change the shape by '
-              'a few ns only. Script: deck/make_figs_pulse_model.py.')
-pic(s, FIG + 'pulse_model_steps.png', 0.4, 1.25, w=9.6, h=4.73)
-card(s, 10.15, 1.35, 2.6, 2.2, 'Drift gap', ['A wider box: more charge, later, wider (E)'],
-     fill=PALERED, head_color=RED, size=12)
-card(s, 10.15, 3.7, 2.6, 2.2, 'Amplification gap', ['B shorter ion current: much more gain, shorter (F)'],
-     fill=PALENAVY, head_color=NAVY, size=12)
-keybox(s, 0.6, 6.05, 12.15, 0.48,
-       'Pulse = arrival of the electrons (drift gap) x ion current (amplification gap) x electronics (fixed).', size=14)
 
 s = new_slide('Real Pulses: A Thicker Drift Gap',
               'Stage-43 waveforms of the long runs, leading pad of each event, within 4 mm of the track, 200-3000 ADC, not '
@@ -531,27 +514,28 @@ card(s, 10.05, 1.35, 2.7, 1.45, 'det1', ['narrower: -6 ns rise and FWHM: thinner
      fill=PALENAVY, head_color=DETC['det1'], size=12)
 card(s, 10.05, 2.9, 2.7, 1.45, 'det2', ['-3 to -4 ns, half of det1: at most half is amp. gap'],
      fill=PALERED, head_color=RED, size=12)
-card(s, 10.05, 4.45, 2.7, 1.45, 'det5', ['no change in shape: not amp. gap'],
+card(s, 10.05, 4.45, 2.7, 1.45, 'det5', ['not shorter: later, like a thicker drift gap'],
      fill=PALEGREEN, head_color=GREEN, size=12)
 keybox(s, 0.6, 6.0, 12.15, 0.5,
        'Gain changes the amplitude on all three; only on det1 does it also make the pulse shorter (faster ions).', size=14)
 
-s = new_slide('Model and Measured Pulse Changes',
-              'Measured: medians of the real-pulse slides (det2 ridge x1.59 vs nominal at the same gain; lowest vs highest 20 % '
-              'ln G at the same drift gap). Model: the pulse model of the step-by-step slide, with the WHOLE gain difference put '
-              'into the amplification gap (d ln G 0.72 / 0.70 / 0.34 = 21 / 20 / 10 um) or the drift gap 4.4 -> 7.0 mm. Nothing '
-              'is fitted to these changes. Drift gap: model arrival +14 vs +22 ns measured (the ridge class also has a lower '
-              'field and more pad sharing); rise and width +15 / +13 vs +10 / +9. det1: -5 / -7 / -7 model vs -5 / -6 / -6. '
-              'det2: about half (rise -3 vs -7). det5: the opposite sign, +7 ns arrival with no shape change = a delay, not gain.')
-pic(s, FIG + 'pulse_model_vs_data.png', 0.4, 1.3, w=12.5, h=3.59)
-card(s, 0.6, 5.0, 3.95, 0.95, 'det1: all of it', ['the gain map is amplification gap'],
-     fill=PALENAVY, head_color=DETC['det1'], size=12)
-card(s, 4.7, 5.0, 3.95, 0.95, 'det2: about half', ['the rest is something else'],
+s = new_slide('Real Pulses: The Two Signatures Side by Side',
+              'Recorded DREAM waveforms only. Top: mean pulse of the thicker / higher-gain class minus that of the thinner / '
+              'lower-gain class, each pulse divided by its own amplitude first (so only the SHAPE differs), in % of the peak; '
+              'grey = det2 mean pulse for orientation. Bottom: change of the per-pulse medians, bootstrap errors. Classes as on '
+              'the two previous slides (drift gap at |ln G| < 0.2; gain = lowest vs highest 20 % ln G within 3 % of the median '
+              'drift gap). det2 gap: amp x1.27, arrival +22 +- 2, rise +9.9 +- 0.6, FWHM +9.7 +- 0.6 ns. det5 gap: x1.21, +17 +- 3, '
+              '+8.7, +11.1. det1 gain: x1.88, -4.8 +- 1.1, -6.3 +- 0.3, -6.5 +- 0.3. det2 gain: x1.56, -1.1 +- 1.4, -3.1 +- 0.4, '
+              '-4.3 +- 0.5. det5 gain: x1.26, +7.0 +- 1.4, +3.5 +- 0.4, +2.4 +- 0.6. Script: deck/make_figs_pulses.py.')
+pic(s, FIG + 'pulses_signatures.png', 0.4, 1.25, w=9.6, h=4.73)
+card(s, 10.15, 1.3, 2.6, 1.5, 'Drift gap', ['less before the peak, more after: later and wider'],
      fill=PALERED, head_color=RED, size=12)
-card(s, 8.8, 5.0, 3.95, 0.95, 'det5: none', ['gain varies with a fixed pulse shape'],
+card(s, 10.15, 2.9, 2.6, 1.5, 'Gain, det1 / det2', ['the reverse: earlier and narrower (det2 ~1/2)'],
+     fill=PALENAVY, head_color=NAVY, size=12)
+card(s, 10.15, 4.5, 2.6, 1.5, 'Gain, det5', ['drift-gap pattern, not the det1 one'],
      fill=PALEGREEN, head_color=GREEN, size=12)
-keybox(s, 0.6, 6.1, 12.15, 0.45,
-       'A model tuned only on det2 mean pulse predicts the shape changes: drift gap within ~1/3, det1 gain almost exactly.', size=14)
+keybox(s, 0.6, 6.05, 12.15, 0.48,
+       'Same amplitude rise, opposite shape change: the pulse shape tells drift gap from amplification gap.', size=14)
 
 s = new_slide('Is the Gain Map an Amplification-Gap Map?',
               'Where the amplification gap is thinner the gain is higher and the ions cross faster, so the pulse gets '
