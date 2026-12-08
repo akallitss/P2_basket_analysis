@@ -103,18 +103,21 @@ ax.set_title('det1: gas gain from the Fe55 peak of each pad\n(grey: pads without
              loc='left')
 save(fig, 'gain_map')
 
-# ------------------------------------------------------------------ 2 silent vs gain quartile
-fig, ax = plt.subplots(figsize=(7.6, 5.6), layout='constrained')
-ax.errorbar(gq.med, gq.sil, yerr=gq.err, fmt='o', ms=11, color=BLUE, elinewidth=2, capsize=0, label='measured (VMM stand)')
-ax.plot(gq.med, gq.model, 'D', ms=9, mfc='white', mec=INK, mew=1.8, label='model, Fe55 electron scale (no fit)')
-for xv, yv in zip(gq.med, gq.sil):
-    ax.text(xv + 0.025, yv + 0.25, f'{yv:.1f} %', fontsize=12)
-ax.set_xlim(0.65, 1.4)
-ax.set_ylim(0, 16)
-ax.set_xlabel('gas gain of the pad / chamber median  (Fe55)\n(4 groups of pads, ~2300 muons each)')
-ax.set_ylabel('muons lost by the VMM (silent) [%]')
-ax.legend(loc='lower left', fontsize=11.5)
-save(fig, 'silent_vs_gain')
+# ------------------------------------------------------------------ 2 silent vs gain quartile (data only; + model for the backup)
+for with_model in (False, True):
+    fig, ax = plt.subplots(figsize=(7.6, 5.6), layout='constrained')
+    ax.errorbar(gq.med, gq.sil, yerr=gq.err, fmt='o', ms=11, color=BLUE, elinewidth=2, capsize=0,
+                label='measured (VMM stand)')
+    if with_model:
+        ax.plot(gq.med, gq.model, 'D', ms=9, mfc='white', mec=INK, mew=1.8, label='model, Fe55 electron scale (no fit)')
+        ax.legend(loc='lower left', fontsize=11.5)
+    for xv, yv in zip(gq.med, gq.sil):
+        ax.text(xv + 0.025, yv + 0.25, f'{yv:.1f} %', fontsize=12)
+    ax.set_xlim(0.65, 1.4)
+    ax.set_ylim(0, 16)
+    ax.set_xlabel('gas gain of the pad / chamber median  (Fe55)\n(4 groups of pads, ~2300 muons each)')
+    ax.set_ylabel('muons lost by the VMM (silent) [%]')
+    save(fig, 'silent_vs_gain_model' if with_model else 'silent_vs_gain')
 
 # ------------------------------------------------------------------ 3 ADC threshold vs gas gain, same pads
 fig, axs = plt.subplots(1, 2, figsize=(12.5, 5.0), layout='constrained', sharey=True)
@@ -157,3 +160,66 @@ ax.grid(axis='y', visible=False)
 ax.set_title(f'Inside each chip: {diff.mean():.1f} +- {diff.std(ddof=1) / np.sqrt(len(diff)):.1f} points\nfewer lost on the higher-gain pads', loc='left', fontsize=12.5)
 save(fig, 'per_chip')
 pc.to_csv(os.path.join(OUT, 'gain_per_chip.csv'), index=False)
+
+# ------------------------------------------------------------------ 5 DREAM control: same pads, DREAM bench, own and VMM-like threshold
+# det1_long5 (19-20 Jul, 415/615 V), stage-59 per-track table: every M3 track with the largest pad amplitude within
+# 22 mm (aw_near, in-time window) and the DREAM hit flag. Denominator as stage 59: tracks >= 2 mm inside the live area.
+# Pads with > 30 % DREAM no-hit (dead / bench channels in July) are excluded.
+TRK = ('/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_efficiency_7-19-26/'
+       'long_run_det1_415_615/59_vmm_threshold_emulation/tracks_det1_long5.pkl')
+X_VMM = float(np.median(R.thr_e) / R[~R.sil].q3.div(R[~R.sil].e_adc).median())   # VMM threshold / median recorded muon
+t = pd.read_pickle(TRK)
+t = t[t.good & (t.sd >= 2)].dropna(subset=['pad_cx']).copy()
+d, i = cKDTree(fe[['pad_cx', 'pad_cy']].values).query(t[['pad_cx', 'pad_cy']].values)
+t['g_rel'] = np.where(d < 1, fe.e_adc.values[i] / G0, np.nan)
+stand = set(zip(R.pcx.round(1), R.pcy.round(1)))
+t = t[t.g_rel.notna().values & np.array([(round(a, 1), round(b, 1)) in stand for a, b in zip(t.pad_cx, t.pad_cy)])]
+bad = t.groupby(['pad_cx', 'pad_cy']).is_hit_near.mean()
+bad = bad[bad < 0.7].index
+t = t[~t.set_index(['pad_cx', 'pad_cy']).index.isin(bad)]
+edges = np.r_[0, R.g_rel.quantile([.25, .5, .75]).values, 9]
+t['b'] = pd.cut(t.g_rel, edges, labels=False)
+med_d = t.loc[t.is_hit_near, 'aw_near'].median()
+thr_v = X_VMM * med_d
+dc = t.groupby('b').agg(n=('good', 'size'), dream=('is_hit_near', lambda v: 100 * (1 - v.mean())),
+                        emu=('aw_near', lambda v: 100 * np.mean(v < thr_v)))
+for c in ('dream', 'emu'):
+    dc[c + '_e'] = np.sqrt(dc[c] / 100 * (1 - dc[c] / 100) / dc.n) * 100
+xs = np.array([0.02, 0.03, 0.05, 0.075, 0.1, 0.13, 0.16, 0.2, 0.25, 0.3])
+gap = []
+for x_ in xs:
+    L = t.groupby('b').aw_near.apply(lambda v: 100 * np.mean(v < x_ * med_d))
+    gap.append(L.iloc[0] - L.iloc[-1])
+print(f'DREAM control: {len(t)} tracks, {t.groupby(["pad_cx", "pad_cy"]).ngroups} pads ({len(bad)} bench-dead excluded), '
+      f'median found {med_d:.0f} ADC, VMM-like threshold x={X_VMM:.3f} -> {thr_v:.0f} ADC')
+print(dc.round(2).to_string())
+print('low-high vs x:', dict(zip(xs, np.round(gap, 2))))
+dc.to_csv(os.path.join(OUT, 'dream_control.csv'))
+
+fig, axs = plt.subplots(1, 2, figsize=(13.5, 5.4), layout='constrained', gridspec_kw=dict(width_ratios=(1.15, 1)))
+ax = axs[0]
+xg = np.arange(4)
+ax.errorbar(xg, gq.sil, yerr=gq.err, fmt='o-', ms=10, lw=2, color=BLUE, label='VMM stand, measured')
+ax.errorbar(xg, dc.emu, yerr=dc.emu_e, fmt='s--', ms=9, lw=2, color=ORANGE,
+            label=f'DREAM muons, threshold raised to the VMM level ({X_VMM:.2f} x median)')
+ax.errorbar(xg, dc.dream, yerr=dc.dream_e, fmt='D-', ms=9, lw=2, color=INK, label='DREAM, as recorded')
+ax.set_xticks(xg)
+ax.set_xticklabels([f'lowest\n{gq.med.iloc[0]:.2f}', f'{gq.med.iloc[1]:.2f}', f'{gq.med.iloc[2]:.2f}',
+                    f'highest\n{gq.med.iloc[3]:.2f}'])
+ax.set_xlabel('gas gain of the pad / chamber median (Fe55), same pads')
+ax.set_ylabel('muons lost [%]')
+ax.set_ylim(0, 16)
+ax.legend(loc='upper right', fontsize=10.5)
+ax.set_title('Same pads, three thresholds', loc='left', fontsize=14, fontweight='bold')
+ax = axs[1]
+ax.plot(xs, gap, 'o-', color=ORANGE, lw=2, ms=7, label='DREAM muons, threshold raised offline')
+ax.plot([X_VMM], [gq.sil.iloc[0] - gq.sil.iloc[3]], 'o', ms=12, color=BLUE, label='VMM stand, measured')
+ax.axvline(X_VMM, color=BLUE, ls=':', lw=1.2)
+ax.text(X_VMM * 1.03, 0.4, 'VMM\nthreshold', fontsize=11)
+ax.set_xlabel('threshold / median muon signal')
+ax.set_ylabel('lowest-gain group minus highest-gain group\n[points of muons lost]')
+ax.set_xlim(0, 0.32)
+ax.set_ylim(0, 8)
+ax.legend(loc='upper left', fontsize=10.5)
+ax.set_title('The gain effect grows with the threshold', loc='left', fontsize=14, fontweight='bold')
+save(fig, 'dream_control')
