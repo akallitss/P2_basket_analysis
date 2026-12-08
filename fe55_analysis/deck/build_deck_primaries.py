@@ -226,7 +226,7 @@ for i, (h, b) in enumerate([
         ('More primaries: helps, then saturates',
          'x1.5 primaries: 91.1 to 94.8 %; x2: 96.1 %. Muons that lose all their charge to the pillar stay lost.'),
         ('Measured: more gain, fewer lost',
-         'det1 pads with 1.3x the median gas gain lose 6.8 % of the muons, pads with 0.74x lose 13.5 % (same '
+         'det1 pads with 1.3x the median avalanche gain lose 6.8 % of the muons, pads with 0.74x lose 13.5 % (same '
          'electronics, same settings).'),
         ('What moves the shadow: gap and board',
          'Drift gap 6 mm: 96.9 %. New board: 96.8 %. Both: 99.3 %. They change how much charge the pillar takes.')]):
@@ -354,28 +354,68 @@ caption(s, 0.6, 5.85, 12.1, 'What does not depend on it: the DREAM bench efficie
 # ================================================================ part 2: measured gain test
 divider('2. The Measured Gain Test')
 
-s = new_slide('Pads With More Gain Lose Fewer Muons',
+s = new_slide('Two Different Things Called "Gain"',
+              'Amplitude scaling with the amplification gap: d lnG / d gap = -0.033 to -0.040 per um (Magboltz, Penning '
+              'r ~ 0.4, stage 57, 150 um gap). Pulse shape: ion transit of the amplification gap ~130 ns at 430 V (stage '
+              '54); drift time 118 ns for 4.4 mm (det2, stage 48/51). The mesh voltage acts like the amplification gap '
+              '(avalanche gain). In this deck "gain" alone always means the avalanche gain.')
+table(s, 0.45, 1.3, 12.4, [2.3, 3.6, 3.6, 2.9], [
+    ['', 'Amplification gap (mesh to pads, nominal 150 um)', 'Drift gap (cathode to mesh, nominal 4 mm)',
+     'Electronics gain (mV/fC)'],
+    ['What changes', 'Size of the avalanche of each electron', 'Number of primary electrons of a muon',
+     'Volts per unit of charge'],
+    ['Amplitude', 'Up, steeply: ~3.5 % per um thinner', 'Up, about in proportion to the gap', 'Up'],
+    ['Pulse shape', [('Slightly SHORTER', {'b': True}), (': ions cross a thinner gap faster', {})],
+     [('LONGER and LATER', {'b': True}), (': electrons arrive over a longer time', {})], 'Unchanged'],
+    ['Noise', 'Unchanged', 'Unchanged', 'Up as well'],
+    ['VMM threshold in electrons', 'Lower', 'Same, but more electrons above it', 'About the same'],
+    ['Name in this deck', [('avalanche gain', {'b': True})], [('primaries', {'b': True})],
+     [('electronics gain', {'b': True})]],
+], size=13, row_h=0.58)
+keybox(s, 0.6, 5.65, 12.1, 0.62, 'Amplitude alone cannot tell them apart. The pulse shape can: thinner amplification '
+       'gap = shorter pulse, thicker drift gap = longer pulse.', size=14)
+
+s = new_slide('What Each One Does to the Pulse (DREAM)',
+              'Left: det1_long5 (19-20 Jul, 415/615 V), track-matched hits on the pads of the lowest and highest quarter '
+              'of the Fe55 peak (9 Sep map). Right: det2_long_repos (24-25 Nov, 430/730 V), pads of the thinnest and '
+              'thickest drift-gap class of stage 49 (dry-gas mm scale). Average pulse on a 10 ns grid (60 ns samples + '
+              'trigger fine time). The det1 pulse-shape test (DEFORM_det1_det5_20261208.md): shape vs gain -42 ns per '
+              'e-fold, pure amplification gap -33 to -43: det1\'s gain map is the amplification gap (det2: about half; '
+              'det5: none).')
+pic(s, FIG + 'waveforms_two_gaps.png', 0.3, 1.2, w=8.6, h=4.75)
+side(s, [dict(t='det1, left: amplification gap', head=True, size=15),
+         dict(t='High-gain pads: x1.42 bigger'),
+         dict(t='Pulse slightly shorter: peak 9 ns earlier, 5 ns narrower'),
+         dict(t='= thinner amplification gap, ~15 um less than on the low-gain pads (of 150 um)'),
+         dict(t='det2, right: drift gap', head=True, size=15),
+         dict(t='6.4 mm pads: x1.58 bigger'),
+         dict(t='Pulse longer: peak 47 ns later, 10 ns wider'),
+         dict(t='= more primaries, arriving over a longer time')], x=9.05, y=1.25, w=3.95, h=4.6, size=13)
+keybox(s, 0.6, 6.05, 12.1, 0.6, 'The det1 pad-to-pad gain of the next slides is the amplification gap, not the drift '
+       'gap.', size=14)
+
+s = new_slide('Pads With More Avalanche Gain Lose Fewer Muons',
               'det1 on the VMM stand, REF settings (gain 4.5 mV/fC), runs 268-388, 9336 tested muons on 194 pads. Gas gain '
               'of each pad = its Fe55 photopeak (9 Sep, 420 V, corrected to 430 V), relative to the median pad. Pads '
               'sorted into 4 groups of equal muon count. Lost = silent (no hit above threshold near the track). The same plot with '
               'the simulation on top: backup.')
 pic(s, FIG + 'gain_map.png', 0.3, 1.25, w=5.6, h=4.6)
 pic(s, FIG + 'silent_vs_gain.png', 6.1, 1.25, w=6.9, h=4.6)
-keybox(s, 0.6, 6.0, 12.1, 0.62, 'Same chamber, same electronics, same settings: pads with ~1.7x more gas gain lose '
+keybox(s, 0.6, 6.0, 12.1, 0.62, 'Same chamber, same electronics, same settings: pads with ~1.7x more avalanche gain lose '
        'half as many muons (13.5 -> 6.8 %).')
 
 s = new_slide('Is It Really the Gain?',
               'Left: the same 9336 muons sorted by the electronic threshold of their channel (edge - pedestal, ADC, '
-              'gain-3 units) and by the gas gain of their pad. Right: inside each VMM chip, pads split at the chip\'s '
+              'gain-3 units) and by the avalanche gain of their pad. Right: inside each VMM chip, pads split at the chip\'s '
               'median gain. Error bars: binomial.')
 pic(s, FIG + 'adc_vs_gain.png', 0.3, 1.25, w=7.9, h=3.6)
 pic(s, FIG + 'per_chip.png', 8.35, 1.25, w=4.7, h=3.6)
 side(s, [dict(t='The electronic threshold alone: no trend', head=True, size=15),
          dict(t='Channels with a higher threshold in ADC do not lose more: the threshold spread is small next to the '
                 'gain spread'),
-         dict(t='The gas gain: a clear trend, in every chip', head=True, size=15),
+         dict(t='The avalanche gain: a clear trend, in every chip', head=True, size=15),
          dict(t='So it is not one bad chip or one region of the chamber')], x=0.5, y=4.95, w=12.3, h=1.1, size=13)
-keybox(s, 0.6, 6.15, 12.1, 0.55, 'What counts is the signal compared with the threshold: more gas gain = more signal '
+keybox(s, 0.6, 6.15, 12.1, 0.55, 'What counts is the signal compared with the threshold: more avalanche gain = more signal '
        '= fewer muons lost.', size=14)
 
 s = new_slide('The DREAM Control: Same Pads, Lower Threshold',
@@ -394,11 +434,11 @@ keybox(s, 0.6, 6.2, 12.1, 0.5, 'The gain effect comes from the threshold, not fr
 s = new_slide('Gain or Primaries: What This Proves',
               'The Fe55 peak is always 225 primary electrons; its height changes from pad to pad only through the gas '
               'gain (amplification gap, mesh). So this test varies the gain, not the primaries.')
-box(s, 0.6, 1.35, 12.1, 0.85, [[('signal on the pad  =  primary electrons  x  gas gain          lost if  signal < VMM '
+box(s, 0.6, 1.35, 12.1, 0.85, [[('signal on the pad  =  primary electrons  x  avalanche gain          lost if  signal < VMM '
                                   'threshold', {'b': True, 'size': 18, 'c': NAVY})]], fill=PALENAVY)
 for i, (h, b) in enumerate([
         ('What we varied',
-         ['The gas gain: pad to pad on det1, a factor ~1.7 between the lowest and the highest group.',
+         ['The avalanche gain: pad to pad on det1, a factor ~1.7 between the lowest and the highest group.',
           'Not the primaries: every muon crosses the same 4 mm of the same gas.']),
         ('What it proves',
          ['A bigger signal against the same VMM threshold recovers muons: 13.5 -> 6.8 %.',
@@ -499,7 +539,7 @@ s = new_slide('More Gain = a Lower Threshold in Electrons',
               'electrons. Curves: model, thresholds of every channel scaled by 1 / gain factor.')
 pic(s, FIG + 'eff_thr.png', 0.3, 1.3, w=8.3, h=4.4)
 side(s, [dict(t='The threshold is set by noise', head=True, size=16),
-         dict(t='In ADC it cannot go lower; the gas gain decides how many electrons that is'),
+         dict(t='In ADC it cannot go lower; the avalanche gain decides how many electrons that is'),
          dict(t='The data agree', head=True, size=16),
          dict(t='7 stand settings, 3.4-4.9 e: 90.5 down to 86 %'),
          dict(t='The model runs through them (0.5-2 points above)'),
