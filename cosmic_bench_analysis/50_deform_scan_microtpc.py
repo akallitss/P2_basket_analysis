@@ -18,7 +18,10 @@ fraction, d = gap of the zone), for kappa fixed at several values and free.
 
 Zones: pads of the nominal-gap class of stage 49 (3.6-4.4 mm on the dry-gas scale), and all pads.
 Out (<scan run>/50_deform_scan_microtpc/): pairs.csv.gz, D_vs_dV.csv, fit.csv, scan_microtpc.png, summary.txt
-Usage: python3 50_deform_scan_microtpc.py [scan_key] [ref_key]
+Usage: python3 50_deform_scan_microtpc.py [scan_key] [ref_key] [--drift-key KEY] [--gap-max MM] [--rebuild]
+  scan_key = the alignment / initial run of the series (its run folder holds the scans unless --drift-key
+  points at a drift scan in another run folder, e.g. det1: det1_initial1 det1_long5 --drift-key det1_driftscan2);
+  the drift-scan zone is the mesh voltage of the drift points (the alignment run joins it only at that mesh).
 """
 import glob
 import importlib
@@ -103,8 +106,10 @@ def dval(p, col='dt', nboot=300):
 
 
 def main():
-    scan_key = sys.argv[1] if len(sys.argv) > 1 else 'det2_initial2'
-    ref_key = sys.argv[2] if len(sys.argv) > 2 else 'det2_long_repos'
+    av = [x for i, x in enumerate(sys.argv[1:], 1) if not x.startswith('--') and sys.argv[i - 1] not in ('--drift-key', '--gap-max')]
+    scan_key = av[0] if len(av) > 0 else 'det2_initial2'
+    ref_key = av[1] if len(av) > 1 else 'det2_long_repos'
+    drift_key = sys.argv[sys.argv.index('--drift-key') + 1] if '--drift-key' in sys.argv else None
     cfg = qa.get_config(scan_key); cfg_r = qa.get_config(ref_key)
     out = os.path.join(cfg.run_dir.replace(cfg.DATA_ROOT, os.path.dirname(os.path.dirname(os.path.dirname(cfg.OUT_BASE)))), '')
     out = os.path.abspath(os.path.join(cfg.OUT_BASE, '..', '50_deform_scan_microtpc')); os.makedirs(out, exist_ok=True)
@@ -117,8 +122,11 @@ def main():
     if os.path.isfile(cache) and '--rebuild' not in sys.argv:
         P = pd.read_csv(cache)
     else:
-        subs = [('alignment', 430, 730, cfg.sub_run_dir)]
-        for d in sorted(glob.glob(os.path.join(cfg.run_dir, '*_scan_*'))):
+        import re
+        ma = re.search(r'_(\d+)_(\d+)$', cfg.SUB_RUN)
+        subs = [('alignment', int(ma.group(1)), int(ma.group(2)), cfg.sub_run_dir)]
+        dirs = [cfg.run_dir] + ([qa.get_config(drift_key).run_dir] if drift_key else [])
+        for d in sorted(x for rd in dict.fromkeys(dirs) for x in glob.glob(os.path.join(rd, '*_scan_*'))):
             nm = os.path.basename(d); a_, b_ = nm.split('_')[-2:]
             subs.append(('drift' if nm.startswith('drift') else 'mesh', int(a_), int(b_), d))
         parts = []
@@ -134,10 +142,14 @@ def main():
         P.to_csv(cache, index=False)
     P['gap'] = 0.5 * (gp.reindex(P.channel_id_a.to_numpy()).to_numpy() + gp.reindex(P.channel_id_b.to_numpy()).to_numpy())
     P['dV'] = P.drift - P.mesh
+    MESH_D = int(P[P.kind == 'drift'].mesh.mode().iloc[0])
+    L.append(f'drift scan at mesh {MESH_D} V; alignment run {P[P.kind == "alignment"].mesh.iloc[0]}/'
+             f'{P[P.kind == "alignment"].drift.iloc[0]} V' + (' (pooled with the drift point at the same voltages)'
+             if (P[P.kind == 'alignment'].mesh.iloc[0] == MESH_D) else ' (not in the drift fit: other mesh voltage)'))
     zones = {'nominal': (P.gap >= 3.6) & (P.gap < 4.4), 'all': P.gap > 0, 'ridge': P.gap >= 5.5, 'thin': P.gap < 3.6}
     rows = []
     for zn, m in zones.items():
-        q = P[m & (P.mesh == 430)]
+        q = P[m & (P.mesh == MESH_D) & P.kind.isin(['drift', 'alignment'])]
         # the alignment run and the drift-scan point at the same voltages are pooled
         for dV, g in q.groupby('dV'):
             D, e, n = dval(g); D30, e30, _ = dval(g, 'dt30')
@@ -151,7 +163,8 @@ def main():
     import analyze_water as aw
     gas = aw.load_gases()
     tabs = sorted([(f, gas[k]) for k, f in aw.FAMILIES['h2o'] if k in gas], key=lambda a: a[0])
-    Fg = np.arange(0.0, 2.01, 0.05); Dg = np.arange(3.0, 6.51, 0.1)
+    Fg = np.arange(0.0, 2.01, 0.05); GMAX = float(sys.argv[sys.argv.index('--gap-max') + 1]) if '--gap-max' in sys.argv else 6.5
+    Dg = np.arange(3.0, GMAX + 0.01, 0.1)   # kappa free runs to this edge (gap and kappa degenerate)
     fits = []
     for zn in ('nominal', 'all'):
         q = R[(R.zone == zn) & R.D.notna() & (R.dV > 20)]
@@ -182,7 +195,7 @@ def main():
     q2 = R[R.zone == 'ridge']
     ax[0].errorbar(q2.E_nom, q2.D, q2.e, fmt='s', color='#0e3d7e', mfc='none', label='ridge pads')
     G = fits[0]; b = G.loc[G['chi2_k0.76'].idxmin()]
-    xx = np.linspace(25, 525, 200)
+    xx = np.linspace(25, max(525, float(R.dV.max())), 200)
     for (f, d, ls, lab) in ((b.f, b.d, '-', f'best: {b.f:.2f} % water, {b.d:.1f} mm'), (0.75, 4.0, '--', '0.75 % water, 4.0 mm'), (0.0, 4.0, ':', 'dry, 4.0 mm')):
         gm = aw.GasModel.mix(tabs, f)
         ax[0].plot(xx / 0.4, 0.76 * 0.5 * (d / 10.0) / gm.v(xx / (d / 10.0)), ls, color='#5c5c5c', label=lab + ' (kappa 0.76)')
