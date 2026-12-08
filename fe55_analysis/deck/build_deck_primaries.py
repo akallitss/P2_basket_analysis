@@ -216,9 +216,9 @@ s = new_slide('The Answer in One Slide',
               'det1 at P2_OUT on the VMM stand, runs 268-388 (430/730 V), Fe55 9 Sep (420/750 V) and 7 Oct (410/750 V), '
               'same VMM gain setting 3 mV/fC. Efficiency numbers = threshold part only (1 - share of muons whose largest '
               'pad stays below threshold), from the charge model scaled to the measured electron scale.')
-stat(s, 0.7, 1.35, 3.9, '~17 e', 'a muon leaves on its pad\n(Fe55 = 225 e)', color=NAVY)
-stat(s, 4.75, 1.35, 3.9, '3.6 e', 'what the VMM needs\n(channel threshold)', color=RED)
-stat(s, 8.8, 1.35, 3.9, '0.4 e', 'what DREAM needs', color=GREEN)
+stat(s, 0.7, 1.35, 3.9, '~17 e', 'typical muon on its pad (median);\nbut 1 muon in 6 gives < 5 e', color=NAVY)
+stat(s, 4.75, 1.35, 3.9, '3.6 e', 'VMM threshold, median det1 channel\n(68 % of channels: 2.6-5.3 e)', color=RED)
+stat(s, 8.8, 1.35, 3.9, '? e', 'DREAM threshold: not yet calibrated\nin electrons (what is needed: slide 9)', color=GREY)
 for i, (h, b) in enumerate([
         ('Lost muons sit over the pillars',
          'Of the 8.9 % of muons below the VMM threshold, 7.5 % cross within 0.65 mm of a pillar centre: the pillar '
@@ -226,8 +226,8 @@ for i, (h, b) in enumerate([
         ('More primaries: helps, then saturates',
          'x1.5 primaries: 91.1 to 94.8 %; x2: 96.1 %. Muons that lose all their charge to the pillar stay lost.'),
         ('More gain: the same, but weaker',
-         'Gain x1.5: 93.9 %. Even at DREAM\'s threshold 97.9 %: the last 2 % have no charge at all. Mesh is at its '
-         'maximum anyway.'),
+         'Gain x1.5: 93.9 %. Even with a near-zero threshold 97.9 %: the last 2 % have no charge at all. Mesh is at '
+         'its maximum anyway.'),
         ('What moves the shadow: gap and board',
          'Drift gap 6 mm: 96.9 %. New board: 96.8 %. Both: 99.3 %. They change how much charge the pillar takes.')]):
     card(s, 0.6 + i * 3.08, 3.3, 2.95, 3.25, h, [b], size=13)
@@ -235,34 +235,121 @@ for i, (h, b) in enumerate([
 # ================================================================ part 1
 divider('1. Counting Electrons With Fe55')
 
-s = new_slide('Fe55 Is an Electron Ruler',
-              'Fe55 7 Oct (cable study, 410/750 V, 1 mV/fC, Samtec 2.0 m, VMM 4-13): each channel scaled to its own '
-              'photopeak = 225 e (5.9 keV / W 26 eV, Ar/iC4H10 95/5). Muons: largest in-time hit within the probe '
-              'radius, measured pedestal subtracted, pdo compression corrected, each pad converted with its own Fe55 '
-              'peak (9 Sep map), mesh 420 -> 430 V with 3.1 %/V. Silent muons (11 %) are not drawn.')
-pic(s, FIG + 'fe55_vs_muon.png', 0.35, 1.3, w=8.3, h=4.4)
-side(s, [dict(t='Fe55: always the same charge', head=True, size=16),
-         dict(t='One X-ray stops in one point and frees 225 electrons'),
-         dict(t='Measured on det1 with the VMM, same gain setting as the stand'),
-         dict(t='A muon: spread over 4 mm', head=True, size=16),
-         dict(t='~12 small clusters along the track, a different number every time'),
-         dict(t='Typically 17 electrons on its pad: 13 times less than Fe55'),
-         dict(t='Fe55 cannot measure the muon efficiency', head=True, size=16),
-         dict(t='It is 60 times above the VMM threshold: always seen. It calibrates.')], h=4.6)
-keybox(s, 0.6, 5.85, 12.1, 0.62, 'A muon leaves ~17 electrons on its pad. The VMM needs ~3.6, DREAM ~0.4.')
+s = new_slide('How Many Electrons a Muon Makes',
+              'Model chain (p2_charge_mc), one step switched on at a time, same simulated tracks: Poisson clusters at '
+              '3.0 /mm along the path (stand angles, median 8.4 deg), cluster sizes from the Ar table (Fischle et al.: '
+              '66 % single electrons, 1/n^2 tail cut at 300); 12 mm pads; drift 0.036 mm/ns and shaper 180 ns (pulse '
+              'height in units of one electron arriving at once, the Fe55 unit); pillars 0.8 mm on 3.0 mm, dead radius '
+              '0.65 mm; Polya theta 0.5 and 15 % track-to-track gain spread. PDG argon: ~94 electrons/cm in total, i.e. '
+              '~38 on average in 4 mm; our table gives a mean of 31 (the mean is set by rare large clusters, the median '
+              'is not). Bottom row: measured, recorded muons only (silent ones not included).')
+pic(s, FIG + 'electron_chain.png', 0.3, 1.25, w=8.4, h=4.4)
+side(s, [dict(t='What the muon leaves in the gas', head=True, size=16),
+         dict(t='~12 clusters in 4 mm, mostly 1-2 electrons each'),
+         dict(t='Median 24 electrons; 1 muon in 6 below 15'),
+         dict(t='What reaches the pad signal', head=True, size=16),
+         dict(t='Nearly all on one 12 mm pad'),
+         dict(t='Arriving over ~110 ns costs 3 % of the pulse height'),
+         dict(t='Pillars take ~4 electrons (median), all of them for some tracks'),
+         dict(t='Model 19 (8-36), measured 17 (8-38)', b=True)], h=4.6)
+keybox(s, 0.6, 5.95, 12.1, 0.62, 'A muon has the primaries we expect. Fe55: 225 electrons in one point; a muon: '
+       '~24 electrons spread along 4 mm.')
+
+s = new_slide('17 Electrons Against 3.6: Why Muons Are Still Lost',
+              'Left: Fe55 7 Oct (410/750 V, 1 mV/fC, VMM 4-13), each channel scaled to its own photopeak = 225 e '
+              '(5.9 keV / W 26 eV); muons: stand runs 268-388, largest in-time hit near the track, measured pedestal '
+              'subtracted, pdo compression corrected, each pad converted with its own Fe55 peak (9 Sep map), 420 -> 430 V '
+              'with 3.1 %/V. Recorded muons below the median threshold line are on channels with a lower threshold. '
+              'Right: all tested muons, silent ones (no hit above threshold) counted at zero.')
+pic(s, FIG + 'fe55_vs_muon.png', 0.3, 1.3, w=12.7, h=4.5)
+keybox(s, 0.6, 5.95, 12.1, 0.62, '17 e is the typical muon, not every muon: the spread is wide. 1 muon in 6 gives '
+       'less than 5 e, and 11 % never pass the threshold.')
+
+s = new_slide('The Threshold in Electrons, Step by Step',
+              'x_channels.csv (edge of the noise spike per channel and configuration), pedestal_direct.csv (test pulser, '
+              '29 Nov), Fe55 map gainmap_150423 (9 Sep, 3 mV/fC, 420/750 V). Linearity: pdo response measured with the '
+              'test pulser (0.98 / 0.94 / 0.90 at 300 / 500 / 700 ADC). 420 -> 430 V: gain slope 0.031 /V (range '
+              '0.024-0.040, i.e. x1.27-1.49). Example: the det1 channel at the median, VMM 14 ch 1, REF (gain 4.5 mV/fC).')
+table(s, 0.45, 1.3, 7.6, [0.4, 4.6, 2.6], [
+    ['', 'Step (example channel: VMM 14, ch 1)', 'Value'],
+    ['1', 'Threshold edge (noise spike edge)', '64.9 ADC'],
+    ['2', 'minus the pedestal (test pulser, 29 Nov)', '- 47.4 = 17.5 ADC'],
+    ['3', 'to the Fe55 gain setting: x 3 / 4.5 mV/fC', '11.7 ADC'],
+    ['4', 'Fe55 photopeak of the pad - pedestal 40', '529 - 40 = 489 ADC'],
+    ['5', 'x pdo linearity, x gain 420 -> 430 V (1.36)', '713 ADC = 225 e'],
+    ['6', 'one electron', '713 / 225 = 3.17 ADC'],
+    ['7', [('threshold = 11.7 / 3.17', {'b': True})], [('3.7 electrons', {'b': True})]],
+    ['', 'same pad, median muon: 59.8 / 3.17', '19 electrons'],
+], size=12, row_h=0.47, first_col_bold=False)
+pic(s, FIG + 'thr_hist.png', 8.25, 1.3, w=4.7, h=3.6)
+caption(s, 8.3, 4.9, 4.6, 'All det1 channels (REF): median 3.6 e', size=12)
+keybox(s, 0.6, 5.85, 12.1, 0.75, 'Threshold [e] = (edge - pedestal) x 3/gain  /  [ (Fe55 peak - 40) x linearity x '
+       'gain(430 V)/gain(420 V) / 225 ]', size=14)
 
 s = new_slide('Checking the Ruler, Pad by Pad',
-              'Left: 191 pads with >= 30 found muons and a valid Fe55 peak (9 Sep, 3 mV/fC, 420 V). Muon median / Fe55 '
+              '191 pads with >= 30 found muons and a valid Fe55 peak (9 Sep, 3 mV/fC, 420 V). Muon median / Fe55 '
               'peak 0.101 (IQR 0.092-0.112) at 430 vs 420 V; at equal voltage 0.068-0.079 = 15-18 e for slopes 0.024-'
               '0.040 /V; the 7 Oct chamber medians give 11-15 e. Not corrected: det1 gain change Sep -> Nov, chip and '
-              'cable (~10 % each). Right: REF threshold = edge of the noise spike - pedestal measured 29 Nov, in '
-              'electrons with the Fe55 peak of the pad; one channel with a bad calibration entry dropped.')
-pic(s, FIG + 'pad_scatter.png', 0.4, 1.3, w=5.6, h=4.5)
-pic(s, FIG + 'thr_hist.png', 6.4, 1.3, w=6.5, h=4.5)
-caption(s, 0.5, 5.75, 5.6, 'Measured: pads with more gain give bigger muons and bigger Fe55 peaks', size=12)
-caption(s, 6.5, 5.75, 6.3, 'Measured: VMM threshold of each det1 channel, in electrons', size=12)
-keybox(s, 0.6, 6.1, 12.1, 0.55, 'The muon follows the Fe55 gain map pad by pad (r = 0.65): the ruler works. '
-       'VMM thresholds: 2.6-5.3 electrons.', size=14)
+              'cable (~10 % each).')
+pic(s, FIG + 'pad_scatter.png', 0.4, 1.3, w=5.8, h=4.6)
+side(s, [dict(t='What the plot shows', head=True, size=16),
+         dict(t='One dot per pad: its Fe55 peak and its typical muon, both in ADC'),
+         dict(t='Pads with more gain give bigger Fe55 peaks AND bigger muons'),
+         dict(t='Shuffle the pads and the trend disappears (r 0.65 -> 0.07)'),
+         dict(t='What it tells us', head=True, size=16),
+         dict(t='The Fe55 map converts each pad, not only the chamber average'),
+         dict(t='Muon = 0.10 x Fe55 peak; the muons ran at 430 V (x1.36 gain): 0.10 x 225 / 1.36 = 17 e'),
+         dict(t='The remaining scatter: muon statistics and Sep -> Nov gain changes')], x=6.6, w=6.3, h=4.6)
+keybox(s, 0.6, 6.05, 12.1, 0.6, 'The muon follows the Fe55 gain map pad by pad: the electron ruler works.', size=14)
+
+s = new_slide('What Fe55 Gives as a Calibration',
+              'All numbers in electrons in this deck come from the Fe55 peak of each pad. Fe55 photons give 225 e in one '
+              'point: a self-triggered run sees them ~100 % and has no reference count, so it cannot measure the muon '
+              'efficiency itself. Its use is the scale.')
+for i, (h, b) in enumerate([
+        ('1. Signals in electrons',
+         ['Muon signal / (Fe55 peak / 225) = electrons the muon is worth on its pad.',
+          'Measured 17 e, expected 19 e: the muons are not short of primaries.']),
+        ('2. Thresholds in electrons',
+         ['Each channel\'s threshold in the same unit: 2.6-5.3 e.',
+          'Shows which channels lose most, and how far a muon is from its threshold.']),
+        ('3. Anchors the simulation',
+         ['The model counts electrons; Fe55 fixes its scale (x0.90) without a free fit.',
+          'Its predictions for more primaries, gap or gain become numbers (Parts 2-3), checked on the 7 stand settings.']),
+        ('4. Compares electronics',
+         ['Two read-outs with an Fe55 in the SAME configuration get thresholds in the same unit.',
+          'That is the missing piece for DREAM (next slide).'])]):
+    card(s, 0.6 + i * 3.08, 1.35, 2.95, 3.3, h, b, size=13)
+box(s, 0.6, 4.85, 12.1, 1.15, [
+    [('Does the large Fe55 charge itself say that more primaries help?  ', {'b': True, 'size': 14, 'c': NAVY}),
+     ('Only that the VMM sees everything far above its threshold (Fe55 ~100 %). The efficiency is decided by the muons '
+      'near the threshold, which Fe55 never produces. The calibration tells how many electrons those muons have and '
+      'how many more they need: that is Part 2.', {'size': 13})]], fill=PALENAVY, align=PP_ALIGN.LEFT)
+caption(s, 0.6, 6.15, 12.1, 'Better calibration, next time: one Fe55 run on the stand chamber at the REF settings, same '
+        'day as a muon run; and an Fe55 rate-vs-threshold (or vs mesh) scan, which reads the threshold in electrons '
+        'directly from where the photopeak and escape peak are cut, without the pdo linearity.', size=12)
+
+s = new_slide('What Is Needed to Put DREAM in Electrons',
+              'July DREAM Fe55 on det2: self-trigger configuration P2SelfTrigger.cfg on FEU 3, register 1 0x0904, pulse '
+              'rise 183 ns; muon runs: CosmicTb_P2.cfg on FEU 6/7, register 1 0x081F, rise 159 ns; both 200 fC range. '
+              'Muon / Fe55 there = 0.45-0.73 against 0.10 on the VMM and in the model. The figures of this deck draw a '
+              '"near-zero threshold" at 2.5 % of the median muon as an illustration only.')
+for i, (h, b, have) in enumerate([
+        ('A. DREAM threshold in ADC, per channel',
+         ['Hit-finder threshold = n sigma of each channel\'s pedestal noise.'],
+         [('Have it: pedestals and noise are in the per-FEU hits_root.', {'c': GREEN, 'b': True})]),
+        ('B. DREAM ADC per electron, per pad',
+         ['An Fe55 run on the chamber read with the MUON configuration (CosmicTb_P2.cfg, same FEU, registers and '
+          'shaping).'],
+         [('Missing: the July Fe55 used another configuration and is 5-8x off.', {'c': RED, 'b': True})]),
+        ('C. Or a bridge through the muons',
+         ['Same chamber and pads read by DREAM and by the VMM: median muon in DREAM ADC = 17 e from the VMM scale. '
+          'Assumes both shapers see the same share of the muon pulse.'],
+         [('Possible with existing data, with that assumption.', {'c': NAVY, 'b': True})])]):
+    card(s, 0.6 + i * 4.1, 1.35, 3.95, 3.4, h, b + [have], size=13)
+keybox(s, 0.6, 5.05, 12.1, 0.62, 'DREAM threshold [e] = A / B. Until B exists, no number for DREAM in electrons.')
+caption(s, 0.6, 5.85, 12.1, 'What does not depend on it: the DREAM bench efficiency is measured directly (det1 '
+        '96.3 %, STD-v1), and the VMM numbers of this deck.', size=12)
 
 # ================================================================ part A
 divider('2. What More Primaries Would Do')
@@ -289,7 +376,7 @@ s = new_slide('The Same Thing as a Map',
               'assumed). Lost % under each map = whole cell.')
 pic(s, FIG + 'maps.png', 0.35, 1.3, w=12.6, h=3.4)
 sim_tag(s, y=4.75)
-for i, (h, b) in enumerate([('DREAM', 'Only the core of each pillar: 2.1 %'),
+for i, (h, b) in enumerate([('near-zero threshold', 'Only the core of each pillar: 2.1 %'),
                             ('VMM today', 'A wide ring around each pillar: 8.9 %'),
                             ('x2 primaries', 'The ring shrinks, the core stays: 3.9 %'),
                             ('6 mm gap', 'Core and ring both fade: 3.1 %'),
@@ -360,14 +447,14 @@ side(s, [dict(t='The threshold is set by noise', head=True, size=16),
 keybox(s, 0.6, 6.1, 12.1, 0.62, 'Measured and simulated agree: each electron less of threshold is worth about two points.')
 
 s = new_slide('What Gain Brings Back, and What It Cannot',
-              'Lost muons by class against the threshold in electrons (model). At DREAM\'s threshold 2.2 % remain, '
+              'Lost muons by class against the threshold in electrons (model). At a near-zero threshold 2.2 % remain, '
               'all over a pillar: tracks that give no charge.')
 pic(s, FIG + 'classes_gain.png', 0.3, 1.3, w=8.3, h=4.4)
 side(s, [dict(t='Like more primaries', head=True, size=16),
          dict(t='Blue and orange go first'),
          dict(t='Black falls slowly'),
          dict(t='The floor', head=True, size=16),
-         dict(t='At DREAM\'s threshold 2.2 % are still lost: their charge all landed on a pillar'),
+         dict(t='At a near-zero threshold 2.2 % are still lost: their charge all landed on a pillar'),
          dict(t='No threshold, gain or electronics can see them'),
          dict(t='Only the board (pillars) or the gap moves this floor', b=True)], h=4.6)
 sim_tag(s, y=5.75)
@@ -413,7 +500,7 @@ table(s, 0.6, 1.35, 12.1, [3.2, 5.6, 3.3], [
     ['Muon per pad', 'stand runs 268-388, 430/730 V, measured pedestals, largest pad near the track', 'median of ~100 / pad'],
     ['420 -> 430 V', 'gain slope 0.024-0.040 per V (det1 July, det2 Fe55, det2 Nov)', 'x0.91-1.07'],
     ['Not corrected', 'det1 gain change Sep -> Nov; different VMM chips and cable on the two benches', '~10 % each'],
-    ['Result', 'muon 17 e (11-18), model 18.8 e; VMM thresholds 2.6-5.3 e; DREAM 0.4 e', ''],
+    ['Result', 'muon 17 e (11-18), model 18.8 e; VMM thresholds 2.6-5.3 e (DREAM: not calibrated)', ''],
 ], size=12, row_h=0.52)
 keybox(s, 0.6, 6.0, 12.1, 0.6, 'The July DREAM Fe55 cannot be used this way: its muon/Fe55 ratio is 5-8x too high '
        '(other configuration and FEU).', size=13)
