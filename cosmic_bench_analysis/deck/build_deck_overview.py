@@ -464,6 +464,40 @@ table(s, 7.45, 1.35, 5.35, [1.45, 1.3, 1.3, 1.3], rows, size=12, row_h=0.72)
 keybox(s, 0.6, 5.95, 12.15, 0.55,
        'Two methods agree on every chamber. det5 had twice the water, and its gap is 1.6-2x the 4 mm design.', size=14)
 
+s = new_slide('Real Pulses: A Thicker Drift Gap',
+              'Stage-43 waveforms of the long runs, leading pad of each event, within 4 mm of the track, 200-3000 ADC, not '
+              'saturated. Pads classed by the stage-49 drift gap relative to the chamber median, keeping only pads with '
+              '|ln G| < 0.2 (same gain). Left: 4 single pulses per class near the class median amplitude. Right: mean of '
+              'all pulses, each divided by its amplitude. Medians per class (det2 thin / nominal / ridge): amplitude '
+              '924 / 1107 / 1402 ADC, 20 % time 266 / 270 / 292 ns, rise 157 / 158 / 168 ns, FWHM 289 / 292 / 301 ns. '
+              'det5 (corner / median / thicker): 381 / 418 / 463 ADC, 292 / 299 / 309 ns, 178 / 182 / 187 ns, 313 / 318 / 324 ns. '
+              'Script: cosmic_bench_analysis/deck/make_figs_pulses.py.')
+pic(s, FIG + 'pulses_gap.png', 0.4, 1.25, w=7.7, h=4.67)
+card(s, 8.3, 1.35, 4.45, 2.05, 'More gap, more charge', [
+    'Same gain: amplitude grows with the gap (more primary electrons)',
+    'det2 ridge x1.59: 1400 vs 1100 ADC'], fill=PALENAVY, head_color=NAVY, size=13)
+card(s, 8.3, 3.55, 4.45, 2.05, 'More gap, later and longer', [
+    'det2 ridge: +22 ns at 20 %, +10 ns rise, +9 ns FWHM',
+    'det5 +-6 %: the same trend, 17 ns from corner to thick'], fill=PALERED, head_color=RED, size=13)
+keybox(s, 0.6, 6.0, 12.15, 0.5,
+       'The drift gap moves the arrival and stretches the leading edge: this is what the timing maps of det2 and det5 see.', size=14)
+
+s = new_slide('Real Pulses: Higher Gain at the Same Drift Gap',
+              'Same selection; pads within 3 % of the median drift gap, split into the lowest and highest 20 % of ln G (stage 49, '
+              'gain corrected for the primary charge). Medians low / high gain: det1 rise 163 / 157 ns, FWHM 296 / 290 ns, 20 % '
+              'time 268 / 263 ns (d ln G 0.72); det2 160 / 157, 295 / 291, 272 / 271 (d ln G 0.70); det5 180 / 183, 316 / 319, '
+              '295 / 302 (d ln G 0.34). Tighter gap cut (2 %) gives the same: det1 -6 ns rise and FWHM, det5 rise +2, FWHM 0, '
+              'arrival +8 ns (a delay, not a shape change; position-dependent delays: CLAUDE.md section 7).')
+pic(s, FIG + 'pulses_gain.png', 0.4, 1.25, w=9.5, h=4.68)
+card(s, 10.05, 1.35, 2.7, 1.45, 'det1', ['narrower: -6 ns rise and FWHM: thinner amp. gap'],
+     fill=PALENAVY, head_color=DETC['det1'], size=12)
+card(s, 10.05, 2.9, 2.7, 1.45, 'det2', ['-3 to -4 ns, half of det1: at most half is amp. gap'],
+     fill=PALERED, head_color=RED, size=12)
+card(s, 10.05, 4.45, 2.7, 1.45, 'det5', ['no change in shape: not amp. gap'],
+     fill=PALEGREEN, head_color=GREEN, size=12)
+keybox(s, 0.6, 6.0, 12.15, 0.5,
+       'Gain changes the amplitude on all three; only on det1 does it also make the pulse shorter (faster ions).', size=14)
+
 s = new_slide('Is the Gain Map an Amplification-Gap Map?',
               'Where the amplification gap is thinner the gain is higher and the ions cross faster, so the pulse gets '
               'shorter: S (stage 49) should fall by 33-43 ns per e-fold of gain if all of the gain map were gap '
