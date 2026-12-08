@@ -446,14 +446,68 @@ table(s, 0.6, 1.35, 12.15, [3.6, 2.85, 2.85, 2.85], rows, size=14, row_h=0.52)
 keybox(s, 0.6, 5.75, 12.15, 0.7,
        'Time spread scales with the drift time (0.14-0.17 x T_d) on all three: the gap sets the time resolution.', size=14)
 
+# ================================================================ part 6: gas and amplification gap
+divider('6. Gas and Amplification Gap, Chamber by Chamber')
+
+s = new_slide('Water in the Gas: Each Chamber Saw Its Own',
+              'Pad-pair drift time (stage 50) at every drift-scan point, plotted as 2D / kappa with kappa = 0.76 '
+              '(wet-gas diffusion), fitted with the Magboltz Ar/iC4H10 95/5 + water family (gas_studies/water_scan), water '
+              'and gap free. Zones: det2 nominal-gap pads; det1 and det5 all pads. Second method: the median peak time vs '
+              'field of the same scan (stage 57 part C for det1, stage 58 for det5, stage 44/50 closure for det2).')
+pic(s, FIG + 'gas_fits.png', 0.4, 1.3, w=6.9, h=4.5)
+rows = [['', 'det1 (19 Jul)', 'det2 (24 Nov)', 'det5 (8 Sep)'],
+        ['Water, pad pairs', '0.80 %\n(0.65-0.90)', '0.60 %\n(0.55-0.70)', '1.15 %\n(0.75-1.8)'],
+        ['Water, peak times', '0.72 %\n(0.55-0.75)', '0.69-0.73 %', '1.5 %\n(1.2-1.85)'],
+        ['Drift gap', '4.2 mm\n(4.0-4.4)', '4.4 mm nominal\n(4.1-4.7)', '6.5-8 mm'],
+        ['Dry gas', 'excluded', 'excluded', 'excluded']]
+table(s, 7.45, 1.35, 5.35, [1.45, 1.3, 1.3, 1.3], rows, size=12, row_h=0.72)
+keybox(s, 0.6, 5.95, 12.15, 0.55,
+       'Two methods agree on every chamber. det5 had twice the water, and its gap is 1.6-2x the 4 mm design.', size=14)
+
+s = new_slide('Is the Gain Map an Amplification-Gap Map?',
+              'Where the amplification gap is thinner the gain is higher and the ions cross faster, so the pulse gets '
+              'shorter: S (stage 49) should fall by 33-43 ns per e-fold of gain if all of the gain map were gap '
+              '(stage 54 on det2: ion transit 125 ns, 1 e-fold = 34.5 um). Measured slopes: 24 regions; det1 '
+              '-36 +- 5 on 48 regions, -41 within connectors; det5 +18 within connectors. det1 is a July run: '
+              'det2 in July had a longer ion transit (190 ns), which would make the prediction larger and det1 share 0.5-0.8.')
+pic(s, FIG + 'ampgap_test.png', 0.4, 1.3, w=6.4, h=4.5)
+card(s, 7.1, 1.35, 5.65, 1.4, 'det1: yes, mostly', [
+    '-42 +- 7 ns per e-fold: the full prediction. Share 0.5-1: amplification gap rms ~7-13 um'],
+    fill=PALENAVY, head_color=DETC['det1'], size=13)
+card(s, 7.1, 2.9, 5.65, 1.4, 'det2: at most half', [
+    '-16 +- 5 ns: share 0.4-0.5, gap rms ~6 um (5-8): the rest of the gain map is something else'],
+    fill=PALERED, head_color=RED, size=13)
+card(s, 7.1, 4.45, 5.65, 1.4, 'det5: no', [
+    '-3 +- 8 ns: share < 0.5 (2 sigma), best 0. The gain varies (ln G spread 0.21) without the gap'],
+    fill=PALEGREEN, head_color=GREEN, size=13)
+keybox(s, 0.6, 5.95, 12.15, 0.55,
+       'Three chambers, three answers: the gain map is a different mix of amplification gap and something else on each.', size=14)
+
+s = new_slide('What We Can Say About Each Chamber',
+              'Sources: STD-v1 re-run (7 Dec), DEFORM_det1_det5_20261208.md (stages 43-50 on det1/det5), det2 audit '
+              '(AUDIT_det2_deformation_20261127.md), stages 54, 57, 58. Efficiencies before the noisy/bench pad decision.')
+rows = [['', 'det1 (Saclay bulk)', 'det2 (Saclay bulk)', 'det5 (CERN bulk)'],
+        ['Efficiency (bench)', '96.3 %', '95.9 %', '96.6 %'],
+        ['Drift gap', 'flat, ~4.2 mm', 'bent: 3.3 / 4.0 / 6-7 mm ridge', '6.5-8 mm, thin corner (0.72-0.85)'],
+        ['Which surface moves', '-', 'board (mesh) side', 'board (mesh) side'],
+        ['Gas on the day', '0.7-0.8 % water', '0.6 % water', '1.2-1.5 % water'],
+        ['Drift time / time spread', '109-116 / 18-20 ns', '118 / 21-24 ns', '170-205 / 29-32 ns'],
+        ['Gain map', '2x gradient, mostly amplification gap', 'half amplification gap (~6 um)', 'not amplification gap'],
+        ['Timing map shows', 'the gain (ion tail)', 'the drift gap', 'the drift gap'],
+        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain']]
+table(s, 0.6, 1.35, 12.15, [2.85, 3.1, 3.1, 3.1], rows, size=13, row_h=0.5)
+keybox(s, 0.6, 6.0, 12.15, 0.5, 'Same efficiency, three different chambers underneath.', size=14)
+
 # ================================================================ summary
 s = new_slide('Summary and Next Steps',
               'Documents: RERUN_STD_V1_20261207.md, DEFORM_det1_det5_20261208.md, HANDOFF_det2_deformation_20261127.md.')
 card(s, 0.6, 1.35, 5.95, 3.4, 'Where we are', [
     'One pipeline and one set of definitions for all five chambers',
     'det1, det2, det5: 96 % on the bench, full scans, maps',
-    'det1 flat gap, det2 bent, det5 thin corner',
-    'Time resolution follows the drift time'], size=16)
+    'det1 flat gap, det2 bent, det5 thick with a thin corner',
+    'Water 0.6-0.8 % (det1, det2), 1.2-1.5 % (det5)',
+    'Gain map = amplification gap only on det1',
+    'Time resolution follows the drift time'], size=15)
 card(s, 6.8, 1.35, 5.95, 3.4, 'Next', [
     'det4 bench run this week, det3 after: same chain',
     'Drift scans with a clean zero-field point',
