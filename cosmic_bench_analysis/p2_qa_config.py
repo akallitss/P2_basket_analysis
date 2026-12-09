@@ -421,6 +421,21 @@ _DET5_0908 = dict(
                       ((6, 240), (6, 242)), ((7, 280), (7, 282))))
 
 
+# det4 on the P1 plane, 12-8-26 series (FEU 6/7, det2 cabling minus c2/c7).
+# P1-bench channels from _bench_dream/README (verdict bench, 7 Dec): dead/noisy
+# FEU 6 217-227 odd, 248/252/254, 321, 384-446 even, 510; FEU 7 254, 281, 385,
+# 510; shorted pairs 6:209/211 and 6:236/238. Weak-but-live 6:452/456, 7:261 kept.
+_DET4_1208_RUN = 'p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26'
+_DET4_1208 = dict(
+    det_name='P2_4', det_tag='det4', spark_channel='1:0',   # P2_4 mesh = CAEN 1 ch 0
+    dead_connectors=(1, 2, 7, 10), plane_z=246.0, min_amp=0.0,
+    dead_channels=(tuple((6, c) for c in range(217, 228, 2)) + ((6, 248), (6, 252), (6, 254), (6, 321))
+                   + tuple((6, c) for c in range(384, 447, 2)) + ((6, 510),)
+                   + ((7, 254), (7, 281), (7, 385), (7, 510))),
+    shorted_channels=(((6, 209), (6, 211)), ((6, 236), (6, 238))),
+    **_STD_V1)
+
+
 # --------------------------------------------------------------------------- #
 # Registry
 # --------------------------------------------------------------------------- #
@@ -965,6 +980,23 @@ RUNS = {
         spark_channel='1:0',        # P2_4 mesh = CAEN card 1 ch 0
         dead_connectors=(1, 10),
         min_amp=0.0),     # reprocessed w/ real pedestals (thr ~28 ADC)
+
+    # det4 (P2_4) on the P1 plane in det2's place, same cabling as det2 minus
+    # connectors 2 and 7 (unplugged: high current). Series 12-8-26 at mesh 430 /
+    # drift 730: alignment 30 min, mesh scan 420->340 (10 V, drift in tandem),
+    # drift scan 430->1000 (25 V), 24 h long run (started 12-09 03:43). Session
+    # pedestal 12-08 10:14 (200 V) -> min_amp 0; mapping from run_config.json.
+    # Defects: only the P1-bench channels of _bench_dream (verdict 'bench', dead
+    # or shorted on >= 2 chambers); the det4 chamber list comes from a census of
+    # det4_long3 once the run is complete. plane_z starts at det2's fitted 246.
+    'det4_initial3': _Config('det4_initial3', run=_DET4_1208_RUN,
+                             sub_run='alignment_det4_430_730', **_DET4_1208),
+    'det4_meshscan3': _Config('det4_meshscan3', run=_DET4_1208_RUN,
+                              sub_run='mesh_scan', **_DET4_1208),
+    'det4_driftscan3': _Config('det4_driftscan3', run=_DET4_1208_RUN,
+                               sub_run='drift_scan', **_DET4_1208),
+    'det4_long3': _Config('det4_long3', run=_DET4_1208_RUN,
+                          sub_run='long_run_det4_430_730', **_DET4_1208),
 
     # Fe55 mesh-HV scan of the SPS-telescope detectors on the banco bench
     # (7-18-26, banco_daplxa:/local/home/banco/P2_data/Fe55/runs/run_1):

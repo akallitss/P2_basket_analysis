@@ -97,7 +97,8 @@ def main():
                                              theta=('theta', 'mean'),
                                              miss=('within', lambda s: 1 - s.mean())).reset_index()
     t = t[t.n >= 50].copy()
-    t['err'] = np.sqrt(t.nohit * (1 - t.nohit) / t.n)
+    # floor at 1/n: a bin with 0 no-hits (short runs) would get err 0 -> inf residual in the fit
+    t['err'] = np.sqrt(np.clip(t.nohit * (1 - t.nohit), 1.0 / t.n, None) / t.n)
     t['tb'] = t['tb'].astype(str)
 
     def model(theta_deg, r, b):
