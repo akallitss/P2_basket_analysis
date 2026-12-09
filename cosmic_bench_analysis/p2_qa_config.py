@@ -422,17 +422,17 @@ _DET5_0908 = dict(
 
 
 # det4 on the P1 plane, 12-8-26 series (FEU 6/7, det2 cabling minus c2/c7).
-# P1-bench channels from _bench_dream/README (verdict bench, 7 Dec): dead/noisy
-# FEU 6 217-227 odd, 248/252/254, 321, 384-446 even, 510; FEU 7 254, 281, 385,
-# 510; shorted pairs 6:209/211 and 6:236/238. Weak-but-live 6:452/456, 7:261 kept.
+# Defects from the std_census of det4_long3 (first 10 h, 12-09): ONE dead-noisy
+# pad (FEU 6 ch 153), no shorts, no flipped halves; weak-but-live 6:248/452/456,
+# 7:261 kept. The P1 "bench" channels of _bench_dream (FEU 6 217-227, 384-446
+# even, ...; dead on det2 AND det5) all respond normally on det4 (45/46 'ok'),
+# so they were chamber-side, not bench: do not mask them here. Census plane z
+# 244 (det2 fitted 246; 03 z-scan 242-243).
 _DET4_1208_RUN = 'p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26'
 _DET4_1208 = dict(
     det_name='P2_4', det_tag='det4', spark_channel='1:0',   # P2_4 mesh = CAEN 1 ch 0
-    dead_connectors=(1, 2, 7, 10), plane_z=246.0, min_amp=0.0,
-    dead_channels=(tuple((6, c) for c in range(217, 228, 2)) + ((6, 248), (6, 252), (6, 254), (6, 321))
-                   + tuple((6, c) for c in range(384, 447, 2)) + ((6, 510),)
-                   + ((7, 254), (7, 281), (7, 385), (7, 510))),
-    shorted_channels=(((6, 209), (6, 211)), ((6, 236), (6, 238))),
+    dead_connectors=(1, 2, 7, 10), plane_z=244.0, min_amp=0.0,
+    dead_channels=((6, 153),),
     **_STD_V1)
 
 
@@ -986,9 +986,7 @@ RUNS = {
     # drift 730: alignment 30 min, mesh scan 420->340 (10 V, drift in tandem),
     # drift scan 430->1000 (25 V), 24 h long run (started 12-09 03:43). Session
     # pedestal 12-08 10:14 (200 V) -> min_amp 0; mapping from run_config.json.
-    # Defects: only the P1-bench channels of _bench_dream (verdict 'bench', dead
-    # or shorted on >= 2 chambers); the det4 chamber list comes from a census of
-    # det4_long3 once the run is complete. plane_z starts at det2's fitted 246.
+    # Defects and plane z: std_census of det4_long3 (see _DET4_1208).
     'det4_initial3': _Config('det4_initial3', run=_DET4_1208_RUN,
                              sub_run='alignment_det4_430_730', **_DET4_1208),
     'det4_meshscan3': _Config('det4_meshscan3', run=_DET4_1208_RUN,
