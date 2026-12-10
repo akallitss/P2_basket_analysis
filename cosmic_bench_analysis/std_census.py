@@ -14,6 +14,10 @@ p2_qa_config.py:
                   dead_low_rate  fires at < 30 % of the median and does not respond to tracks (dead pin row)
                   dead_noisy     fires, but ~never when a track crosses it (noise, drags centroids)
                   weak           responds to tracks, at < 50 % of the median own-pad response (gain defect)
+                  pillar         weak overall, but responds normally away from a BIG insulation pillar that sits on the
+                                 pad (mask Gerber, the same 5 positions on every board): a design feature, kept in the
+                                 denominator, not a defect and not attributed to bench or chamber (pads 327/631/635/954
+                                 on the Saclay and CERN masks; 10 Dec 2026)
                   hot            > 5 x the median rate while responding normally
                   shorted        member of a shorted group (see pairs)
                   unwired        connector half not in run_config (not read out)
@@ -255,6 +259,11 @@ def main():
     ap.add_argument('--low-rate', type=float, default=0.30, help='dead_low_rate: rate < this x local median')
     ap.add_argument('--dead-resp', type=float, default=0.10, help='dead: own-pad response < this')
     ap.add_argument('--weak', type=float, default=0.50, help='weak: response < this x median response')
+    ap.add_argument('--pillar-guard', type=float, default=1.0,
+                    help='big-pillar test: tracks at > r_pillar + this from the pillar centre count as away [mm]')
+    ap.add_argument('--pillar-margin', type=float, default=1.0,
+                    help='big-pillar test: tile margin for the away-from-pillar tracks [mm] (the 2 mm core is '
+                         'mostly covered by the 6 mm pillar)')
     ap.add_argument('--hot', type=float, default=5.0, help='hot: rate > this x local AND global median')
     ap.add_argument('--short-cofire', type=float, default=0.80)
     ap.add_argument('--short-ratio1', type=float, default=0.60, help='fraction of co-fires at ratio 1 +- 15 %%')
@@ -348,6 +357,29 @@ def main():
     P['off_rate'] = P['n_off'] / max(len(ep), 1)
     P['amp_med_off'] = he[far].groupby('cid')['amplitude'].median().reindex(P.index)
 
+    # ---- big insulation pillars: response of the pad AWAY from the pillar ---- #
+    # A big pillar (r ~3 mm, mask Gerber, same board frame as the pad map) sitting on a pad makes it look weak
+    # on every chamber. The data decide: own-pad response on tracks that cross the pad (tile margin
+    # --pillar-margin) at > r + --pillar-guard from the pillar centre.
+    P['pillar_r'] = np.nan
+    P['n_away_pillar'] = 0
+    P['resp_away_pillar'] = np.nan
+    pil = pmap.load_pillars(cfg.MASK_GBR_PATH)
+    big = pil[pil['big']] if len(pil) else pil
+    if len(big) and status == 'ok':
+        on = core_pad(big['x'].to_numpy(float), big['y'].to_numpy(float), pad, tree, 0.0)
+        cid_pm = pd.Series(core_pad(ep['px'].to_numpy(), ep['py'].to_numpy(), pad, tree, a.pillar_margin),
+                           index=ep.index)
+        hit_ev = hits.groupby('cid')['eventId'].agg(set)
+        for (bx, by, br), c in zip(big[['x', 'y', 'r']].to_numpy(float), on):
+            if c < 0 or c not in P.index:
+                continue
+            e = ep[(cid_pm == c).to_numpy()]
+            away = e[np.hypot(e['px'] - bx, e['py'] - by) > br + a.pillar_guard]
+            fired = away['eventId'].isin(hit_ev.get(c, set()))
+            P.loc[c, ['pillar_r', 'n_away_pillar', 'resp_away_pillar']] = (
+                br, len(away), float(fired.mean()) if len(away) else np.nan)
+
     live = P[P['wired'] & (P['n_hits'] > 0)]
     med_rate = float(live['n_hits'].median()) if len(live) else 0.0
     P['rate_rel_global'] = P['n_hits'] / max(med_rate, 1)
@@ -381,6 +413,10 @@ def main():
     cls[((P['rate_rel'] > a.hot) & (P['rate_rel_global'] > a.hot)).to_numpy()] = 'hot'
     weak = has & (P['resp'] < a.weak * med_resp) & (P['resp'] >= a.dead_resp)
     cls[weak.to_numpy()] = 'weak'
+    # weak only because of a big pillar on the pad: design feature, not a defect
+    pil_ok = weak & P['pillar_r'].notna() & (P['n_away_pillar'] >= a.min_rays) & \
+        (P['resp_away_pillar'] >= a.weak * med_resp)
+    cls[pil_ok.to_numpy()] = 'pillar'
     dead_resp = has & (P['resp'] < a.dead_resp)
     cls[(dead_resp & (P['rate_rel'] >= a.low_rate)).to_numpy()] = 'dead_noisy'
     # low rate counts as dead only if the tracks do not contradict it (no tracks, or no/weak response)
@@ -420,6 +456,7 @@ def main():
              for r in best.itertuples() if r.verdict.startswith('moved_')]
     hot = P[P['class'] == 'hot']
     weakp = P[P['class'] == 'weak']
+    pilp = P[P['pillar_r'].notna()]
     prop = dict(
         run_key=cfg.KEY, det=cfg.DET_TAG, status=status, made=time.strftime('%Y-%m-%d %H:%M'), stage='std_census',
         dead_connectors=sorted(dead_conn),
@@ -430,6 +467,10 @@ def main():
         noisy_pads=[int(c) for c in hot.index],
         weak_pads_kept=[dict(channel_id=int(c), feu=int(r.feu), channel=int(r.channel),
                              resp=round(float(r.resp), 3)) for c, r in weakp.iterrows()],
+        big_pillar_pads=[dict(channel_id=int(c), feu=int(r.feu), channel=int(r.channel), cls=r['class'],
+                              resp=None if pd.isna(r.resp) else round(float(r.resp), 3),
+                              resp_away=None if pd.isna(r.resp_away_pillar) else round(float(r.resp_away_pillar), 3),
+                              n_away=int(r.n_away_pillar)) for c, r in pilp.iterrows()],
         counts={k: int(v) for k, v in P['class'].value_counts().items()},
         thresholds={k: v for k, v in vars(a).items() if k not in ('run_key', 'out_name')},
         medians=dict(rate=med_rate, resp=med_resp, off_rate=med_off),
@@ -484,6 +525,8 @@ def compare(cfg, prop):
     L.append(f'moved halves    : {prop["cabling_moved"] or "none"}')
     L.append(f'hot pads        : census {prop["noisy_pads"]}   config noisy {list(cfg.NOISY_PADS)}')
     L.append(f'weak pads kept  : {[(w["feu"], w["channel"], w["resp"]) for w in prop["weak_pads_kept"]]}')
+    L.append(f'big-pillar pads : {[(w["channel_id"], w["cls"], w["resp"], w["resp_away"], w["n_away"]) for w in prop["big_pillar_pads"]]}'
+             '  (pad, class, response, response away from the pillar, tracks away)')
     L.append(f'classes         : {prop["counts"]}')
     al = prop['alignment']
     L.append(f'alignment       : z {al["plane_z"]:.0f} (config {al["plane_z_configured"]:.0f}), '
@@ -491,7 +534,7 @@ def compare(cfg, prop):
     return L
 
 
-COLORS = {'ok': '#4c9a5b', 'ok_no_tracks': '#a7c9ad', 'weak': '#e3b23c', 'hot': '#d35400',
+COLORS = {'ok': '#4c9a5b', 'ok_no_tracks': '#a7c9ad', 'weak': '#e3b23c', 'pillar': '#7fb3d5', 'hot': '#d35400',
           'dead_noisy': '#8e44ad', 'dead_low_rate': '#555555', 'silent': '#111111',
           'shorted': '#2e86de', 'unwired': '#e6e6e6'}
 
