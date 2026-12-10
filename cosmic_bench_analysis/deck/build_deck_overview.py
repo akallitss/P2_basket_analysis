@@ -224,7 +224,7 @@ CH = [
     ('det2', '95.9 %', 'long run, both scans, waveforms', 'Gap 3.3 / 4.0 / 6-7 mm: the reference study'),
     ('det3', '88.8 %', 'drift scan only (dying chamber)', 'No long run: not a performance number'),
     ('det4', '98.7 %', '24 h long run, both scans, waveforms', 'Gap ~5.5 mm, thin zone; flat over 24 h'),
-    ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6-8 mm absolute'),
+    ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6.0-6.75 mm, frame not bow'),
 ]
 for i, (d, e, have, msg) in enumerate(CH):
     x = 0.6 + i * 2.48
@@ -362,14 +362,40 @@ side(s, [dict(t='Reading', head=True, size=16),
          dict(t='det4 new run: 98.7 %, flat over 24 h; the July 92.8 % was charging up'),
          dict(t='Stage 12 passes 7/7 on every far-plane run and on det4')], x=8.55, y=1.4, w=4.2, h=4.6)
 
-s = new_slide('Efficiency vs Mesh and Drift Voltage',
+s = new_slide('Efficiency vs Mesh Voltage and Drift Field',
               'eff_reco per scan point, about 2-3k tracks per point (+-0.5 pt), no accidental subtraction (subtract ~1 %). '
-              'det5 field axis uses a 6.4 mm gap (stage 58: 6.0-6.75 mm). det2 = 24 Nov; det1 = 19 Jul; det3 = 16 Jul; det5 = 8 Sep; '
+              'Drift field = (V_drift - V_mesh) / the chamber\'s MEASURED gap: det1 4.2 mm (stage 50), det2 4.4 mm (nominal '
+              'zone, stage 50), det4 5.6 mm (stage 50), det5 6.4 mm (stage 58: 6.0-6.75); det3 4 mm design (not measured). '
+              'The stage-16 scan reports and the 9 Dec version used 4 mm for every chamber, i.e. V/cm 40 % too high for '
+              'det4 and 60 % for det5. det2 = 24 Nov; det1 = 19 Jul; det3 = 16 Jul; det5 = 8 Sep; '
               'det4 = 8-9 Dec (mesh scan with the drift 300 V above the mesh; drift scan at mesh 430 V from the zero-field point, '
               '38 %, which is off the axis).')
 pic(s, FIG + 'scans.png', 0.5, 1.3, w=12.3, h=4.4)
 keybox(s, 0.6, 5.85, 12.15, 0.65,
-       'Drift plateaus at 96-97 % from ~400 V/cm; det4 at 97-99 % already from 60 V/cm; det5 still rising at 420 V mesh.', size=14)
+       'Drift plateaus at 96-97 % from ~500-600 V/cm; det4 at 97-99 % already from 45 V/cm; det5 still rising at 420 V mesh.', size=14)
+
+s = new_slide('det4 at Low Drift Field: Why 97 % at 45 V/cm',
+              'Stage-16 tables of the two drift scans at mesh 430 V (det2 24 Nov, det4 8 Dec), fields with the measured gaps '
+              '(det2 4.4, det4 5.6 mm). Left: median hit amplitude divided by its value at dV 300-500 V. det2 numbers at '
+              '57 / 114 / 170 V/cm: 0.53 / 0.75 / 0.78 of the plateau, 68 / 81 / 87 %; det4 at 45 / 89 / 134 V/cm: 0.65 / '
+              '0.96 / 0.98, 97 / 98 / 99 %. det2 low-field loss = charge captured around the small pillars of its 3.0 mm '
+              'lattice, dead area ~ 1/E below ~500 V/cm, not attachment and not a gain transient (stage 55). det4 lattice '
+              'search (stage 41, det4_long3): 164 vertical no-hit tracks of 30,339 (0.54 %), no peak above the 4.6 sigma '
+              'noise ceiling; det2 had 5 % and a 10 sigma 3.0 mm lattice. This does not exclude det4 pillars, only a det2-size shadow.')
+pic(s, FIG + 'lowfield_det2_det4.png', 0.4, 1.25, w=8.1, h=2.92)
+card(s, 0.6, 4.3, 3.9, 1.55, 'Measured', [
+    'det4 keeps 96 % of its charge at 90 V/cm; det2 75 % at 114 V/cm and needs ~800 V/cm'], size=12)
+card(s, 4.65, 4.3, 3.9, 1.55, 'More margin', [
+    'det4 signal 1.2x det2 (thicker gap): a partial loss rarely drops a muon below threshold'], size=12)
+card(s, 8.7, 1.3, 4.05, 2.85, 'The gas flow?', [
+    'Flow does not change the field (E = dV / gap)',
+    'It changes the gas: det4 is the driest (0.35 % water vs 0.6 %), its low-field drift is faster',
+    'But det2 loss is pillar capture, not attachment: drier gas alone does not explain it'],
+    fill=PALEAMBER, head_color=AMBER, size=12)
+card(s, 8.7, 4.3, 4.05, 1.55, 'Pillars', [
+    'No pillar shadow on det4 (0.5 % misses vs 5 % on det2): its pillars capture far less'], size=12)
+keybox(s, 0.6, 6.05, 12.15, 0.55,
+       'det4 loses less charge at its pillars and has more signal. Test: lattice search on its zero-field point, microscope.', size=13)
 
 # ================================================================ part 4: surfaces
 divider('4. Efficiency and Timing Surfaces')
@@ -423,6 +449,52 @@ card(s, 6.8, 3.85, 5.95, 1.85, 'Low pads under the big pillars: design', [
     'Same on every board: kept in the denominator, not a defect'], size=13)
 keybox(s, 0.6, 5.9, 12.15, 0.6, 'Only open choice: the det1 noisy pads (+0.6 pt). The big-pillar loss (0.2 pt) is the design and stays in.', size=14)
 
+# ================================================================ read-out defects and crosstalk (added 10 Dec)
+XTNOTE = ('Pad classes: std_census of the run (data only, no hand list). Attribution: std_bench_channels over 17 runs '
+          '(_bench_dream/README.md, 10 Dec): bench = the same FEU channel is bad on >= 2 chambers; chamber = the same pad '
+          'is bad through two FEU channels; open = seen on one chamber only. Crosstalk: stage 26 on the decoded '
+          'waveforms (first 6 files, ~500 source pulses): neighbour value at the source-peak sample / source peak, for '
+          'electronics neighbours of the same FEU whose pads are > 30 mm from the track (no real charge there).')
+s = new_slide('Crosstalk, Dead and Shorted Pads: All Chambers', XTNOTE + ' det3: 2 h initial run, 748 of its 768 pads '
+              'see no track, so its dead/short census is not meaningful.')
+rows = [['', 'det1', 'det2', 'det3', 'det4', 'det5'],
+        ['Run', 'long5 (19 Jul)', 'long_repos (25 Nov)', 'initial1 (16 Jul)', 'long3 (9 Dec)', 'long1 (9 Sep)'],
+        ['Crosstalk ch +-1, +-2', '0.82 %', '0.85 %', '0.80 %', '0.85 %', '0.80 %'],
+        ['Crosstalk ch +-3 / far', '0.12 / -0.09 %', '0.15 / -0.06 %', '0.10 / -0.07 %', '0.16 / -0.07 %', '0.09 / 0.00 %'],
+        ['Dead pads', '1 (bench)\n+ connector 2', '45: 41 bench,\n2 both, 2 open', 'n/a', '1 (bench)', '50: 43 bench,\n7 open'],
+        ['Shorted groups (pads)', '2 (4): chamber', '8 (21): 2 chamber,\n2 bench, 4 open', 'n/a', 'none', '8 (16): 2 bench,\n6 open'],
+        ['Hot / noisy pads', '7: 3 bench, 4 open', '-', '1 (bench)', '-', '-'],
+        ['Big-pillar pads (design)', '4', '3', '-', '4', '4']]
+table(s, 0.6, 1.3, 12.15, [2.55, 1.92, 1.92, 1.92, 1.92, 1.92], rows, size=12, row_h=0.56)
+keybox(s, 0.6, 5.95, 12.15, 0.6,
+       'Crosstalk is 0.8-0.85 % to ch +-1/+-2 on every chamber: the DREAM read-out, not the chambers. det4 is clean; '
+       'most det2/det5 dead pads are bench channels.', size=13)
+
+for d, ttl, run, kb in [
+        ('det1', 'det1: Two Chamber Shorts, One Connector Silent', 'det1_long5 19 Jul, 415/615 V. Connector 2 gives no '
+         'signal in this run (census dead connector; outside the live area anyway). Shorted pairs 7:75/7:77 and '
+         '7:320/7:322 = pads 754/756 and 1021/1023, also seen through FEU 4 (4:203/205, 4:448/450): chamber.',
+         'Shorts: 2 pairs, chamber (the same pads short through two FEU channels). Crosstalk 0.82 %.'),
+        ('det2', 'det2: Most Dead Pads Are the Bench', 'det2_long_repos 25 Nov, 430/730 V. Bench: FEU 6 DREAM connectors 4 '
+         'and 7 (even pin row), bad on det2 and det5 since 8 Sep, healthy on det4 on 8 Dec. Chamber shorts: pads 140-143 '
+         '(4-pad group, also through FEU 6 ch 304-307) and 332/334 (also ch 497/499). Open: 4 groups on FEU 7 '
+         '(271-273, 338-340, 351-352, 353-355), seen on det2 only.',
+         'Chamber: 2 short groups (6 pads). Bench: 41 dead + 2 short pairs + the c9-top half. 4 groups still open.'),
+        ('det3', 'det3: Too Few Tracks to Judge the Pads', 'det3_initial1 16 Jul, 420/820 V, 2 h, the chamber lost 12 points '
+         'while running. Only 20 of 768 wired pads have tracks through them; crosstalk needs no tracks on the neighbours.',
+         'Crosstalk 0.80 %, like every chamber. Dead and shorted pads need a long run of det3.'),
+        ('det4', 'det4: Clean Read-out', 'det4_long3 9-10 Dec, 430/730 V, connectors 3-6, 8, 9 (P1, det2\'s place and '
+         'cables). The only dead channel, FEU 6 ch 153, is also bad on det5 through the same channel: bench. The FEU 6 '
+         'connector 4 and 7 channels that are dead on det2/det5 respond normally on det4.',
+         'No chamber defect: 1 bench channel, no shorts. Crosstalk 0.85 %, the same as det2 on the same cables.'),
+        ('det5', 'det5: Bench Channels and Open Pairs', 'det5_long1 9 Sep, 420/820 V. Bench: the same FEU 6 connector 4/7 '
+         'channels as det2, and the c8-top half read flipped (FEU 7 conn 8). Open: 6 shorted pairs (151/153, 167/169, '
+         '176/178, 193/195, 240/242 on FEU 6; 280/282 on FEU 7) and 7 dead pads, seen on det5 only.',
+         'Bench: 43 dead + 2 short pairs + the c8-top half. Open: 6 pairs and 7 pads (need a second read-out path).')]:
+    s = new_slide(ttl, XTNOTE + ' ' + run, backup=False)
+    pic(s, FIG + f'xtalk_{d}.png', 0.5, 1.2, w=12.3, h=4.88)
+    keybox(s, 0.6, 6.15, 12.15, 0.5, kb, size=14)
+
 # ================================================================ part 5: maps
 divider('5. Drift Gap, Timing and Gain Maps')
 
@@ -447,8 +519,34 @@ s = new_slide('det5: a Real Gap Map, Absolute Scale Open', MAPNOTE + ' det5_long
 pic(s, FIG + 'maps_det5.png', 0.5, 1.3, w=12.3, h=3.65)
 for i, (h, b) in enumerate([('Confirmed', 'drift scan per region r = +0.79 (timing), +0.80 (amplitude)'),
                             ('Shape', 'thin corner, 0.72-0.85 of the median; the board side moves'),
-                            ('Absolute', '6-8 mm: drift time 183-207 ns trades against the water')]):
+                            ('Absolute', '6.0-6.75 mm (stage 58); map in ratios to its median')]):
     card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('det5: Why the Gap Is 6-6.75 mm, and Why Not the Bow',
+              'Stage 58 (28 Nov): det5 drift scan 8-9 Sep (mesh 420 V, dV 0-400 V) + three estimates of the drift time at '
+              '420/820 V (165-180 ns). Dry gas, det2 gas, quencher-poor and CO2/N2/air-contaminated Ar/iC4H10 all fail at '
+              '4 mm (best 4 mm fit predicts 102-111 ns against 165-180 ns). Frame: P2_Frame_V2.0.stp (4 mm drift variant, '
+              'the reference of P2_Geant_Garfield, docs/P2_GEOMETRY.md section 5): one solid 8.000 mm tall; drift foil on the '
+              'ledge at z = 4.0 mm, window on the z = 8.0 face. Bow: stage 23 timing surface, 0.7-1.2 mm dome. SPS logbook '
+              '28 Jul (lines 456-459): "cern det has a drift frame that is not available without modification for the HV '
+              'connection of the old design". Open question Q11 in the detector database (frame height).')
+card(s, 0.6, 1.3, 5.95, 2.2, 'What the data say', [
+    'Drift time 170 ns at 420/820 V: 1.45x det2 at nearly the same field',
+    'Gap 6.0-6.75 mm (5.0-7.75 over every gas tried); 4 mm excluded for every gas'], size=13)
+card(s, 6.8, 1.3, 5.95, 2.2, 'What the frame allows', [
+    'Standard frame (drawing used in the simulation): 8.0 mm tall, foil on a ledge at 4.0 mm',
+    'Board to window is at most ~7.9 mm: 6-6.75 mm fits, the old "up to 8 mm" does not'],
+    fill=PALEGREEN, head_color=GREEN, size=13)
+card(s, 0.6, 3.65, 5.95, 2.2, 'Why not the bow', [
+    'Bow 0.7-1.2 mm (timing dome); the thin corner is 0.72-0.85 of the median',
+    'It makes the map, not the mean: 4 mm +- 1 mm is 3-5 mm, never 6-6.75 mm'],
+    fill=PALERED, head_color=RED, size=13)
+card(s, 6.8, 3.65, 5.95, 2.2, 'So: the frame', [
+    'det5 has a non-standard drift frame, modified at SPS for the HV connection',
+    'A foil above the 4 mm ledge (spacer or another frame) gives 6-8 mm'],
+    fill=PALEAMBER, head_color=AMBER, size=13)
+keybox(s, 0.6, 6.0, 12.15, 0.55,
+       'det5: thick gap from its frame, +-1 mm of bow on top. Measure the frame height and foil position when it is opened.', size=13)
 
 s = new_slide('det4: a Thicker Gap with a Thin Zone', MAPNOTE + ' det4_long3 9-10 Dec, 430/730 V, 0.35 % water (stage 50), '
               'T_ref 144 ns (stage 48), gap scale --gap0 5.6. Connectors 3-6, 8, 9. Confirmation: pad-pair drift time per gap '
@@ -465,8 +563,8 @@ s = new_slide('Four Chambers Side by Side',
               'of ln G over pads (sliding 18 mm). Losses = tracks with no hit, before the efficiency definition.')
 rows = [['', 'det1', 'det2', 'det4', 'det5'],
         ['Voltages (mesh / drift)', '415 / 615 V', '430 / 730 V', '430 / 730 V', '420 / 820 V'],
-        ['Drift time (pad pairs)', '109-116 ns', '118 ns', '144 ns', '183-207 ns'],
-        ['Drift gap', '~4.4-4.7 mm, flat', '3.3 / 4.0 / 6-7 mm', '~5.5 mm, thin zone', '6-8 mm (ratios only)'],
+        ['Drift time (pad pairs)', '109-116 ns', '118 ns', '144 ns', '170 ns (160-185)'],
+        ['Drift gap', '~4.4-4.7 mm, flat', '3.3 / 4.0 / 6-7 mm', '~5.5 mm, thin zone', '6.0-6.75 mm'],
         ['Time spread per pad', '18 ns', '21 ns', '21 ns', '29 ns'],
         ['Gain spread (ln G)', '0.34', '0.31', '0.29', '0.21'],
         ['What the timing map shows', 'gain (ion tail)', 'gap', 'gap', 'gap'],
@@ -484,17 +582,19 @@ s = new_slide('Water in the Gas: Each Chamber Saw Its Own',
               'and gap free. Zones: det2 nominal-gap pads; det1, det4 and det5 all pads. Second method: the median peak time vs '
               'field of the same scan (stage 57 part C for det1, stage 58 for det5, stage 44/50 closure for det2; det4: not '
               'available, its zero-field point is too weak). det4 range = kappa 0.67-0.85 (water 0.25-0.45 %, gap 6.5-5.0 mm), '
-              'chi2 14.5/21 at kappa 0.76; dry gas chi2 33.')
+              'chi2 14.5/21 at kappa 0.76; dry gas chi2 33. det5 curve = stage-58 joint fit (scan + operating-point drift time, '
+              '1.5 % water, 6.75 mm); its stage-50 fit alone has 5 points and gives 6-9 mm. x axis in volts on purpose: the '
+              'field needs the gap, which is what the fit finds.')
 pic(s, FIG + 'gas_fits.png', 0.4, 1.4, w=6.15, h=4.0)
 rows = [['', 'det1 (19 Jul)', 'det2 (24 Nov)', 'det4 (8 Dec)', 'det5 (8 Sep)'],
         ['Water, pad pairs', '0.80 %\n(0.65-0.90)', '0.60 %\n(0.55-0.70)', '0.35 %\n(0.25-0.45)', '1.15 %\n(0.75-1.8)'],
         ['Water, peak times', '0.72 %\n(0.55-0.75)', '0.69-0.73 %', 'no clean\nzero field', '1.5 %\n(1.2-1.85)'],
-        ['Drift gap', '4.2 mm\n(4.0-4.4)', '4.4 mm nominal\n(4.1-4.7)', '5.6 mm\n(5.0-6.5)', '6.5-8 mm'],
+        ['Drift gap', '4.2 mm\n(4.0-4.4)', '4.4 mm nominal\n(4.1-4.7)', '5.6 mm\n(5.0-6.5)', '6.0-6.75 mm\n(stage 58)'],
         ['Dry gas', 'excluded', 'excluded', 'excluded', 'excluded']]
 table(s, 6.7, 1.35, 6.1, [1.3, 1.2, 1.25, 1.15, 1.2], rows, size=11, row_h=0.72)
 keybox(s, 0.6, 5.85, 12.15, 0.7,
        'det4 is slower than det1/det2 at every field; more water would make it faster at high field, so it is a thicker gap. '
-       'det5: twice the water, 1.6-2x the 4 mm design.', size=13)
+       'det5: twice the water, 1.5-1.7x the 4 mm design (frame, next slides).', size=13)
 
 s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'Signal on a pad = primaries x avalanche gain x collection. The drift gap sets the primaries and when they arrive; the '
@@ -502,7 +602,7 @@ s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'amplitude, so the amplitude alone cannot tell them apart; the shape of the real pulses can (next two slides, '
               'all from recorded DREAM waveforms, no simulation). Same reading as the waveform slide of the det1 Fe55 deck '
               '(P2_Primaries_Gain_VMM_Threshold_2026-12-09).')
-card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (4-4.5 mm; det4 ~5.5, det5 6-8 mm)', [
+card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (4-4.5 mm; det4 ~5.5, det5 6-6.75 mm)', [
     'More primaries: amplitude grows ~ gap',
     'Electrons arrive over a longer time (T_d = gap / v_d): pulse later and wider',
     'Same voltage over more gap = lower field: slower drift, and below ~500 V/cm more charge lost on the pillars',
@@ -618,7 +718,7 @@ s = new_slide('What We Can Say About Each Chamber',
               '(-0.5 = board moves, +0.5 = window moves), region fit chi2 136/22: tentative.')
 rows = [['', 'det1 (Saclay bulk)', 'det2 (Saclay bulk)', 'det4 (Saclay bulk)', 'det5 (CERN bulk)'],
         ['Efficiency (bench)', '96.3 %', '95.9 %', '98.7 %', '96.6 %'],
-        ['Drift gap', 'flat, ~4.2 mm', 'bent: 3.3 / 4.0 / 6-7 mm ridge', '~5.5 mm (5.0-6.5), thin zone 0.85', '6.5-8 mm, thin corner (0.72-0.85)'],
+        ['Drift gap', 'flat, ~4.2 mm', 'bent: 3.3 / 4.0 / 6-7 mm ridge', '~5.5 mm (5.0-6.5), thin zone 0.85', '6.0-6.75 mm, thin corner (0.72-0.85)'],
         ['Which surface moves', '-', 'board (mesh) side', 'window side? (tentative)', 'board (mesh) side'],
         ['Gas on the day', '0.7-0.8 % water', '0.6 % water', '0.35 % water', '1.2-1.5 % water'],
         ['Drift time / time spread', '109-116 / 18-20 ns', '118 / 21-24 ns', '144 / 21 ns', '170-205 / 29-32 ns'],
@@ -671,7 +771,8 @@ side(s, [dict(t='Why', head=True, size=16),
          dict(t='More water slows the drift: same time, thinner gap'),
          dict(t='The pad-pair dilution factor depends on the diffusion, which depends on the water'),
          dict(t='The zero-field point has 13 pulses above 300 ADC'),
-         dict(t='Ratios between zones do not depend on any of this')], x=8.9, y=1.35, w=3.85, h=4.6)
+         dict(t='Ratios between zones do not depend on any of this'),
+         dict(t='Frame: board to window <= ~7.9 mm, so the 7.68 mm row is the edge; stage 58 is the answer')], x=8.9, y=1.35, w=3.85, h=4.6)
 
 # ---------------------------------------------------------------- order: main, backup divider, backups
 order = [sid for sid in list(sldIdLst)]
