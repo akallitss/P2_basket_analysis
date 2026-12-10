@@ -85,6 +85,8 @@ calibrated from the scan: `<run>/_variant_tref170_scanvd/`.
   det5 -3 +- 8 (+18 within connectors) -> share < 0.5 at 2 sigma, best 0: det5's gain variation is not the gap.
 - Efficiency maps (deck section 4): det1's 7 config noisy pads stay in the denominator at ~20 % (cost 0.6 pt);
   pads 327 / 631 / 635 / 954 are 40-60 % on det1, det2 and det5 (bench channels, 0.2 pt each). Not applied; to decide.
+  **Correction 10 Dec:** these four pads are NOT bench channels (different FEU channels on different chambers): each has a
+  big insulation pillar on it (std_census class `pillar`). Design loss, kept in the denominator (stage 27: 0.20-0.24 pt). See STAGES.md.
 - Real pulses (`deck/make_figs_pulses.py`, leading pad, d_trk < 4 mm, 200-3000 ADC). Same gain (|ln G| < 0.2), drift gap
   class: det2 ridge (x1.59) vs nominal +22 ns at 20 %, rise +10, FWHM +9, amplitude 1400 vs 1100; det5 corner -> thick (+-6 %)
   +17 ns at 20 %. Same gap (+-3 %), lowest vs highest 20 % ln G: det1 rise -6, FWHM -6 ns (d ln G 0.72); det2 -3 / -4
