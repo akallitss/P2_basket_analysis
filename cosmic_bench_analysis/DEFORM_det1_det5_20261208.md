@@ -138,3 +138,26 @@ plane z 244 mm. Commands:
 - Losses: no-hit 0.70 %; logistic fit: gain -1.20 +- 0.15 per e-fold, gap and angle not significant. det4 is the
   thickest Saclay gap and has the fewest lost muons, as stage 52 (gap scaling) expects.
 - Time spread per pad (single-pad, l20): 19.7 / 21.2 / 23.3 ns in the thin / median / thick classes = 0.14-0.15 x T_d.
+
+## Fields, det4 at low field, det5 frame, crosstalk (added 10 Dec 2026, afternoon)
+
+- **Field axes.** Stage 16 converts every drift scan with the run's `DRIFT_GAP_MM`, which is 4.0 mm for every key, so its
+  V/cm are 40 % too high for det4 (5.6 mm) and 60 % for det5 (6.4 mm). The config was NOT changed (it also feeds stages
+  31/42, the study cache and the QA summary); the deck figure (`deck/make_figs_overview.py`) now divides by the measured
+  gap of each chamber: det1 4.2, det2 4.4 (nominal zone), det4 5.6, det5 6.4 mm (stage 58), det3 4 mm design. The gas-fit
+  figure keeps dV on the x axis on purpose (the gap is what the fit finds).
+- **det4 at low field** (stage-16 tables, mesh 430 V, measured gaps): amplitude / plateau 0.65 / 0.96 / 0.98 at 45 / 89 /
+  134 V/cm, efficiency 97 / 98 / 99 %; det2 0.53 / 0.75 / 0.78 at 57 / 114 / 170 V/cm, 68 / 81 / 87 %, plateau only at
+  ~800 V/cm. det4 plateau signal 1.2x det2 (461 vs 381 ADC). det2's low-field loss is pillar capture (stage 55), so
+  det4's drier gas (0.35 % water; the user notes det4 had a somewhat higher gas flow) does not by itself explain it;
+  gas flow does not change the field. Stage 41 on det4_long3: 164 vertical no-hit tracks of 30,339 (0.54 %), no peak above
+  the 4.6 sigma ceiling (det2: 5 %, 3.0 mm lattice at 10 sigma) - excludes a det2-size shadow, not the pillars. Next test:
+  lattice search on the det4 zero-field point (~1300 misses) and a microscope look.
+- **det5 gap vs frame.** Frame P2_Frame_V2.0 (P2_Geant_Garfield docs/P2_GEOMETRY.md section 5): 8.000 mm tall, drift foil
+  on the ledge at 4.0 mm, window on the 8.0 face, so board-to-window <= ~7.9 mm. Stage 58 (6.0-6.75 mm; 5.0-7.75 over all
+  gases) fits under it; the "6.5-8 mm" quoted before (stage-50 fit on 5 points, and the 203 ns pad-pair T_ref) touched the
+  frame height and is dropped from the deck. The bow (stage 23, 0.7-1.2 mm) explains the map (thin corner 0.72-0.85), not
+  the mean. SPS logbook 28 Jul: det5's drift frame needed modification for the old HV connection, i.e. it is not the
+  standard frame: the most likely cause is the foil position / frame, to be measured (detector_db Q11).
+- **Crosstalk** (stage 26, ~500 source pulses each): ch +-1/+-2 0.82 / 0.85 / 0.80 / 0.85 / 0.80 % on det1 / det2 / det3 /
+  det4 / det5, +-3 0.09-0.16 %, far control -0.09..0.00 %: the DREAM read-out, the same on every chamber.
