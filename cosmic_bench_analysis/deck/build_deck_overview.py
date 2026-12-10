@@ -212,7 +212,7 @@ title_slide.notes_slide.notes_text_frame.text = (
     'Starting point for the overview paper on the five pre-production chambers. For each chamber: which data we have, '
     'how they go through the analysis pipeline (one set of definitions for all of them since 7 Dec), the efficiency '
     'and the maps of drift gap, timing and gain that came out of it this week. Update 10 Dec: det4 bench series of 8-10 Dec '
-    '(24 h long run, mesh and drift scans) added.')
+    '(24 h long run, mesh and drift scans) added, and its waveforms through the maps chain (stages 43-50).')
 
 # ================================================================ answer in one slide
 s = new_slide('Five Chambers in One Slide',
@@ -223,7 +223,7 @@ CH = [
     ('det1', '96.3 %', '24 h long run, both scans', 'Gap flat; the timing map is its gain gradient'),
     ('det2', '95.9 %', 'long run, both scans, waveforms', 'Gap 3.3 / 4.0 / 6-7 mm: the reference study'),
     ('det3', '88.8 %', 'drift scan only (dying chamber)', 'No long run: not a performance number'),
-    ('det4', '98.7 %', '24 h long run, both scans (8-10 Dec)', 'Flat over 24 h; maps next (waveforms kept)'),
+    ('det4', '98.7 %', '24 h long run, both scans, waveforms', 'Gap ~5.5 mm, thin zone; flat over 24 h'),
     ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6-8 mm absolute'),
 ]
 for i, (d, e, have, msg) in enumerate(CH):
@@ -266,7 +266,7 @@ s = new_slide('What Is Missing for the Overview Paper',
 card(s, 0.6, 1.35, 3.85, 3.3, 'det4: measured 8-10 Dec', [
     '24 h long run at 430/730 V: 98.7 %, flat',
     'Mesh scan 340-420 V, drift scan 430-1000 V with a zero-field point',
-    'Next: fetch the waveforms, run the maps chain'], fill=PALEGREEN, head_color=GREEN, size=14)
+    'Waveforms through the maps chain (10 Dec): section 5'], fill=PALEGREEN, head_color=GREEN, size=14)
 card(s, 4.6, 1.35, 3.85, 3.3, 'det3: next', [
     'Same programme as det4',
     'Today only a 2 h initial run that lost 12 points while running, and a drift scan',
@@ -450,20 +450,30 @@ for i, (h, b) in enumerate([('Confirmed', 'drift scan per region r = +0.79 (timi
                             ('Absolute', '6-8 mm: drift time 183-207 ns trades against the water')]):
     card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
 
-s = new_slide('Three Chambers Side by Side',
+s = new_slide('det4: a Thicker Gap with a Thin Zone', MAPNOTE + ' det4_long3 9-10 Dec, 430/730 V, 0.35 % water (stage 50), '
+              'T_ref 144 ns (stage 48), gap scale --gap0 5.6. Connectors 3-6, 8, 9. Confirmation: pad-pair drift time per gap '
+              'zone (stage 48) and the amplitude stretch of the drift scan per region (stage 44, r = +0.62). The per-region '
+              'timing check of the drift scan needs a zero-field t0, and det4\'s zero-field point is too weak (38 %, 66 ADC).')
+pic(s, FIG + 'maps_det4.png', 0.5, 1.3, w=12.3, h=3.65)
+for i, (h, b) in enumerate([('Gap', 'median 5.5 mm (5-95 % 4.6-6.1); a thin zone at 0.85 of the median'),
+                            ('Confirmed', 'pad pairs: 132 / 147 / 156 ns in thin / median / thick zones; amplitude r = +0.62'),
+                            ('Gain', 'ln G spread 0.29; ion tail follows it weakly (r = -0.4): partly amplification gap')]):
+    card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
+
+s = new_slide('Four Chambers Side by Side',
               'Long runs; time spread = single-pad s68 of the leading-edge time (includes the trigger). Gain spread = robust sd '
               'of ln G over pads (sliding 18 mm). Losses = tracks with no hit, before the efficiency definition.')
-rows = [['', 'det1', 'det2', 'det5'],
-        ['Voltages (mesh / drift)', '415 / 615 V', '430 / 730 V', '420 / 820 V'],
-        ['Drift time (pad pairs)', '109-116 ns', '118 ns', '183-207 ns'],
-        ['Drift gap', '~4.4-4.7 mm, flat', '3.3 / 4.0 / 6-7 mm', '6-8 mm (ratios only)'],
-        ['Time spread per pad', '18 ns', '21 ns', '29 ns'],
-        ['Gain spread (ln G)', '0.34', '0.31', '0.21'],
-        ['What the timing map shows', 'gain (ion tail)', 'gap', 'gap'],
-        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain']]
-table(s, 0.6, 1.35, 12.15, [3.6, 2.85, 2.85, 2.85], rows, size=14, row_h=0.52)
+rows = [['', 'det1', 'det2', 'det4', 'det5'],
+        ['Voltages (mesh / drift)', '415 / 615 V', '430 / 730 V', '430 / 730 V', '420 / 820 V'],
+        ['Drift time (pad pairs)', '109-116 ns', '118 ns', '144 ns', '183-207 ns'],
+        ['Drift gap', '~4.4-4.7 mm, flat', '3.3 / 4.0 / 6-7 mm', '~5.5 mm, thin zone', '6-8 mm (ratios only)'],
+        ['Time spread per pad', '18 ns', '21 ns', '21 ns', '29 ns'],
+        ['Gain spread (ln G)', '0.34', '0.31', '0.29', '0.21'],
+        ['What the timing map shows', 'gain (ion tail)', 'gap', 'gap', 'gap'],
+        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain', 'gain']]
+table(s, 0.6, 1.35, 12.15, [3.15, 2.25, 2.25, 2.25, 2.25], rows, size=14, row_h=0.52)
 keybox(s, 0.6, 5.75, 12.15, 0.7,
-       'Time spread scales with the drift time (0.14-0.17 x T_d) on all three: the gap sets the time resolution.', size=14)
+       'Time spread scales with the drift time (0.14-0.17 x T_d) on all four: the gap sets the time resolution.', size=14)
 
 # ================================================================ part 6: gas and amplification gap
 divider('6. Gas and Amplification Gap, Chamber by Chamber')
@@ -471,17 +481,20 @@ divider('6. Gas and Amplification Gap, Chamber by Chamber')
 s = new_slide('Water in the Gas: Each Chamber Saw Its Own',
               'Pad-pair drift time (stage 50) at every drift-scan point, plotted as 2D / kappa with kappa = 0.76 '
               '(wet-gas diffusion), fitted with the Magboltz Ar/iC4H10 95/5 + water family (gas_studies/water_scan), water '
-              'and gap free. Zones: det2 nominal-gap pads; det1 and det5 all pads. Second method: the median peak time vs '
-              'field of the same scan (stage 57 part C for det1, stage 58 for det5, stage 44/50 closure for det2).')
-pic(s, FIG + 'gas_fits.png', 0.4, 1.3, w=6.9, h=4.5)
-rows = [['', 'det1 (19 Jul)', 'det2 (24 Nov)', 'det5 (8 Sep)'],
-        ['Water, pad pairs', '0.80 %\n(0.65-0.90)', '0.60 %\n(0.55-0.70)', '1.15 %\n(0.75-1.8)'],
-        ['Water, peak times', '0.72 %\n(0.55-0.75)', '0.69-0.73 %', '1.5 %\n(1.2-1.85)'],
-        ['Drift gap', '4.2 mm\n(4.0-4.4)', '4.4 mm nominal\n(4.1-4.7)', '6.5-8 mm'],
-        ['Dry gas', 'excluded', 'excluded', 'excluded']]
-table(s, 7.45, 1.35, 5.35, [1.45, 1.3, 1.3, 1.3], rows, size=12, row_h=0.72)
-keybox(s, 0.6, 5.95, 12.15, 0.55,
-       'Two methods agree on every chamber. det5 had twice the water, and its gap is 1.6-2x the 4 mm design.', size=14)
+              'and gap free. Zones: det2 nominal-gap pads; det1, det4 and det5 all pads. Second method: the median peak time vs '
+              'field of the same scan (stage 57 part C for det1, stage 58 for det5, stage 44/50 closure for det2; det4: not '
+              'available, its zero-field point is too weak). det4 range = kappa 0.67-0.85 (water 0.25-0.45 %, gap 6.5-5.0 mm), '
+              'chi2 14.5/21 at kappa 0.76; dry gas chi2 33.')
+pic(s, FIG + 'gas_fits.png', 0.4, 1.4, w=6.15, h=4.0)
+rows = [['', 'det1 (19 Jul)', 'det2 (24 Nov)', 'det4 (8 Dec)', 'det5 (8 Sep)'],
+        ['Water, pad pairs', '0.80 %\n(0.65-0.90)', '0.60 %\n(0.55-0.70)', '0.35 %\n(0.25-0.45)', '1.15 %\n(0.75-1.8)'],
+        ['Water, peak times', '0.72 %\n(0.55-0.75)', '0.69-0.73 %', 'no clean\nzero field', '1.5 %\n(1.2-1.85)'],
+        ['Drift gap', '4.2 mm\n(4.0-4.4)', '4.4 mm nominal\n(4.1-4.7)', '5.6 mm\n(5.0-6.5)', '6.5-8 mm'],
+        ['Dry gas', 'excluded', 'excluded', 'excluded', 'excluded']]
+table(s, 6.7, 1.35, 6.1, [1.3, 1.2, 1.25, 1.15, 1.2], rows, size=11, row_h=0.72)
+keybox(s, 0.6, 5.85, 12.15, 0.7,
+       'det4 is slower than det1/det2 at every field; more water would make it faster at high field, so it is a thicker gap. '
+       'det5: twice the water, 1.6-2x the 4 mm design.', size=13)
 
 s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'Signal on a pad = primaries x avalanche gain x collection. The drift gap sets the primaries and when they arrive; the '
@@ -489,7 +502,7 @@ s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'amplitude, so the amplitude alone cannot tell them apart; the shape of the real pulses can (next two slides, '
               'all from recorded DREAM waveforms, no simulation). Same reading as the waveform slide of the det1 Fe55 deck '
               '(P2_Primaries_Gain_VMM_Threshold_2026-12-09).')
-card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (~4 mm, 6-7 mm on det5)', [
+card(s, 0.6, 1.35, 5.95, 4.4, 'Drift gap (4-4.5 mm; det4 ~5.5, det5 6-8 mm)', [
     'More primaries: amplitude grows ~ gap',
     'Electrons arrive over a longer time (T_d = gap / v_d): pulse later and wider',
     'Same voltage over more gap = lower field: slower drift, and below ~500 V/cm more charge lost on the pillars',
@@ -509,18 +522,16 @@ s = new_slide('What the Drift Gap Does to the Pulse (DREAM)',
               'within 4 mm of the track, 200-3000 ADC, not saturated). DREAM samples every 60 ns; the trigger fine time (10 ns) '
               'places each pulse in time. Each pulse is first scaled to its own peak (big pulses do not dominate); the average is '
               'then multiplied by the median peak (top) or scaled to 1 (bottom). Pads grouped by the stage-49 drift gap, only '
-              'pads with |ln G| < 0.2 (same gain). det2: thin centre (x0.85 of the median gap) vs ridge (x1.59); det5: corner '
-              '(x0.94) vs thicker (x1.06); det5 varies much less. Single-pulse examples in backup. Same as slide 12 of the Fe55 '
+              'pads with |ln G| < 0.2 (same gain). det2: thin centre (x0.85 of the median gap) vs ridge (x1.59); det4: thin zone '
+              '(x0.89) vs thicker (x1.10); det5: corner (x0.94) vs thicker (x1.06); det5 varies much less. Single-pulse examples in backup. Same as slide 12 of the Fe55 '
               'deck (det2 3.4 vs 6.4 mm: x1.58, +47 ns, +10 ns). Script: deck/make_figs_pulses.py.')
-pic(s, FIG + 'pulses_avg_gap.png', 0.4, 1.25, w=7.2, h=4.8)
-card(s, 7.85, 1.3, 4.9, 2.15, 'det2: thick ridge vs thin centre', [
-    'x1.52 bigger: more primaries',
-    'Peak 50 ns later, 16 ns wider: they arrive over a longer time'],
-    fill=PALERED, head_color=RED, size=14)
-card(s, 7.85, 3.6, 4.9, 2.15, 'det5: thicker vs thin corner (+-6 %)', [
-    'x1.21 bigger',
-    'Peak 30 ns later, 14 ns wider: the same signature'],
-    fill=PALENAVY, head_color=NAVY, size=14)
+pic(s, FIG + 'pulses_avg_gap.png', 0.4, 1.3, w=9.6, h=4.55)
+card(s, 10.15, 1.3, 2.6, 1.45, 'det2: ridge vs centre', ['x1.52; peak +50 ns, 16 ns wider'],
+     fill=PALERED, head_color=RED, size=12)
+card(s, 10.15, 2.85, 2.6, 1.45, 'det4: x1.10 vs x0.89', ['x1.36; peak +20 ns, 9 ns wider'],
+     fill=PALEAMBER, head_color=AMBER, size=12)
+card(s, 10.15, 4.4, 2.6, 1.45, 'det5: +-6 % gap', ['x1.21; peak +30 ns, 14 ns wider'],
+     fill=PALEGREEN, head_color=GREEN, size=12)
 keybox(s, 0.6, 6.05, 12.15, 0.5, 'A thicker drift gap: bigger, LATER and WIDER pulses.', size=15)
 
 s = new_slide('What the Avalanche Gain Does to the Pulse (DREAM)',
@@ -528,15 +539,16 @@ s = new_slide('What the Avalanche Gain Does to the Pulse (DREAM)',
               'lowest and highest 20 % of the intrinsic gain ln G (stage 49, amplitude corrected for the local primary charge). '
               'If the gain differs because the amplification gap differs, the high-gain pulse is shorter (ions cross a thinner '
               'gap faster): det1 shows it (peak -10 ns, FWHM -6 ns; the Fe55 deck slide 12: -9 / -5 ns with Fe55 gain groups), '
-              'det2 about half (FWHM -4, peak unchanged), det5 not at all: its high-gain pulses are later (+20 ns peak), the '
+              'det2 about half (FWHM -4, peak unchanged), det4 less (FWHM -2, peak unchanged), det5 not at all: its high-gain pulses are later (+20 ns peak), the '
               'drift-gap signature, so det5 gain pattern goes with something on the drift side, not the amplification gap. '
               'Single-pulse examples in backup.')
-pic(s, FIG + 'pulses_avg_gain.png', 0.4, 1.25, w=9.95, h=4.72)
-card(s, 10.5, 1.3, 2.25, 1.5, 'det1', ['x1.88; 10 ns earlier, 6 ns narrower'], fill=PALENAVY, head_color=DETC['det1'], size=12)
-card(s, 10.5, 2.9, 2.25, 1.5, 'det2', ['x1.56; 4 ns narrower'], fill=PALERED, head_color=RED, size=12)
-card(s, 10.5, 4.5, 2.25, 1.5, 'det5', ['x1.26; 20 ns LATER'], fill=PALEGREEN, head_color=GREEN, size=12)
-keybox(s, 0.6, 6.05, 12.15, 0.5,
-       'Thinner amplification gap: bigger, slightly EARLIER and NARROWER. Only det1 shows it fully, det2 partly, det5 not.', size=14)
+pic(s, FIG + 'pulses_avg_gain.png', 0.4, 1.75, w=9.95, h=3.58)
+card(s, 10.5, 1.3, 2.25, 1.1, 'det1', ['x1.88; 10 ns earlier, 6 ns narrower'], fill=PALENAVY, head_color=DETC['det1'], size=11)
+card(s, 10.5, 2.5, 2.25, 1.1, 'det2', ['x1.56; 4 ns narrower'], fill=PALERED, head_color=RED, size=11)
+card(s, 10.5, 3.7, 2.25, 1.1, 'det4', ['x1.88; same time, 2 ns narrower'], fill=PALEAMBER, head_color=AMBER, size=11)
+card(s, 10.5, 4.9, 2.25, 1.1, 'det5', ['x1.26; 20 ns LATER'], fill=PALEGREEN, head_color=GREEN, size=11)
+keybox(s, 0.6, 6.1, 12.15, 0.5,
+       'Thinner amplification gap: bigger, slightly EARLIER and NARROWER. det1 fully, det2 and det4 partly, det5 not.', size=14)
 
 s = new_slide('Real Pulses: A Thicker Drift Gap',
               'Stage-43 waveforms of the long runs, leading pad of each event, within 4 mm of the track, 200-3000 ADC, not '
@@ -545,79 +557,89 @@ s = new_slide('Real Pulses: A Thicker Drift Gap',
               'all pulses, each divided by its amplitude. Medians per class (det2 thin / nominal / ridge): amplitude '
               '924 / 1107 / 1402 ADC, 20 % time 266 / 270 / 292 ns, rise 157 / 158 / 168 ns, FWHM 289 / 292 / 301 ns. '
               'det5 (corner / median / thicker): 381 / 418 / 463 ADC, 292 / 299 / 309 ns, 178 / 182 / 187 ns, 313 / 318 / 324 ns. '
+              'det4 (thin zone / median / thicker): 656 / 792 / 890 ADC, 278 / 285 / 291 ns, 166 / 170 / 173 ns, 300 / 304 / 308 ns. '
               'Script: cosmic_bench_analysis/deck/make_figs_pulses.py.', backup=True)
-pic(s, FIG + 'pulses_gap.png', 0.4, 1.25, w=7.7, h=4.67)
-card(s, 8.3, 1.35, 4.45, 2.05, 'More gap, more charge', [
+pic(s, FIG + 'pulses_gap.png', 0.4, 1.2, w=5.25, h=4.74)
+card(s, 6.0, 1.35, 6.75, 2.05, 'More gap, more charge', [
     'Same gain: amplitude grows with the gap (more primary electrons)',
-    'det2 ridge x1.59: 1400 vs 1100 ADC'], fill=PALENAVY, head_color=NAVY, size=13)
-card(s, 8.3, 3.55, 4.45, 2.05, 'More gap, later and longer', [
+    'det2 ridge x1.59: 1400 vs 1100 ADC; det4 x1.10 vs x0.89: 890 vs 656 ADC'], fill=PALENAVY, head_color=NAVY, size=13)
+card(s, 6.0, 3.55, 6.75, 2.3, 'More gap, later and longer', [
     'det2 ridge: +22 ns at 20 %, +10 ns rise, +9 ns FWHM',
+    'det4 thin zone to thicker: +13 ns at 20 %, +6 ns rise, +8 ns FWHM',
     'det5 +-6 %: the same trend, 17 ns from corner to thick'], fill=PALERED, head_color=RED, size=13)
-keybox(s, 0.6, 6.0, 12.15, 0.5,
-       'The drift gap moves the arrival and stretches the leading edge: this is what the timing maps of det2 and det5 see.', size=14)
+keybox(s, 0.6, 6.05, 12.15, 0.5,
+       'The drift gap moves the arrival and stretches the leading edge: this is what the timing maps of det2, det4 and det5 see.', size=14)
 
 s = new_slide('Real Pulses: Higher Gain at the Same Drift Gap',
               'Same selection; pads within 3 % of the median drift gap, split into the lowest and highest 20 % of ln G (stage 49, '
               'gain corrected for the primary charge). Medians low / high gain: det1 rise 163 / 157 ns, FWHM 296 / 290 ns, 20 % '
               'time 268 / 263 ns (d ln G 0.72); det2 160 / 157, 295 / 291, 272 / 271 (d ln G 0.70); det5 180 / 183, 316 / 319, '
-              '295 / 302 (d ln G 0.34). Tighter gap cut (2 %) gives the same: det1 -6 ns rise and FWHM, det5 rise +2, FWHM 0, '
+              '295 / 302 (d ln G 0.34); det4 170 / 168, 304 / 302, 283 / 284 (d ln G 0.66). Tighter gap cut (2 %) gives the same: det1 -6 ns rise and FWHM, det5 rise +2, FWHM 0, '
               'arrival +8 ns (a delay, not a shape change; position-dependent delays: CLAUDE.md section 7).', backup=True)
-pic(s, FIG + 'pulses_gain.png', 0.4, 1.25, w=9.5, h=4.68)
-card(s, 10.05, 1.35, 2.7, 1.45, 'det1', ['narrower: -6 ns rise and FWHM: thinner amp. gap'],
-     fill=PALENAVY, head_color=DETC['det1'], size=12)
-card(s, 10.05, 2.9, 2.7, 1.45, 'det2', ['-3 to -4 ns, half of det1: at most half is amp. gap'],
-     fill=PALERED, head_color=RED, size=12)
-card(s, 10.05, 4.45, 2.7, 1.45, 'det5', ['not shorter: later, like a thicker drift gap'],
-     fill=PALEGREEN, head_color=GREEN, size=12)
-keybox(s, 0.6, 6.0, 12.15, 0.5,
-       'Gain changes the amplitude on all three; only on det1 does it also make the pulse shorter (faster ions).', size=14)
+pic(s, FIG + 'pulses_gain.png', 0.4, 1.75, w=9.5, h=3.58)
+card(s, 10.05, 1.3, 2.7, 1.1, 'det1', ['-6 ns rise and FWHM: thinner amp. gap'],
+     fill=PALENAVY, head_color=DETC['det1'], size=11)
+card(s, 10.05, 2.5, 2.7, 1.1, 'det2', ['-3 to -4 ns: at most half amp. gap'],
+     fill=PALERED, head_color=RED, size=11)
+card(s, 10.05, 3.7, 2.7, 1.1, 'det4', ['-2.5 ns, same arrival: partly amp. gap'],
+     fill=PALEAMBER, head_color=AMBER, size=11)
+card(s, 10.05, 4.9, 2.7, 1.1, 'det5', ['not shorter: later, like a thicker drift gap'],
+     fill=PALEGREEN, head_color=GREEN, size=11)
+keybox(s, 0.6, 6.1, 12.15, 0.5,
+       'Gain changes the amplitude on all four; it also shortens the pulse fully on det1, partly on det2 and det4.', size=14)
 
 s = new_slide('Is the Gain Map an Amplification-Gap Map?',
               'Where the amplification gap is thinner the gain is higher and the ions cross faster, so the pulse gets '
               'shorter: S (stage 49) should fall by 33-43 ns per e-fold of gain if all of the gain map were gap '
               '(stage 54 on det2: ion transit 125 ns, 1 e-fold = 34.5 um). Measured slopes: 24 regions; det1 '
-              '-36 +- 5 on 48 regions, -41 within connectors; det5 +18 within connectors. det1 is a July run: '
+              '-36 +- 5 on 48 regions, -41 within connectors; det4 -13 +- 5, -16 within connectors (T_ref 144 ns, 0.35 % water); '
+              'det5 +18 within connectors. det1 is a July run: '
               'det2 in July had a longer ion transit (190 ns), which would make the prediction larger and det1 share 0.5-0.8.')
 pic(s, FIG + 'ampgap_test.png', 0.4, 1.3, w=6.4, h=4.5)
-card(s, 7.1, 1.35, 5.65, 1.4, 'det1: yes, mostly', [
-    '-42 +- 7 ns per e-fold: the full prediction. Share 0.5-1: amplification gap rms ~7-13 um'],
-    fill=PALENAVY, head_color=DETC['det1'], size=13)
-card(s, 7.1, 2.9, 5.65, 1.4, 'det2: at most half', [
-    '-16 +- 5 ns: share 0.4-0.5, gap rms ~6 um (5-8): the rest of the gain map is something else'],
-    fill=PALERED, head_color=RED, size=13)
-card(s, 7.1, 4.45, 5.65, 1.4, 'det5: no', [
-    '-3 +- 8 ns: share < 0.5 (2 sigma), best 0. The gain varies (ln G spread 0.21) without the gap'],
-    fill=PALEGREEN, head_color=GREEN, size=13)
-keybox(s, 0.6, 5.95, 12.15, 0.55,
-       'Three chambers, three answers: the gain map is a different mix of amplification gap and something else on each.', size=14)
+card(s, 7.1, 1.3, 5.65, 1.08, 'det1: yes, mostly', [
+    '-42 +- 7 ns per e-fold: the full prediction. Share 0.5-1: gap rms ~7-13 um'],
+    fill=PALENAVY, head_color=DETC['det1'], size=12)
+card(s, 7.1, 2.48, 5.65, 1.08, 'det2: at most half', [
+    '-16 +- 5 ns: share 0.4-0.5, gap rms ~6 um (5-8)'],
+    fill=PALERED, head_color=RED, size=12)
+card(s, 7.1, 3.66, 5.65, 1.08, 'det4: partly, like det2', [
+    '-13 +- 5 ns: share 0.3-0.4, gap rms ~5 um (4-5.5)'],
+    fill=PALEAMBER, head_color=AMBER, size=12)
+card(s, 7.1, 4.84, 5.65, 1.08, 'det5: no', [
+    '-3 +- 8 ns: share < 0.5 (2 sigma), best 0; gain varies without the gap'],
+    fill=PALEGREEN, head_color=GREEN, size=12)
+keybox(s, 0.6, 6.05, 12.15, 0.5,
+       'Four chambers: the gain map is a different mix of amplification gap and something else on each.', size=14)
 
 s = new_slide('What We Can Say About Each Chamber',
               'Sources: STD-v1 re-run (7 Dec), DEFORM_det1_det5_20261208.md (stages 43-50 on det1/det5), det2 audit '
-              '(AUDIT_det2_deformation_20261127.md), stages 54, 57, 58. Efficiencies before the noisy/bench pad decision.')
-rows = [['', 'det1 (Saclay bulk)', 'det2 (Saclay bulk)', 'det5 (CERN bulk)'],
-        ['Efficiency (bench)', '96.3 %', '95.9 %', '96.6 %'],
-        ['Drift gap', 'flat, ~4.2 mm', 'bent: 3.3 / 4.0 / 6-7 mm ridge', '6.5-8 mm, thin corner (0.72-0.85)'],
-        ['Which surface moves', '-', 'board (mesh) side', 'board (mesh) side'],
-        ['Gas on the day', '0.7-0.8 % water', '0.6 % water', '1.2-1.5 % water'],
-        ['Drift time / time spread', '109-116 / 18-20 ns', '118 / 21-24 ns', '170-205 / 29-32 ns'],
-        ['Gain map', '2x gradient, mostly amplification gap', 'half amplification gap (~6 um)', 'not amplification gap'],
-        ['Timing map shows', 'the gain (ion tail)', 'the drift gap', 'the drift gap'],
-        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain']]
-table(s, 0.6, 1.35, 12.15, [2.85, 3.1, 3.1, 3.1], rows, size=13, row_h=0.5)
-keybox(s, 0.6, 6.0, 12.15, 0.5, 'Same efficiency, three different chambers underneath.', size=14)
+              '(AUDIT_det2_deformation_20261127.md), stages 54, 57, 58; det4: stages 43-50 on det4_long3 / det4_initial3 (10 Dec). '
+              'Efficiencies before the det1 noisy-pad decision. det4 surface: stage 45 track-height slope b = +0.2 to +0.4 '
+              '(-0.5 = board moves, +0.5 = window moves), region fit chi2 136/22: tentative.')
+rows = [['', 'det1 (Saclay bulk)', 'det2 (Saclay bulk)', 'det4 (Saclay bulk)', 'det5 (CERN bulk)'],
+        ['Efficiency (bench)', '96.3 %', '95.9 %', '98.7 %', '96.6 %'],
+        ['Drift gap', 'flat, ~4.2 mm', 'bent: 3.3 / 4.0 / 6-7 mm ridge', '~5.5 mm (5.0-6.5), thin zone 0.85', '6.5-8 mm, thin corner (0.72-0.85)'],
+        ['Which surface moves', '-', 'board (mesh) side', 'window side? (tentative)', 'board (mesh) side'],
+        ['Gas on the day', '0.7-0.8 % water', '0.6 % water', '0.35 % water', '1.2-1.5 % water'],
+        ['Drift time / time spread', '109-116 / 18-20 ns', '118 / 21-24 ns', '144 / 21 ns', '170-205 / 29-32 ns'],
+        ['Gain map', '2x gradient, mostly amp. gap', 'half amp. gap (~6 um)', 'partly amp. gap (~5 um)', 'not amp. gap'],
+        ['Timing map shows', 'the gain (ion tail)', 'the drift gap', 'the drift gap', 'the drift gap'],
+        ['Losses driven by', 'angle, gain', 'angle, gap, gain', 'gain (no-hit 0.7 %)', 'gain']]
+table(s, 0.6, 1.35, 12.15, [2.35, 2.45, 2.45, 2.45, 2.45], rows, size=12, row_h=0.5)
+keybox(s, 0.6, 6.0, 12.15, 0.5, 'Four different chambers underneath; det4, the thickest Saclay gap, loses the fewest muons.', size=14)
 
 # ================================================================ summary
 s = new_slide('Summary and Next Steps',
               'Documents: RERUN_STD_V1_20261207.md, DEFORM_det1_det5_20261208.md, HANDOFF_det2_deformation_20261127.md.')
 card(s, 0.6, 1.35, 5.95, 3.4, 'Where we are', [
     'One pipeline and one set of definitions for all five chambers',
-    'det1, det2, det5: 96 % on the bench, full scans, maps; det4: 98.7 %, full scans',
-    'det1 flat gap, det2 bent, det5 thick with a thin corner',
-    'Water 0.6-0.8 % (det1, det2), 1.2-1.5 % (det5)',
+    'det1, det2, det5: 96 % on the bench; det4: 98.7 %; full scans and maps for all four',
+    'det1 flat gap, det2 bent, det4 ~5.5 mm with a thin zone, det5 thick with a thin corner',
+    'Water 0.35 % (det4), 0.6-0.8 % (det1, det2), 1.2-1.5 % (det5)',
     'Gain map = amplification gap only on det1',
     'Time resolution follows the drift time'], size=15)
 card(s, 6.8, 1.35, 5.95, 3.4, 'Next', [
-    'det4: waveforms and the maps chain; det3 bench run next',
+    'det3 bench run next; det4: which surface moves (tentative) and a clean zero-field point',
     'Drift scans with a clean zero-field point',
     'Fe55 on DREAM for an electron scale on every chamber',
     'det5 absolute gap: frame measurement or known water'], fill=PALEGREEN, head_color=GREEN, size=16)
