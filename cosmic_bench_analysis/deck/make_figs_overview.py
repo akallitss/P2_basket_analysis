@@ -2,7 +2,8 @@
 """Figures of the weekly deck "P2 pre-production chambers: measurements and analysis pipeline" (Dec 2026).
 
 Sources: scan efficiencies of det1/det3/det5 = STD-v1 re-run of 7 Dec (RERUN_STD_V1_20261207.md, eff_reco,
-no accidental subtraction); det2 = stage 11/16 tables of 26 Nov; maps = 49_deform_decomposition/pads.csv of
+no accidental subtraction); det2 = stage 11/16 tables of 26 Nov; det4 = stage 11/16 tables of the
+12-8-26 series (9 Dec), surfaces from det4_long3 (24 h, 10 Dec); maps = 49_deform_decomposition/pads.csv of
 det1_long5, det2_long_repos, det5_long1 (8 Dec, DEFORM_det1_det5_20261208.md).
 Usage: python make_figs_overview.py FIGDIR
 """
@@ -46,20 +47,30 @@ MESH['det2'] = (m2.hv.tolist(), (100 * m2.eff_reco).tolist())
 r2 = pd.read_csv(f'{d2}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_10_spark_vetoed.csv')
 r2 = r2[r2.drift > r2.mesh]
 DRIFT['det2'] = (430, r2.drift.tolist(), (100 * r2.eff_reco).tolist(), 4.0)
+# det4 12-8-26 series (P1, det2's place and cabling minus c2/c7), STD-v1, same stage-11/16 tables as det2.
+d4 = f'{A}/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26'
+m4 = pd.read_csv(f'{d4}/mesh_scan/11_hv_scan_efficiency/efficiency_vs_hv_without_connectors_1_2_7_10_spark_vetoed.csv')
+MESH['det4'] = (m4.hv.tolist(), (100 * m4.eff_reco).tolist())
+r4 = pd.read_csv(f'{d4}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_2_7_10_spark_vetoed.csv')
+ZERO4 = 100 * r4.loc[r4.drift == r4.mesh, 'eff_reco'].iloc[0]   # the zero-field point (drift = mesh)
+r4 = r4[r4.drift > r4.mesh]
+DRIFT['det4'] = (430, r4.drift.tolist(), (100 * r4.eff_reco).tolist(), 4.0)
 
 fig, ax = plt.subplots(1, 2, figsize=(15, 5.6))
-for d in ('det1', 'det2', 'det5'):
+for d in ('det1', 'det2', 'det4', 'det5'):
     x, y = MESH[d]
     ax[0].errorbar(x, y, 0.5, fmt='o-', color=COL[d], ms=6, lw=1.6, label=d)
 ax[0].set(xlabel='mesh voltage [V]', ylabel='efficiency [%]', ylim=(50, 100),
           title='Mesh scans (drift field fixed)')
-for d in ('det1', 'det2', 'det3', 'det5'):
+for d in ('det1', 'det2', 'det3', 'det4', 'det5'):
     m, x, y, g = DRIFT[d]
     E = (np.array(x) - m) / (g / 10)
     ax[1].errorbar(E, y, 0.5, fmt='o-', color=COL[d], ms=6, lw=1.6,
                    label=f'{d} (mesh {m} V' + (', gap 6.4 mm)' if g != 4.0 else ')'))
 ax[1].set(xlabel='drift field [V/cm]', ylabel='efficiency [%]', ylim=(78, 100),
           title='Drift scans (mesh fixed)')
+ax[1].annotate(f'det4 at zero drift field: {ZERO4:.0f} %', xy=(0.25, 0.30), xycoords='axes fraction',
+               color=COL['det4'], fontsize=12)
 for a in ax:
     a.grid(color=GRID); a.legend(frameon=False, fontsize=12, loc='lower right')
 fig.tight_layout(); fig.savefig(f'{OUT}/scans.png', dpi=160); plt.close(fig)
@@ -94,10 +105,12 @@ print('\n'.join(NUM))
 # ------------------------------------------------------------------ efficiency and timing surfaces (stages 06, 19)
 import glob  # noqa: E402
 SURF = []
-for d, k in KEYS.items():
+SURF_KEYS = dict(KEYS, det4='det4_long3')   # det4: no stage-49 maps yet, surfaces only
+for d, k in SURF_KEYS.items():
     b = qa.get_config(k).OUT_BASE
     fe = [f for f in glob.glob(f'{b}/06_efficiency/efficiency_map_sliding_*_spark_vetoed.npz')
           if not (d == 'det1' and '_1_10_' in f)][0]
+    print(d, os.path.basename(fe))
     ft = [f for f in glob.glob(f'{b}/19_timing_surface/timing_surface_*_spark_vetoed.csv')][0]
     import p2_study_cache as sc
     from scipy.spatial import cKDTree
