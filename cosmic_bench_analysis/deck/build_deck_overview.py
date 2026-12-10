@@ -384,15 +384,15 @@ SURF = [
         ('Timing', 'pad medians rms 7.8 ns; the pattern is the gain gradient (ion tail), not the gap'),
         ('Time spread', 'median 20 ns per pad, uniform: the flattest chamber')]),
     ('det2', 'det2: Efficiency and Timing Surfaces', ' det2_long_repos, 430/730 V, 40.5k tracks.', [
-        ('Efficiency', '5-95 % of pads 93.0-98.7 %. Pads 631, 635, 954 low here and on det1/det5: bench channels'),
+        ('Efficiency', '5-95 % of pads 93.0-98.7 %. The low islands are the pads under the big insulation pillars'),
         ('Timing', 'pad medians rms 13.4 ns: the 6-7 mm ridge is +15 ns late, the thin centre early'),
         ('Time spread', 'median 24 ns, 35-40 ns on the ridge: the thick gap costs resolution')]),
     ('det4', 'det4: Efficiency and Timing Surfaces', ' det4_long3 (24 h, 9-10 Dec), 430/730 V, 102.4k tracks.', [
-        ('Efficiency', '5-95 % of pads 96.7-99.5 %. The four low islands are pads 327, 631, 635, 954 (54-65 %): low on every chamber'),
+        ('Efficiency', '5-95 % of pads 96.7-99.5 %. The four low islands: the big insulation pillars (54-65 % per pad)'),
         ('Timing', 'pad medians rms 8.4 ns, in bands across the board: not decomposed yet (needs the waveforms)'),
         ('Time spread', 'median 24 ns per pad, the same as det2 at the same voltages and plane')]),
     ('det5', 'det5: Efficiency and Timing Surfaces', ' det5_long1, 420/820 V, 52.0k tracks.', [
-        ('Efficiency', '85.1-99.4 % (5-95 %): weak chip-edge pads, bench pads 635/327, and a low outer row (to check)'),
+        ('Efficiency', '85.1-99.4 % (5-95 %): weak chip-edge pads, the big pillars, and a low outer row (to check)'),
         ('Timing', 'pad medians rms 12.9 ns: late on the thick left side, early in the thin corner'),
         ('Time spread', 'median 32 ns per pad: the 6+ mm gap, 0.14-0.16 x the drift time')]),
 ]
@@ -403,20 +403,25 @@ for d, ttl, run, cards in SURF:
         card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
 
 s = new_slide('Two Things the Efficiency Maps Show',
-              'Effect on the live-area efficiency if the pads are taken out of the denominator (same track lists). '
-              'Not applied to any number in this deck: it is a definition choice to make once for all chambers.')
+              'Row 2: effect on the live-area efficiency if the det1 noisy pads are taken out of the denominator (same '
+              'track lists); not applied to any number in this deck, a definition choice to make once for all chambers. '
+              'Row 3: the loss at the 5 big insulation pillars of the mask (6.15 mm, Gerber; stage 27 category). The '
+              'low pads under them are found by std_census (class "pillar": weak overall, normal response on tracks '
+              '> r + 1 mm from the pillar), not from a hand list. Correction of 10 Dec: the 9 Dec version called pads '
+              '327/631/635/954 bench channels and showed the efficiency without them; they are read through different FEU '
+              'channels on different chambers, so they are not the bench, and they stay in the denominator.')
 rows = [['', 'det1', 'det2', 'det4', 'det5'],
          ['Live-area efficiency (STD-v1, before accidentals)', '96.26 %', '95.92 %', '98.68 %', '96.56 %'],
          ['Without the noisy pads of the config', '96.87 %', 'none listed', 'none listed', 'none listed'],
-         ['Without pads 327, 631, 635, 954', '96.47 %', '96.13 %', '98.89 %', '96.73 %']]
+         ['Loss at the big pillars (kept, stage 27)', '0.21 pt', '0.24 pt', '0.23 pt', '0.20 pt']]
 table(s, 0.6, 1.35, 12.15, [4.15, 2.0, 2.0, 2.0, 2.0], rows, size=14, row_h=0.55)
 card(s, 0.6, 3.85, 5.95, 1.85, 'Noisy pads (det1)', [
     'Their hits are dropped, their tracks stay in the denominator: 20 % efficient instead of 96 %',
     'Exclude them like dead pads (with the guard)?'], size=13)
-card(s, 6.8, 3.85, 5.95, 1.85, 'Same pads low on four chambers', [
-    '40-65 % on det1, det2, det4 and det5, months apart: bench channels (std_bench_channels rule)',
-    'Add them to the bench list and the census'], size=13)
-keybox(s, 0.6, 5.9, 12.15, 0.6, 'Together: det1 ~97.1 %, det2 96.1 %, det4 98.9 %, det5 96.7 % - to decide before the paper numbers.', size=14)
+card(s, 6.8, 3.85, 5.95, 1.85, 'Low pads under the big pillars: design', [
+    'A 6 mm pillar sits on 4 pads: ~20 % near it, the chamber\'s normal response away from it (census class "pillar")',
+    'Same on every board: kept in the denominator, not a defect'], size=13)
+keybox(s, 0.6, 5.9, 12.15, 0.6, 'Only open choice: the det1 noisy pads (+0.6 pt). The big-pillar loss (0.2 pt) is the design and stays in.', size=14)
 
 # ================================================================ part 5: maps
 divider('5. Drift Gap, Timing and Gain Maps')
