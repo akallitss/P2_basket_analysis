@@ -76,7 +76,7 @@ for a in ax:
 fig.tight_layout(); fig.savefig(f'{OUT}/scans.png', dpi=160); plt.close(fig)
 
 # ------------------------------------------------------------------ maps
-KEYS = {'det1': 'det1_long5', 'det2': 'det2_long_repos', 'det5': 'det5_long1'}
+KEYS = {'det1': 'det1_long5', 'det2': 'det2_long_repos', 'det4': 'det4_long3', 'det5': 'det5_long1'}
 NUM = []
 for d, k in KEYS.items():
     P = pd.read_csv(qa.get_config(k).out_dir('49_deform_decomposition') + '/pads.csv')
@@ -105,7 +105,7 @@ print('\n'.join(NUM))
 # ------------------------------------------------------------------ efficiency and timing surfaces (stages 06, 19)
 import glob  # noqa: E402
 SURF = []
-SURF_KEYS = dict(KEYS, det4='det4_long3')   # det4: no stage-49 maps yet, surfaces only
+SURF_KEYS = dict(KEYS)
 for d, k in SURF_KEYS.items():
     b = qa.get_config(k).OUT_BASE
     fe = [f for f in glob.glob(f'{b}/06_efficiency/efficiency_map_sliding_*_spark_vetoed.npz')
@@ -156,7 +156,7 @@ gas = aw.load_gases()
 tabs = sorted([(f, gas[kk]) for kk, f in aw.FAMILIES['h2o'] if kk in gas], key=lambda t: t[0])
 # (scan key, zone, best fit at kappa 0.76 from the stage-50 summary: water %, gap mm)
 G50 = {'det1': ('det1_initial1', 'all', 0.80, 4.2), 'det2': ('det2_initial2', 'nominal', 0.60, 4.4),
-       'det5': ('det5_initial1', 'all', 1.15, 8.0)}
+       'det4': ('det4_initial3', 'all', 0.35, 5.6), 'det5': ('det5_initial1', 'all', 1.15, 8.0)}
 fig, ax = plt.subplots(figsize=(8.6, 5.6))
 for d, (sk, zn, fw, gp) in G50.items():
     c = qa.get_config(sk)
@@ -177,10 +177,10 @@ fig.tight_layout(); fig.savefig(f'{OUT}/gas_fits.png', dpi=160); plt.close(fig)
 # ------------------------------------------------------------------ amplification gap: ion tail vs gain (stages 49, 54)
 fig, ax = plt.subplots(figsize=(8.0, 5.6))
 ax.axhspan(-43, -33, color='#d9d9d9', label='prediction if the whole gain map\nwere amplification gap (stage 54)')
-for i, (d, m, e) in enumerate((('det1', -42, 7), ('det2', -16, 5), ('det5', -3, 8))):
+for i, (d, m, e) in enumerate((('det1', -42, 7), ('det2', -16, 5), ('det4', -13, 5), ('det5', -3, 8))):
     ax.errorbar(i, m, e, fmt='o', color=COL[d], ms=11, lw=2.2, capsize=6)
 ax.axhline(0, color='#5c5c5c', lw=1)
-ax.set(xticks=[0, 1, 2], xticklabels=['det1', 'det2', 'det5'], xlim=(-0.6, 2.6), ylim=(-60, 15),
+ax.set(xticks=[0, 1, 2, 3], xticklabels=['det1', 'det2', 'det4', 'det5'], xlim=(-0.6, 3.6), ylim=(-60, 15),
        ylabel='ion-tail term S per e-fold of gain [ns]', title='Does the pulse get shorter where the gain is high?')
 ax.grid(color=GRID, axis='y'); ax.legend(frameon=False, fontsize=12, loc='lower right')
 fig.tight_layout(); fig.savefig(f'{OUT}/ampgap_test.png', dpi=160); plt.close(fig)
