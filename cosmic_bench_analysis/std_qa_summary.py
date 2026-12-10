@@ -58,7 +58,8 @@ def git_state():
     here = os.path.dirname(os.path.abspath(__file__))
     try:
         h = subprocess.check_output(['git', '-C', here, 'rev-parse', '--short', 'HEAD'], text=True).strip()
-        dirty = subprocess.check_output(['git', '-C', here, 'status', '--porcelain', '--untracked-files=no'],
+        # the analysis code only: the database files that ingest-qa rewrites must not mark the code dirty
+        dirty = subprocess.check_output(['git', '-C', here, 'status', '--porcelain', '--untracked-files=no', '--', '.'],
                                         text=True).strip()
         return dict(commit=h, dirty=bool(dirty))
     except Exception:
