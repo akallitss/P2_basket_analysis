@@ -93,7 +93,8 @@ def main():
 
     # ---------- electronics channels ------------------------------------------------ #
     pads['defect'] = pads['class'].isin(DEFECT) & pads['key'].isin(good) & ~pads['in_dead_half']
-    pads['healthy'] = pads['class'].isin(('ok',)) & pads['key'].isin(good)
+    # 'pillar' (std_census: weak only under a big insulation pillar, normal response away from it) = a healthy channel
+    pads['healthy'] = pads['class'].isin(('ok', 'pillar')) & pads['key'].isin(good)
     ch = pads[pads['defect']][['key', 'det', 'date', 'feu', 'channel', 'channel_id', 'connector_N', 'half',
                                 'class', 'rate_rel', 'resp']]
     ch.to_csv(f'{out}/channels.csv', index=False)
@@ -257,7 +258,7 @@ def plot(meta, pads, out):
     import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap
     order = list(meta['key'])
-    codes = {'unwired': 0, 'ok': 1, 'ok_no_tracks': 1, 'weak': 2, 'hot': 3, 'shorted': 4, 'dead_noisy': 5,
+    codes = {'unwired': 0, 'ok': 1, 'ok_no_tracks': 1, 'pillar': 1, 'weak': 2, 'hot': 3, 'shorted': 4, 'dead_noisy': 5,
              'dead_low_rate': 6, 'silent': 7}
     cmap = ListedColormap(['#f2f2f2', '#9bd09f', '#e3b23c', '#d35400', '#2e86de', '#8e44ad', '#555555', '#111111'])
     feus = sorted(pads['feu'].unique())
