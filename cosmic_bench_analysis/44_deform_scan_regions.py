@@ -71,6 +71,8 @@ SETUPS = {
                  label='det1 19 Jul 2026'),
     'det5': dict(alignment='det5_initial1', drift='det5_driftscan1', mesh='det5_meshscan1', long='det5_long1',
                  label='det5 8 Sep 2026'),
+    'det4': dict(alignment='det4_initial3', drift='det4_driftscan3', mesh='det4_meshscan3', long='det4_long3',
+                 label='det4 8 Dec 2026'),
 }
 DET = 'det2'                         # set in main()
 REGIONS = None                       # set in main()
