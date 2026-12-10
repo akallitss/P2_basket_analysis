@@ -24,7 +24,7 @@ import p2_qa_config as qa  # noqa: E402
 import p2_deform as pdf  # noqa: E402
 
 OUT = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else '.'
-KEYS = {'det1': 'det1_long5', 'det2': 'det2_long_repos', 'det5': 'det5_long1'}
+KEYS = {'det1': 'det1_long5', 'det2': 'det2_long_repos', 'det4': 'det4_long3', 'det5': 'det5_long1'}
 plt.rcParams.update({'font.size': 14, 'font.family': 'DejaVu Sans', 'axes.spines.top': False,
                      'axes.spines.right': False})
 GRID = '#e6e6e6'
@@ -89,9 +89,11 @@ def panel_pair(axr, axm, R, WF, classes, title):
 D = {d: leading(k) for d, k in KEYS.items()}
 
 # ---------------------------------------------------------------- drift gap at the same gain
-fig, ax = plt.subplots(2, 2, figsize=(15.5, 9.4))
+fig, ax = plt.subplots(3, 2, figsize=(15.5, 14.0))
 for i, (d, cuts) in enumerate((('det2', ((0, 0.9, 'thin (centre)', '#257de0'), (0.96, 1.04, 'nominal', '#5c5c5c'),
                                          (1.35, 9, 'thick (ridge)', '#e50019'))),
+                               ('det4', ((0, 0.92, 'thinner (zone)', '#257de0'), (0.98, 1.02, 'median', '#5c5c5c'),
+                                         (1.07, 9, 'thicker', '#e50019'))),
                                ('det5', ((0, 0.95, 'thinner (corner)', '#257de0'), (0.98, 1.02, 'median', '#5c5c5c'),
                                          (1.05, 9, 'thicker', '#e50019'))))):
     R, WF = D[d]
@@ -102,8 +104,8 @@ for i, (d, cuts) in enumerate((('det2', ((0, 0.9, 'thin (centre)', '#257de0'), (
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_gap.png', dpi=150); plt.close(fig)
 
 # ---------------------------------------------------------------- gain at the same drift gap
-fig, ax = plt.subplots(2, 3, figsize=(19.5, 9.6))
-for i, d in enumerate(('det1', 'det2', 'det5')):
+fig, ax = plt.subplots(2, 4, figsize=(25.5, 9.6))
+for i, d in enumerate(('det1', 'det2', 'det4', 'det5')):
     R, WF = D[d]
     same_d = (R.grel - 1).abs() < 0.03
     q1, q2 = R.lnG[same_d].quantile([0.2, 0.8])
@@ -115,9 +117,11 @@ fig.tight_layout(); fig.savefig(f'{OUT}/pulses_gain.png', dpi=150); plt.close(fi
 
 # ---------------------------------------------------------------- signatures: difference of mean shapes, measured changes
 PAIRS = [('det2: thicker drift gap\n(ridge x1.59 vs nominal)', ('det2', 'thick_gap'), ('det2', 'nominal_gap'), '#e50019'),
+         ('det4: thicker drift gap\n(thick vs thin zone)', ('det4', 'thicker_gap'), ('det4', 'thinner_gap'), '#e8a33d'),
          ('det5: thicker drift gap\n(x1.06 vs corner x0.94)', ('det5', 'thicker_gap'), ('det5', 'thinner_gap'), '#f47230'),
          ('det1: higher gain\n(same drift gap)', ('det1', 'high'), ('det1', 'low'), '#257de0'),
          ('det2: higher gain\n(same drift gap)', ('det2', 'high'), ('det2', 'low'), '#3e4a83'),
+         ('det4: higher gain\n(same drift gap)', ('det4', 'high'), ('det4', 'low'), '#b5762a'),
          ('det5: higher gain\n(same drift gap)', ('det5', 'high'), ('det5', 'low'), '#2e8b3e')]
 
 
@@ -159,7 +163,7 @@ for j, (q, lab, f) in enumerate(QS):
         axb[j].errorbar(i, m, e, color='#222222', capsize=4, lw=1.4)
         NUM.append(f'{name.replace(chr(10), " ")} | {q}: {m:+.2f} +- {e:.2f}')
     axb[j].axhline(1 if q == 'amp' else 0, color='#5c5c5c', lw=1)
-    axb[j].set(xticks=range(5), xticklabels=['det2\ngap', 'det5\ngap', 'det1\ngain', 'det2\ngain', 'det5\ngain'], title=lab)
+    axb[j].set(xticks=range(len(PAIRS)), xticklabels=[n.split(':')[0] + '\n' + ('gap' if 'gap\n' in n else 'gain') for n, *_ in PAIRS], title=lab)
     axb[j].grid(color=GRID, axis='y'); axb[j].set_axisbelow(True)
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_signatures.png', dpi=150); plt.close(fig)
 
@@ -196,15 +200,17 @@ def lab_gap(d, k):
     return f'{k.split("_")[0]} drift gap (x{CL[(d, k)][1].grel.median():.2f} of median)'
 
 
-fig, ax = plt.subplots(2, 2, figsize=(13.5, 9.0))
+fig, ax = plt.subplots(2, 3, figsize=(19.0, 9.0))
 avg_pair(ax[0, 0], ax[1, 0], ('det2', 'thin_gap'), ('det2', 'thick_gap'), lab_gap('det2', 'thin_gap'),
          lab_gap('det2', 'thick_gap'), 'det2: pads grouped by drift gap (same gain)')
-avg_pair(ax[0, 1], ax[1, 1], ('det5', 'thinner_gap'), ('det5', 'thicker_gap'), lab_gap('det5', 'thinner_gap'),
+avg_pair(ax[0, 2], ax[1, 2], ('det5', 'thinner_gap'), ('det5', 'thicker_gap'), lab_gap('det5', 'thinner_gap'),
          lab_gap('det5', 'thicker_gap'), 'det5: pads grouped by drift gap (same gain)')
+avg_pair(ax[0, 1], ax[1, 1], ('det4', 'thinner_gap'), ('det4', 'thicker_gap'), lab_gap('det4', 'thinner_gap'),
+         lab_gap('det4', 'thicker_gap'), 'det4: pads grouped by drift gap (same gain)')
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_avg_gap.png', dpi=150); plt.close(fig)
 
-fig, ax = plt.subplots(2, 3, figsize=(19.0, 9.0))
-for i, d in enumerate(('det1', 'det2', 'det5')):
+fig, ax = plt.subplots(2, 4, figsize=(25.0, 9.0))
+for i, d in enumerate(('det1', 'det2', 'det4', 'det5')):
     avg_pair(ax[0, i], ax[1, i], (d, 'low'), (d, 'high'), 'lowest-gain pads (20 %)', 'highest-gain pads (20 %)',
              f'{d}: pads grouped by gain (same drift gap)')
 fig.tight_layout(); fig.savefig(f'{OUT}/pulses_avg_gain.png', dpi=150); plt.close(fig)
