@@ -104,3 +104,37 @@ calibrated from the scan: `<run>/_variant_tref170_scanvd/`.
   Drift gap: det2 thin (x0.85) vs ridge (x1.59) x1.52, peak +50 ns, FWHM +16; det5 corner vs thicker x1.21, +30, +14 (corner
   class 179 pulses). Gain at fixed drift gap: det1 x1.88, peak -10, FWHM -6; det2 x1.56, 0, -4; det5 x1.26, +20, +3.
   Single-pulse slides moved to backup; the difference/bar slide dropped.
+
+## det4 (P2_4), added 10 Dec 2026: ~5.5 mm gap with a thin zone, 0.35 % water
+
+Runs: `det4_long3` (24 h, 430/730 V, 9-10 Dec, connectors 3-6, 8, 9), drift scan `det4_driftscan3` at mesh 430 V,
+alignment `det4_initial3` (12-8-26 series). The decoded_root on rays had been cleaned up; the long-run FEU 6/7 raw files
+were decoded locally (LaCie `.../long_run_det4_430_730/decoded_root`, 40 files, 14 GB). Alignment: stage-34 trimmed fit,
+plane z 244 mm. Commands:
+
+    43_deformation_waveforms.py det4_long3
+    48_deform_microtpc.py det4_long3 [--dt-scale=0.85]
+    47_deform_pulse_maps.py det4_long3 --t-ref 144
+    37_alignment_validation.py det4_long3 ; 45_deform_local_z.py det4_long3
+    44_deform_scan_regions.py --det det4            (new SETUPS entry)
+    50_deform_scan_microtpc.py det4_initial3 det4_long3 --gap-max 9
+    49_deform_decomposition.py det4_long3 --water 0.35 --gap0 5.6 --scan-dir <44 out>
+
+- Drift time at 430/730 V (pad pairs, wet diffusion x0.85): 144 ns all pads (det2 118 ns at the same voltages).
+- Gas fit (stage 50, all pads, 23 scan points): 0.35 % water and 5.6 mm at kappa 0.76 (chi2 14.5/21); kappa 0.67-0.85
+  gives 0.25-0.45 % and 6.5-5.0 mm; dry gas chi2 33. det4 is slower than det1/det2 at every drift field, which more water
+  cannot do (water makes the gas faster at high field): the gap is thicker. Quote 5.6 mm (5.0-6.5).
+- Gap map (stage 49, sliding 18 mm, 767 pads): median 5.46 mm, 5-95 % 4.58-6.11 mm; thin zone (108 pads > 0.5 mm below
+  the median) centred at pad (325, 237) mm, 0.85 of the median. Confirmed by the pad-pair drift time per zone (stage 48:
+  132 / 147 / 156 ns in the thin / median / thick zones, wet diffusion) and by the drift-scan amplitude stretch per
+  region (r = +0.62). The drift-scan TIMING check per region is not available: the zero-field point is too weak
+  (38 % efficiency, median 66 ADC), so the per-region t0 is not measured.
+- Real pulses (deck/make_figs_pulses.py, same gain): thicker zone (x1.10) vs thin (x0.89): x1.36 amplitude, +13 ns at
+  20 %, +6.5 ns rise, +8 ns FWHM. Higher gain at the same gap: x1.88, arrival +0.4 +- 0.8 ns, rise -2.4, FWHM -2.6 ns.
+- Gain map: ln G spread 0.28-0.29. Ion tail vs gain: -13.4 +- 5.4 ns per e-fold (24 regions), -15.6 within connectors,
+  r(S, ln G) = -0.38 per pad -> share 0.3-0.4 of the stage-54 prediction, amplification-gap rms ~5 um (4-5.5), like det2.
+- Which surface moves (stage 45, pad level): b = +0.17 to +0.39 over the estimators (board = -0.5, window = +0.5);
+  region fit chi2 136/22. Tentatively the window side; det2 and det5 were the board side. Not a result yet.
+- Losses: no-hit 0.70 %; logistic fit: gain -1.20 +- 0.15 per e-fold, gap and angle not significant. det4 is the
+  thickest Saclay gap and has the fewest lost muons, as stage 52 (gap scaling) expects.
+- Time spread per pad (single-pad, l20): 19.7 / 21.2 / 23.3 ns in the thin / median / thick classes = 0.14-0.15 x T_d.
