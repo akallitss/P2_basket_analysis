@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-07 17:14",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "4f33579",
+  "commit": "d72d3fa",
   "dirty": true
  },
  "run_key": "det3_initial1",
@@ -265,7 +265,7 @@
    "attribution": "bench"
   }
  ],
- "ingested": "2026-12-07 17:15",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det3_initial1/census.jpg",
   "efficiency_map": "det3_initial1/efficiency_map.jpg",

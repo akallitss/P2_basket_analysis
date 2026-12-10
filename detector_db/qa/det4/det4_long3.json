@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-10 10:26",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "2b6a2e0",
-  "dirty": false
+  "commit": "d72d3fa",
+  "dirty": true
  },
  "run_key": "det4_long3",
  "det": "det4",
@@ -146,7 +146,7 @@
    "ok": 756,
    "unwired": 512,
    "ok_no_tracks": 7,
-   "weak": 4,
+   "pillar": 4,
    "dead_noisy": 1
   },
   "n_wired_pads": 768,
@@ -156,32 +156,7 @@
   "strategy_overrides": {},
   "cabling_moved": [],
   "hot_pads": [],
-  "weak_pads": [
-   {
-    "channel_id": 327,
-    "feu": 6,
-    "channel": 248,
-    "resp": 0.273
-   },
-   {
-    "channel_id": 631,
-    "feu": 6,
-    "channel": 456,
-    "resp": 0.325
-   },
-   {
-    "channel_id": 635,
-    "feu": 6,
-    "channel": 452,
-    "resp": 0.318
-   },
-   {
-    "channel_id": 954,
-    "feu": 7,
-    "channel": 261,
-    "resp": 0.254
-   }
-  ],
+  "weak_pads": [],
   "alignment": {
    "plane_z": 244.0,
    "plane_z_configured": 244.0,
@@ -196,7 +171,6 @@
  "attribution": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/std_census/attribution.json",
   "counts": {
-   "bench+chamber": 4,
    "bench": 1
   },
   "halves": [],
@@ -245,13 +219,13 @@
    "level": "ok"
   },
   "readout_defect_fraction": {
-   "value": 0.006510416666666667,
+   "value": 0.0013020833333333333,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.005208333333333333,
+   "value": 0.0,
    "median": 0.015625,
    "worst": 0.0244140625,
    "level": "ok"
@@ -283,37 +257,9 @@
    "channel_id": 294,
    "cls": "dead_noisy",
    "attribution": "bench"
-  },
-  {
-   "feu": 6,
-   "channel": 248,
-   "channel_id": 327,
-   "cls": "weak",
-   "attribution": "bench+chamber"
-  },
-  {
-   "feu": 6,
-   "channel": 456,
-   "channel_id": 631,
-   "cls": "weak",
-   "attribution": "bench+chamber"
-  },
-  {
-   "feu": 6,
-   "channel": 452,
-   "channel_id": 635,
-   "cls": "weak",
-   "attribution": "bench+chamber"
-  },
-  {
-   "feu": 7,
-   "channel": 261,
-   "channel_id": 954,
-   "cls": "weak",
-   "attribution": "bench+chamber"
   }
  ],
- "ingested": "2026-12-10 10:27",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det4_long3/census.jpg",
   "efficiency_map": "det4_long3/efficiency_map.jpg",

@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 15:31",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "66aedb2",
+  "commit": "d72d3fa",
   "dirty": true
  },
  "run_key": "det2_long1",
@@ -134,7 +134,7 @@
    "unwired": 512,
    "ok_no_tracks": 168,
    "shorted": 6,
-   "weak": 3,
+   "pillar": 3,
    "silent": 1,
    "dead_noisy": 1
   },
@@ -145,26 +145,7 @@
   "strategy_overrides": {},
   "cabling_moved": [],
   "hot_pads": [],
-  "weak_pads": [
-   {
-    "channel_id": 327,
-    "feu": 6,
-    "channel": 504,
-    "resp": 0.192
-   },
-   {
-    "channel_id": 631,
-    "feu": 7,
-    "channel": 200,
-    "resp": 0.277
-   },
-   {
-    "channel_id": 635,
-    "feu": 7,
-    "channel": 196,
-    "resp": 0.297
-   }
-  ],
+  "weak_pads": [],
   "alignment": {
    "plane_z": 712.0,
    "plane_z_configured": 712.0,
@@ -179,7 +160,7 @@
  "attribution": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/p2_det1_det2_long_run_mesh_scan_7-9-26/long_run_mesh_430V_drift_600V/std_census/attribution.json",
   "counts": {
-   "chamber": 9,
+   "chamber": 6,
    "bench+chamber": 2
   },
   "halves": [],
@@ -213,6 +194,8 @@
   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det2/p2_det1_det2_long_run_mesh_scan_7-9-26_final_qa.pdf"
  ],
  "flags": [
+  "live-area efficiency: 0.903 worse than every reference chamber (worst 0.928, median 0.961)",
+  "any pad fired: 0.931 worse than every reference chamber (worst 0.938, median 0.971)",
   "pedestal RMS median [ADC]: 6.19 worse than every reference chamber (worst 5.67, median 5.645)"
  ],
  "flag_rules": {
@@ -241,13 +224,13 @@
    "level": "attention"
   },
   "readout_defect_fraction": {
-   "value": 0.014322916666666666,
+   "value": 0.010416666666666666,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.014322916666666666,
+   "value": 0.010416666666666666,
    "median": 0.015625,
    "worst": 0.0244140625,
    "level": "ok"
@@ -310,13 +293,6 @@
   },
   {
    "feu": 6,
-   "channel": 504,
-   "channel_id": 327,
-   "cls": "weak",
-   "attribution": "chamber"
-  },
-  {
-   "feu": 6,
    "channel": 499,
    "channel_id": 332,
    "cls": "shorted",
@@ -331,27 +307,13 @@
   },
   {
    "feu": 7,
-   "channel": 200,
-   "channel_id": 631,
-   "cls": "weak",
-   "attribution": "chamber"
-  },
-  {
-   "feu": 7,
-   "channel": 196,
-   "channel_id": 635,
-   "cls": "weak",
-   "attribution": "chamber"
-  },
-  {
-   "feu": 7,
    "channel": 510,
    "channel_id": 833,
    "cls": "dead_noisy",
    "attribution": "bench+chamber"
   }
  ],
- "ingested": "2026-11-29 15:33",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det2_long1/census.jpg",
   "efficiency_map": "det2_long1/efficiency_map.jpg",

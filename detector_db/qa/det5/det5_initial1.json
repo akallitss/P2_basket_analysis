@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-07 17:14",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "4f33579",
+  "commit": "d72d3fa",
   "dirty": true
  },
  "run_key": "det5_initial1",
@@ -175,8 +175,8 @@
  "attribution": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/std_census/attribution.json",
   "counts": {
-   "bench": 45,
-   "open": 19
+   "bench": 46,
+   "open": 18
   },
   "halves": [
    {
@@ -262,7 +262,7 @@
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.0185546875,
+   "value": 0.017578125,
    "median": 0.015625,
    "worst": 0.0244140625,
    "level": "ok"
@@ -335,7 +335,7 @@
    "channel": 153,
    "channel_id": 166,
    "cls": "shorted",
-   "attribution": "open"
+   "attribution": "bench"
   },
   {
    "feu": 6,
@@ -737,7 +737,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-12-07 17:15",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det5_initial1/census.jpg",
   "efficiency_map": "det5_initial1/efficiency_map.jpg",

@@ -92,15 +92,15 @@
     "mesh_V": 430,
     "drift_V": 600
    },
-   "details": "pedestal RMS median [ADC]: 6.19 worse than every reference chamber (worst 5.67, median 5.645)",
+   "details": "live-area efficiency: 0.903 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.931 worse than every reference chamber (worst 0.938, median 0.971); pedestal RMS median [ADC]: 6.19 worse than every reference chamber (worst 5.67, median 5.645)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det2_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_long1 (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det2_long1 (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "date": "2026-07-18",
@@ -249,8 +249,8 @@
      "href": "qa/det2_initial2.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_initial2 (2026-12-07 17:14)",
-   "added": "2026-12-07 17:15"
+   "source": "std_qa/qa_summary.json of det2_initial2 (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "date": "2026-11-25",
@@ -290,8 +290,8 @@
      "href": "qa/det2_long_repos.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det2_long_repos (2026-12-07 17:14)",
-   "added": "2026-12-07 17:15"
+   "source": "std_qa/qa_summary.json of det2_long_repos (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "date": "2026-11-26",

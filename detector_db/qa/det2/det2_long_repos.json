@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-07 17:14",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "4f33579",
+  "commit": "d72d3fa",
   "dirty": true
  },
  "run_key": "det2_long_repos",
@@ -151,7 +151,7 @@
    "dead_low_rate": 37,
    "shorted": 21,
    "dead_noisy": 7,
-   "weak": 3,
+   "pillar": 3,
    "silent": 1
   },
   "n_wired_pads": 1024,
@@ -163,26 +163,7 @@
   },
   "cabling_moved": [],
   "hot_pads": [],
-  "weak_pads": [
-   {
-    "channel_id": 631,
-    "feu": 6,
-    "channel": 456,
-    "resp": 0.4
-   },
-   {
-    "channel_id": 635,
-    "feu": 6,
-    "channel": 452,
-    "resp": 0.192
-   },
-   {
-    "channel_id": 954,
-    "feu": 7,
-    "channel": 261,
-    "resp": 0.464
-   }
-  ],
+  "weak_pads": [],
   "alignment": {
    "plane_z": 246.0,
    "plane_z_configured": 246.0,
@@ -200,7 +181,7 @@
    "bench": 45,
    "open": 13,
    "chamber": 6,
-   "bench+chamber": 5
+   "bench+chamber": 2
   },
   "halves": [
    {
@@ -292,16 +273,16 @@
    "level": "ok"
   },
   "readout_defect_fraction": {
-   "value": 0.0673828125,
+   "value": 0.064453125,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.0234375,
+   "value": 0.0205078125,
    "median": 0.015625,
    "worst": 0.0244140625,
-   "level": "watch"
+   "level": "ok"
   },
   "sparks_per_h": {
    "value": 1.1,
@@ -378,7 +359,7 @@
    "channel": 248,
    "channel_id": 327,
    "cls": "dead_noisy",
-   "attribution": "bench+chamber"
+   "attribution": "bench"
   },
   {
    "feu": 6,
@@ -696,20 +677,6 @@
    "attribution": "bench"
   },
   {
-   "feu": 6,
-   "channel": 456,
-   "channel_id": 631,
-   "cls": "weak",
-   "attribution": "bench+chamber"
-  },
-  {
-   "feu": 6,
-   "channel": 452,
-   "channel_id": 635,
-   "cls": "weak",
-   "attribution": "bench+chamber"
-  },
-  {
    "feu": 7,
    "channel": 254,
    "channel_id": 833,
@@ -743,13 +710,6 @@
    "channel_id": 944,
    "cls": "shorted",
    "attribution": "open"
-  },
-  {
-   "feu": 7,
-   "channel": 261,
-   "channel_id": 954,
-   "cls": "weak",
-   "attribution": "bench"
   },
   {
    "feu": 7,
@@ -808,7 +768,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-12-07 17:15",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det2_long_repos/census.jpg",
   "efficiency_map": "det2_long_repos/efficiency_map.jpg",

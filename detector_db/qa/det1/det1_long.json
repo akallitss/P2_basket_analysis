@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-11-29 15:31",
+ "made": "2026-12-10 10:54",
  "code": {
-  "commit": "66aedb2",
+  "commit": "d72d3fa",
   "dirty": true
  },
  "run_key": "det1_long",
@@ -141,7 +141,8 @@
    "dead_low_rate": 15,
    "dead_noisy": 7,
    "shorted": 4,
-   "weak": 3
+   "weak": 2,
+   "pillar": 1
   },
   "n_wired_pads": 1280,
   "dead_connectors": [
@@ -160,12 +161,6 @@
     "feu": 3,
     "channel": 485,
     "resp": 0.308
-   },
-   {
-    "channel_id": 631,
-    "feu": 4,
-    "channel": 72,
-    "resp": 0.283
    },
    {
     "channel_id": 1038,
@@ -227,9 +222,9 @@
   "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det1/p2_det1_long_run_6-30-26_final_qa.pdf"
  ],
  "flags": [
-  "live-area efficiency: 0.54 worse than every reference chamber (worst 0.874, median 0.9085)",
-  "any pad fired: 0.645 worse than every reference chamber (worst 0.907, median 0.9465)",
-  "validation FLAGs: 3 worse than every reference chamber (worst 2, median 1)"
+  "live-area efficiency: 0.54 worse than every reference chamber (worst 0.928, median 0.961)",
+  "any pad fired: 0.645 worse than every reference chamber (worst 0.938, median 0.971)",
+  "validation FLAGs: 3 worse than every reference chamber (worst 0, median 0)"
  ],
  "flag_rules": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
@@ -257,7 +252,7 @@
    "level": "attention"
   },
   "readout_defect_fraction": {
-   "value": 0.1109375,
+   "value": 0.11015625,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "watch"
@@ -289,7 +284,7 @@
  },
  "verdict": "attention",
  "attribution_channels": [],
- "ingested": "2026-11-29 15:33",
+ "ingested": "2026-12-10 10:54",
  "thumbs": {
   "census": "det1_long/census.jpg",
   "efficiency_map": "det1_long/efficiency_map.jpg",

@@ -87,15 +87,15 @@
     "mesh_V": 420,
     "drift_V": 600
    },
-   "details": "live-area efficiency: 0.54 worse than every reference chamber (worst 0.874, median 0.9085); any pad fired: 0.645 worse than every reference chamber (worst 0.907, median 0.9465); validation FLAGs: 3 worse than every reference chamber (worst 2, median 1)",
+   "details": "live-area efficiency: 0.54 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.645 worse than every reference chamber (worst 0.938, median 0.971); validation FLAGs: 3 worse than every reference chamber (worst 0, median 0)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det1_long.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_long (2026-11-29 15:31)",
-   "added": "2026-11-29 15:33"
+   "source": "std_qa/qa_summary.json of det1_long (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "date": "2026-07-01",
@@ -216,8 +216,8 @@
      "href": "qa/det1_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_initial1 (2026-12-07 17:14)",
-   "added": "2026-12-07 17:14"
+   "source": "std_qa/qa_summary.json of det1_initial1 (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "id": "qa:det1_long5",
@@ -241,8 +241,8 @@
      "href": "qa/det1_long5.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det1_long5 (2026-12-07 17:14)",
-   "added": "2026-12-07 17:15"
+   "source": "std_qa/qa_summary.json of det1_long5 (2026-12-10 10:54)",
+   "added": "2026-12-10 10:54"
   },
   {
    "date": "2026-07-22",
