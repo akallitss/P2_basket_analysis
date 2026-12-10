@@ -177,6 +177,17 @@
    ],
    "source": "session 2026-12-10, check of combined_hits FEU content",
    "added": "2026-12-10 10:27 ak271430"
+  },
+  {
+   "date": "2026-12-10",
+   "type": "analysis",
+   "title": "Deformation chain (stages 43-50): drift gap ~5.5 mm, 0.35 % water",
+   "details": "det4_long3 430/730 V: pad-pair drift time 144 ns (det2 118 ns). Drift-scan gas fit 5.6 mm (5.0-6.5), 0.35 % water (0.25-0.45), dry gas excluded. Gap map median 5.5 mm, 5-95 % 4.6-6.1, thin zone at 0.85 of the median. Gain map partly amplification gap (~5 um rms). Which surface moves: tentative (window side?).",
+   "runs": [
+    "det4_long3"
+   ],
+   "source": "cosmic_bench_analysis/DEFORM_det1_det5_20261208.md (det4 section), commit 8cc6179",
+   "added": "2026-12-10 13:55 ak271430"
   }
  ]
 }
