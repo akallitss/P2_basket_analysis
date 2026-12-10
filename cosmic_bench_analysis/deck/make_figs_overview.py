@@ -36,17 +36,17 @@ MESH = {
 }
 DRIFT = {   # (mesh, drift voltages, eff, gap mm for the field axis)
     'det1': (415, [465, 515, 565, 615, 665, 715, 765, 815, 865, 915, 965],
-             [89.8, 94.4, 95.3, 96.5, 97.1, 96.3, 96.8, 97.4, 97.2, 96.5, 96.9], 4.0),
+             [89.8, 94.4, 95.3, 96.5, 97.1, 96.3, 96.8, 97.4, 97.2, 96.5, 96.9], 4.2),   # gap: stage 50 (0.8 % water)
     'det3': (420, [470, 520, 570, 620, 670, 720, 770, 820, 870, 900],
-             [80.9, 91.5, 93.9, 95.5, 93.7, 94.2, 92.3, 94.2, 95.6, 94.9], 4.0),
-    'det5': (420, [520, 570, 620, 670, 720, 770, 820], [88.2, 95.0, 95.1, 95.3, 96.1, 96.2, 95.6], 6.4),
+             [80.9, 91.5, 93.9, 95.5, 93.7, 94.2, 92.3, 94.2, 95.6, 94.9], 4.0),   # gap not measured: 4 mm design
+    'det5': (420, [520, 570, 620, 670, 720, 770, 820], [88.2, 95.0, 95.1, 95.3, 96.1, 96.2, 95.6], 6.4),   # gap: stage 58 (6.0-6.75)
 }
 d2 = f'{A}/det2/p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26'
 m2 = pd.read_csv(f'{d2}/mesh_scan/11_hv_scan_efficiency/efficiency_vs_hv_without_connectors_1_10_spark_vetoed.csv')
 MESH['det2'] = (m2.hv.tolist(), (100 * m2.eff_reco).tolist())
 r2 = pd.read_csv(f'{d2}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_10_spark_vetoed.csv')
 r2 = r2[r2.drift > r2.mesh]
-DRIFT['det2'] = (430, r2.drift.tolist(), (100 * r2.eff_reco).tolist(), 4.0)
+DRIFT['det2'] = (430, r2.drift.tolist(), (100 * r2.eff_reco).tolist(), 4.4)   # nominal zone, stage 50
 # det4 12-8-26 series (P1, det2's place and cabling minus c2/c7), STD-v1, same stage-11/16 tables as det2.
 d4 = f'{A}/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26'
 m4 = pd.read_csv(f'{d4}/mesh_scan/11_hv_scan_efficiency/efficiency_vs_hv_without_connectors_1_2_7_10_spark_vetoed.csv')
@@ -54,7 +54,7 @@ MESH['det4'] = (m4.hv.tolist(), (100 * m4.eff_reco).tolist())
 r4 = pd.read_csv(f'{d4}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_2_7_10_spark_vetoed.csv')
 ZERO4 = 100 * r4.loc[r4.drift == r4.mesh, 'eff_reco'].iloc[0]   # the zero-field point (drift = mesh)
 r4 = r4[r4.drift > r4.mesh]
-DRIFT['det4'] = (430, r4.drift.tolist(), (100 * r4.eff_reco).tolist(), 4.0)
+DRIFT['det4'] = (430, r4.drift.tolist(), (100 * r4.eff_reco).tolist(), 5.6)   # stage 50 (5.0-6.5)
 
 fig, ax = plt.subplots(1, 2, figsize=(15, 5.6))
 for d in ('det1', 'det2', 'det4', 'det5'):
@@ -66,10 +66,10 @@ for d in ('det1', 'det2', 'det3', 'det4', 'det5'):
     m, x, y, g = DRIFT[d]
     E = (np.array(x) - m) / (g / 10)
     ax[1].errorbar(E, y, 0.5, fmt='o-', color=COL[d], ms=6, lw=1.6,
-                   label=f'{d} (mesh {m} V' + (', gap 6.4 mm)' if g != 4.0 else ')'))
-ax[1].set(xlabel='drift field [V/cm]', ylabel='efficiency [%]', ylim=(78, 100),
+                   label=f'{d} (mesh {m} V, gap {g:g} mm' + (', design)' if d == 'det3' else ')'))
+ax[1].set(xlabel='drift field = (V_drift - V_mesh) / measured gap [V/cm]', ylabel='efficiency [%]', ylim=(78, 100),
           title='Drift scans (mesh fixed)')
-ax[1].annotate(f'det4 at zero drift field: {ZERO4:.0f} %', xy=(0.25, 0.30), xycoords='axes fraction',
+ax[1].annotate(f'det4 at zero drift field: {ZERO4:.0f} %', xy=(0.33, 0.52), xycoords='axes fraction',
                color=COL['det4'], fontsize=12)
 for a in ax:
     a.grid(color=GRID); a.legend(frameon=False, fontsize=12, loc='lower right')
@@ -156,7 +156,8 @@ gas = aw.load_gases()
 tabs = sorted([(f, gas[kk]) for kk, f in aw.FAMILIES['h2o'] if kk in gas], key=lambda t: t[0])
 # (scan key, zone, best fit at kappa 0.76 from the stage-50 summary: water %, gap mm)
 G50 = {'det1': ('det1_initial1', 'all', 0.80, 4.2), 'det2': ('det2_initial2', 'nominal', 0.60, 4.4),
-       'det4': ('det4_initial3', 'all', 0.35, 5.6), 'det5': ('det5_initial1', 'all', 1.15, 8.0)}
+       'det4': ('det4_initial3', 'all', 0.35, 5.6),
+       'det5': ('det5_initial1', 'all', 1.5, 6.75)}   # det5: stage 58 joint fit (stage 50 alone: 5 points, 6-9 mm)
 fig, ax = plt.subplots(figsize=(8.6, 5.6))
 for d, (sk, zn, fw, gp) in G50.items():
     c = qa.get_config(sk)
@@ -184,3 +185,26 @@ ax.set(xticks=[0, 1, 2, 3], xticklabels=['det1', 'det2', 'det4', 'det5'], xlim=(
        ylabel='ion-tail term S per e-fold of gain [ns]', title='Does the pulse get shorter where the gain is high?')
 ax.grid(color=GRID, axis='y'); ax.legend(frameon=False, fontsize=12, loc='lower right')
 fig.tight_layout(); fig.savefig(f'{OUT}/ampgap_test.png', dpi=160); plt.close(fig)
+
+# ------------------------------------------------------------------ det4 vs det2 at low drift field (stage 16 tables, measured gaps)
+fig, ax = plt.subplots(1, 2, figsize=(15, 5.4))
+for d, t, g in (('det2', pd.read_csv(f'{d2}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_10_spark_vetoed.csv'), 4.4),
+                ('det4', pd.read_csv(f'{d4}/drift_scan/16_drift_scan_efficiency/efficiency_vs_drift_without_connectors_1_2_7_10_spark_vetoed.csv'), 5.6)):
+    t = t.copy(); t['dV'] = t.drift - t.mesh; t = t[t.dV > 0]
+    E = t.dV / (g / 10)
+    ref = t[(t.dV >= 300) & (t.dV <= 500)].amp_median.median()
+    ax[0].plot(E, t.amp_median / ref, 'o-', color=COL[d], ms=6, lw=1.6,
+               label=f'{d} (gap {g:g} mm): plateau {ref:.0f} ADC')
+    ax[1].plot(E, 100 * t.eff_reco, 'o-', color=COL[d], ms=6, lw=1.6, label=f'{d} (gap {g:g} mm)')
+    NUM.append(f'lowfield {d}: ' + ', '.join(f'{e:.0f} V/cm {a:.2f} {100 * f:.1f}%' for e, a, f in
+                                            zip(E[:4], (t.amp_median / ref)[:4], t.eff_reco[:4])))
+ax[0].set(xlim=(0, 1250), ylim=(0, 1.3), xlabel='drift field [V/cm] (measured gap)',
+          ylabel='median amplitude / its plateau', title='Charge kept at low field (same mesh 430 V)')
+ax[1].set(xlim=(0, 1250), ylim=(60, 100), xlabel='drift field [V/cm] (measured gap)', ylabel='efficiency [%]',
+          title='Efficiency')
+for a in ax:
+    a.grid(color=GRID); a.legend(frameon=False, fontsize=12, loc='lower right')
+fig.tight_layout(); fig.savefig(f'{OUT}/lowfield_det2_det4.png', dpi=160); plt.close(fig)
+with open(f'{OUT}/numbers.txt', 'a') as fh:
+    fh.write('\n'.join(n for n in NUM if n.startswith('lowfield')) + '\n')
+print('\n'.join(n for n in NUM if n.startswith('lowfield')))
