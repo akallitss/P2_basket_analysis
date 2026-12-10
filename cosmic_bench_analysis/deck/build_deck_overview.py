@@ -207,21 +207,23 @@ for sh in title_slide.shapes:
     if 'R&D Final Phase' in old:
         settext('The Five Pre-production Chambers: What We Measured and How We Analyse It')
     elif 'November' in old:
-        settext('Wednesday, 9 December 2026')
+        settext('Thursday, 10 December 2026')
 title_slide.notes_slide.notes_text_frame.text = (
     'Starting point for the overview paper on the five pre-production chambers. For each chamber: which data we have, '
     'how they go through the analysis pipeline (one set of definitions for all of them since 7 Dec), the efficiency '
-    'and the maps of drift gap, timing and gain that came out of it this week.')
+    'and the maps of drift gap, timing and gain that came out of it this week. Update 10 Dec: det4 bench series of 8-10 Dec '
+    '(24 h long run, mesh and drift scans) added.')
 
 # ================================================================ answer in one slide
 s = new_slide('Five Chambers in One Slide',
               'Live-area efficiency, closest cluster within 20 mm of the M3 track, accidental subtraction applied, the same '
-              'STD-v1 definitions for every chamber (7 Dec). Maps: stages 43-49 on the long runs (8 Dec).')
+              'STD-v1 definitions for every chamber (7 Dec). Maps: stages 43-49 on the long runs (8 Dec). det4: 24 h long run of '
+              '9-10 Dec on the P1 plane at det2\'s voltages (430/730 V), connectors 3-6, 8, 9.')
 CH = [
     ('det1', '96.3 %', '24 h long run, both scans', 'Gap flat; the timing map is its gain gradient'),
     ('det2', '95.9 %', 'long run, both scans, waveforms', 'Gap 3.3 / 4.0 / 6-7 mm: the reference study'),
     ('det3', '88.8 %', 'drift scan only (dying chamber)', 'No long run: not a performance number'),
-    ('det4', '92.8 %', 'one long run, charging up 75 to 97 %', 'New bench run being recorded this week'),
+    ('det4', '98.7 %', '24 h long run, both scans (8-10 Dec)', 'Flat over 24 h; maps next (waveforms kept)'),
     ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6-8 mm absolute'),
 ]
 for i, (d, e, have, msg) in enumerate(CH):
@@ -231,7 +233,7 @@ for i, (d, e, have, msg) in enumerate(CH):
     card(s, x, 2.8, 2.3, 2.75, 'Data', [have, [('Result', {'b': True, 'c': RED, 'size': 15})], msg],
          size=14)
 keybox(s, 0.6, 5.85, 12.15, 0.65,
-       'One set of definitions for all chambers: det1, det2 and det5 agree at 96 %. det3 and det4 still need a clean bench run.')
+       'One set of definitions for all chambers: det1, det2, det5 at 96 %, det4 98.7 %. det3 still needs a clean bench run.')
 
 # ================================================================ part 1: data
 divider('1. What Was Measured')
@@ -239,31 +241,32 @@ divider('1. What Was Measured')
 s = new_slide('The Data Behind Each Chamber',
               'Bench = DREAM cosmic bench, Ar/iC4H10 95/5, M3 telescope. Green = usable, amber = usable with a caveat, '
               'red = missing or unusable. Waveforms = decoded_root kept (needed for drift-gap, timing and gain maps). '
-              'Source: inventory of 7 Dec (detector_db/qa, LaCie Cosmic_Bench, mpgd26 report data).')
+              'Source: inventory of 7 Dec (detector_db/qa, LaCie Cosmic_Bench, mpgd26 report data); det4 row = 12-8-26 series '
+              '(decoded_root of every sub-run kept on the DAQ PC, not fetched yet).')
 rows = [['', 'Long run', 'Mesh scan', 'Drift scan', 'Waveforms', 'Fe55', 'SPS beam'],
         ['det1', '24 h, 415/615 V', '355-430 V', '465-965 V', 'long run (10/15 files)', 'VMM, Sep-Oct', 'MID, whole test'],
         ['det2', '7.6 h, 430/730 V', '340-420 V', '430-955 V', 'everything', 'DREAM, 7-18', '~1 day'],
         ['det3', 'none', 'taken while dying', '470-900 V', 'none', 'dead (7-18)', 'OUT, whole test'],
-        ['det4', '10 h, charging up', 'none', 'dead (5 %)', 'none', 'none', '~2 days'],
+        ['det4', '24 h, 430/730 V', '340-420 V', '430-1000 V, zero field', 'all runs (DAQ PC)', 'none', '~2 days'],
         ['det5', '12 h, 420/820 V', '350-420 V, no plateau', '420-820 V', 'long run', 'none', '2D scan, then VMM']]
 st = {(1, 1): OK, (1, 2): OK, (1, 3): OK, (1, 4): PART, (1, 5): PART, (1, 6): OK,
       (2, 1): PART, (2, 2): OK, (2, 3): OK, (2, 4): OK, (2, 5): OK, (2, 6): PART,
       (3, 1): NO, (3, 2): NO, (3, 3): PART, (3, 4): NO, (3, 5): NO, (3, 6): OK,
-      (4, 1): PART, (4, 2): NO, (4, 3): NO, (4, 4): NO, (4, 5): NO, (4, 6): PART,
+      (4, 1): OK, (4, 2): OK, (4, 3): OK, (4, 4): PART, (4, 5): NO, (4, 6): PART,
       (5, 1): OK, (5, 2): PART, (5, 3): OK, (5, 4): OK, (5, 5): NO, (5, 6): OK}
 table(s, 0.6, 1.4, 12.15, [1.0, 1.95, 1.95, 1.65, 2.1, 1.6, 1.9], rows, size=13, row_h=0.62, fills=st)
 keybox(s, 0.6, 5.55, 12.15, 0.85,
-       'Complete sets for det1, det2 and det5. det3 and det4 lack a usable long run and scans on the bench; '
+       'Complete bench sets for det1, det2, det4 and det5. det3 lacks a usable long run and scans; '
        'Fe55 on DREAM exists only for det2.', size=14)
 
 s = new_slide('What Is Missing for the Overview Paper',
-              'det4 is on the bench now (week of 8 Dec). det3 afterwards; it is alive on the VMM stand. '
+              'det4 measured on the bench 8-10 Dec (12-8-26 series). det3 next; it is alive on the VMM stand. '
               'A drift scan with a real zero-field point (dV = 0, mesh already at its setting) is what lets the chamber '
               'calibrate its own drift velocity: det1 7-19 does not have one.')
-card(s, 0.6, 1.35, 3.85, 3.3, 'det4: this week', [
-    'Long run at a stable gain (the July run was still charging up)',
-    'Mesh and drift scan, waveforms kept',
-    'Then: standard QA, efficiency and the maps with the same chain'], fill=PALEGREEN, head_color=GREEN, size=14)
+card(s, 0.6, 1.35, 3.85, 3.3, 'det4: measured 8-10 Dec', [
+    '24 h long run at 430/730 V: 98.7 %, flat',
+    'Mesh scan 340-420 V, drift scan 430-1000 V with a zero-field point',
+    'Next: fetch the waveforms, run the maps chain'], fill=PALEGREEN, head_color=GREEN, size=14)
 card(s, 4.6, 1.35, 3.85, 3.3, 'det3: next', [
     'Same programme as det4',
     'Today only a 2 h initial run that lost 12 points while running, and a drift scan',
@@ -273,7 +276,7 @@ card(s, 8.6, 1.35, 4.15, 3.3, 'For every chamber', [
     'Fe55 on DREAM: an electron scale for every chamber, not only det2 / det1 (VMM)',
     'Keep the waveforms of every run (needed for the maps)'], size=14)
 keybox(s, 0.6, 4.95, 12.15, 0.85,
-       'With det4 and det3 re-measured, all five chambers go through one pipeline with one set of definitions.', size=14)
+       'det4 done on the bench; with det3 re-measured, all five chambers go through one pipeline with one set of definitions.', size=14)
 
 # ================================================================ part 2: pipeline
 divider('2. The Analysis Pipeline')
@@ -299,7 +302,7 @@ s = new_slide('One Set of Definitions for Every Chamber (STD-v1)',
               'Validated on det2_long_repos (27 Nov, stage 37), applied to det1/det3/det4/det5 on 7 Dec. '
               'Old products kept in <run>/_pre_std_20261207/.')
 for i, (h, b) in enumerate([
-        ('Alignment', ['Trimmed pad to M3 fit (15 mm)', 'Plane z from the census fit: det1 710, det4 712 mm (nominal 702)']),
+        ('Alignment', ['Trimmed pad to M3 fit (15 mm)', 'Plane z from the census fit: det1 710, det4 (July) 712 mm (nominal 702)']),
         ('Denominator', ['2 mm guard at dead tiles and the outer edge', 'Census defect list per chamber and cabling',
                          'Quote the excluded fraction too']),
         ('Numerator', ['Closest cluster (20 mm links) within 20 mm of the track (was 40 mm on the far plane)']),
@@ -330,11 +333,15 @@ divider('3. Efficiency')
 
 s = new_slide('Old and New Efficiency, Same Runs',
               'Live-area efficiency (%) before and after the STD-v1 re-run of 7 Dec; det2 was already on these '
-              'definitions. det3: 2 h run during which the chamber lost 12 points. det4: charging up, 75 to 97 % over 10 h.')
+              'definitions. det3: 2 h run during which the chamber lost 12 points. det4: charging up, 75 to 97 % over 10 h (July, '
+              'far plane); new bar = det4_long3, 24 h of 9-10 Dec on P1 at 430/730 V, 102k tracks, 98.66 % after accidentals. '
+              'Two of its 20 files had been combined with one FEU only on the DAQ PC (half the chamber silent 72 min each); '
+              're-combined from the per-FEU hits before this number.')
 cd = CategoryChartData()
 cd.categories = ['det1', 'det2', 'det3', 'det4', 'det5']
 cd.add_series('old definitions', (93.4, 95.9, 86.0, 88.3, 87.4))
 cd.add_series('STD-v1 (7 Dec)', (96.3, 95.9, 88.8, 92.8, 96.6))
+cd.add_series('det4 new run (10 Dec)', (None, None, None, 98.7, None))
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.3), Inches(7.6), Inches(4.6), cd)
 ch = gf.chart
 style_chart(ch, 13)
@@ -343,7 +350,7 @@ va = ch.value_axis; va.minimum_scale = 80; va.maximum_scale = 100; va.major_unit
 va.major_gridlines.format.line.color.rgb = RGBColor(0xE6, 0xE6, 0xE6)
 va.format.line.fill.background()
 ch.category_axis.format.line.color.rgb = RGBColor(0xA6, 0xA6, 0xA6)
-for ser, col in zip(ch.plots[0].series, (RGBColor(0xBF, 0xBF, 0xBF), RED)):
+for ser, col in zip(ch.plots[0].series, (RGBColor(0xBF, 0xBF, 0xBF), RED, AMBER)):
     ser.format.fill.solid(); ser.format.fill.fore_color.rgb = col
 pl = ch.plots[0]; pl.gap_width = 70; pl.has_data_labels = True
 pl.data_labels.number_format = '0.0'; pl.data_labels.number_format_is_linked = False
@@ -352,14 +359,17 @@ side(s, [dict(t='Reading', head=True, size=16),
          dict(t='det1, det2, det5 agree at 96 % on the bench'),
          dict(t='det5 +9 pt: bench channels, not the chamber; the old "det5 has less gain" conclusion is void'),
          dict(t='det1 +2.9, det4 +4.5: alignment, guards, defect lists'),
-         dict(t='Stage 12 passes 7/7 on every far-plane run')], x=8.55, y=1.4, w=4.2, h=4.6)
+         dict(t='det4 new run: 98.7 %, flat over 24 h; the July 92.8 % was charging up'),
+         dict(t='Stage 12 passes 7/7 on every far-plane run and on det4')], x=8.55, y=1.4, w=4.2, h=4.6)
 
 s = new_slide('Efficiency vs Mesh and Drift Voltage',
               'eff_reco per scan point, about 2-3k tracks per point (+-0.5 pt), no accidental subtraction (subtract ~1 %). '
-              'det5 field axis uses a 6.4 mm gap (stage 58: 6.0-6.75 mm). det2 = 24 Nov; det1 = 19 Jul; det3 = 16 Jul; det5 = 8 Sep.')
+              'det5 field axis uses a 6.4 mm gap (stage 58: 6.0-6.75 mm). det2 = 24 Nov; det1 = 19 Jul; det3 = 16 Jul; det5 = 8 Sep; '
+              'det4 = 8-9 Dec (mesh scan with the drift 300 V above the mesh; drift scan at mesh 430 V from the zero-field point, '
+              '38 %, which is off the axis).')
 pic(s, FIG + 'scans.png', 0.5, 1.3, w=12.3, h=4.4)
 keybox(s, 0.6, 5.85, 12.15, 0.65,
-       'Drift plateaus at 96-97 % from ~400 V/cm; det5 still rising at 420 V mesh; det3 plateau 94-95 % while dying.', size=14)
+       'Drift plateaus at 96-97 % from ~400 V/cm; det4 at 97-99 % already from 60 V/cm; det5 still rising at 420 V mesh.', size=14)
 
 # ================================================================ part 4: surfaces
 divider('4. Efficiency and Timing Surfaces')
@@ -367,7 +377,7 @@ divider('4. Efficiency and Timing Surfaces')
 SURFNOTE = ('Per pad. Efficiency: tracks in the live area whose nearest pad is this one, closest cluster within 20 mm, '
             'pooled over 18 mm (stage-06 track list, STD-v1); grey = no live track. Timing: stage-19 timing surface, '
             'median time of max of the pad minus the chamber median, and its sigma (pads with >= 30 hits). '
-            'Common colour scales on all three chambers.')
+            'Common colour scales on all chambers.')
 SURF = [
     ('det1', 'det1: Efficiency and Timing Surfaces', ' det1_long5, 415/615 V, 98.8k tracks.', [
         ('Efficiency', '5-95 % of pads 88.5-99.1 %. The red islands are the 7 noisy pads: hits dropped, tracks kept (0.6 pt)'),
@@ -377,6 +387,10 @@ SURF = [
         ('Efficiency', '5-95 % of pads 93.0-98.7 %. Pads 631, 635, 954 low here and on det1/det5: bench channels'),
         ('Timing', 'pad medians rms 13.4 ns: the 6-7 mm ridge is +15 ns late, the thin centre early'),
         ('Time spread', 'median 24 ns, 35-40 ns on the ridge: the thick gap costs resolution')]),
+    ('det4', 'det4: Efficiency and Timing Surfaces', ' det4_long3 (24 h, 9-10 Dec), 430/730 V, 102.4k tracks.', [
+        ('Efficiency', '5-95 % of pads 96.7-99.5 %. The four low islands are pads 327, 631, 635, 954 (54-65 %): low on every chamber'),
+        ('Timing', 'pad medians rms 8.4 ns, in bands across the board: not decomposed yet (needs the waveforms)'),
+        ('Time spread', 'median 24 ns per pad, the same as det2 at the same voltages and plane')]),
     ('det5', 'det5: Efficiency and Timing Surfaces', ' det5_long1, 420/820 V, 52.0k tracks.', [
         ('Efficiency', '85.1-99.4 % (5-95 %): weak chip-edge pads, bench pads 635/327, and a low outer row (to check)'),
         ('Timing', 'pad medians rms 12.9 ns: late on the thick left side, early in the thin corner'),
@@ -391,18 +405,18 @@ for d, ttl, run, cards in SURF:
 s = new_slide('Two Things the Efficiency Maps Show',
               'Effect on the live-area efficiency if the pads are taken out of the denominator (same track lists). '
               'Not applied to any number in this deck: it is a definition choice to make once for all chambers.')
-rows = [['', 'det1', 'det2', 'det5'],
-         ['Live-area efficiency (STD-v1, before accidentals)', '96.26 %', '95.92 %', '96.56 %'],
-         ['Without the noisy pads of the config', '96.87 %', 'none listed', 'none listed'],
-         ['Without pads 327, 631, 635, 954', '96.47 %', '96.13 %', '96.73 %']]
-table(s, 0.6, 1.35, 12.15, [4.65, 2.5, 2.5, 2.5], rows, size=14, row_h=0.55)
+rows = [['', 'det1', 'det2', 'det4', 'det5'],
+         ['Live-area efficiency (STD-v1, before accidentals)', '96.26 %', '95.92 %', '98.68 %', '96.56 %'],
+         ['Without the noisy pads of the config', '96.87 %', 'none listed', 'none listed', 'none listed'],
+         ['Without pads 327, 631, 635, 954', '96.47 %', '96.13 %', '98.89 %', '96.73 %']]
+table(s, 0.6, 1.35, 12.15, [4.15, 2.0, 2.0, 2.0, 2.0], rows, size=14, row_h=0.55)
 card(s, 0.6, 3.85, 5.95, 1.85, 'Noisy pads (det1)', [
     'Their hits are dropped, their tracks stay in the denominator: 20 % efficient instead of 96 %',
     'Exclude them like dead pads (with the guard)?'], size=13)
-card(s, 6.8, 3.85, 5.95, 1.85, 'Same pads low on three chambers', [
-    '40-60 % on det1, det2 and det5, months apart: bench channels (std_bench_channels rule)',
+card(s, 6.8, 3.85, 5.95, 1.85, 'Same pads low on four chambers', [
+    '40-65 % on det1, det2, det4 and det5, months apart: bench channels (std_bench_channels rule)',
     'Add them to the bench list and the census'], size=13)
-keybox(s, 0.6, 5.9, 12.15, 0.6, 'Together: det1 ~97.1 %, det2 96.1 %, det5 96.7 % - to decide before the paper numbers.', size=14)
+keybox(s, 0.6, 5.9, 12.15, 0.6, 'Together: det1 ~97.1 %, det2 96.1 %, det4 98.9 %, det5 96.7 % - to decide before the paper numbers.', size=14)
 
 # ================================================================ part 5: maps
 divider('5. Drift Gap, Timing and Gain Maps')
@@ -592,13 +606,13 @@ s = new_slide('Summary and Next Steps',
               'Documents: RERUN_STD_V1_20261207.md, DEFORM_det1_det5_20261208.md, HANDOFF_det2_deformation_20261127.md.')
 card(s, 0.6, 1.35, 5.95, 3.4, 'Where we are', [
     'One pipeline and one set of definitions for all five chambers',
-    'det1, det2, det5: 96 % on the bench, full scans, maps',
+    'det1, det2, det5: 96 % on the bench, full scans, maps; det4: 98.7 %, full scans',
     'det1 flat gap, det2 bent, det5 thick with a thin corner',
     'Water 0.6-0.8 % (det1, det2), 1.2-1.5 % (det5)',
     'Gain map = amplification gap only on det1',
     'Time resolution follows the drift time'], size=15)
 card(s, 6.8, 1.35, 5.95, 3.4, 'Next', [
-    'det4 bench run this week, det3 after: same chain',
+    'det4: waveforms and the maps chain; det3 bench run next',
     'Drift scans with a clean zero-field point',
     'Fe55 on DREAM for an electron scale on every chamber',
     'det5 absolute gap: frame measurement or known water'], fill=PALEGREEN, head_color=GREEN, size=16)
