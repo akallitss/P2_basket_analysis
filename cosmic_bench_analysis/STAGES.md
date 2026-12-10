@@ -12,7 +12,7 @@ scans, **STUDY** = bespoke study (keep, do not run routinely), **REP** = report 
 | script | what | inputs |
 |---|---|---|
 | `run_standard_qa.sh <key> [--census-only\|--skip-pipeline] [--with-lattice]` | the driver | |
-| `std_census.py` | automatic read-out defects with no hand config: cabling of every half (any connector, any order), dead / dead-noisy / weak / hot / silent pads, shorted groups; own trimmed alignment and plane-z scan; `defects_proposed.json`, `compare_config.txt`, `census.png` | CH, M3, HV |
+| `std_census.py` | automatic read-out defects with no hand config: cabling of every half (any connector, any order), dead / dead-noisy / weak / hot / silent pads, big-pillar pads (class `pillar`), shorted groups; own trimmed alignment and plane-z scan; `defects_proposed.json`, `compare_config.txt`, `census.png` | CH, M3, HV |
 | `std_bench_channels.py` | bench vs chamber attribution of every defect across all runs with a census; `<Analysis>/_bench_dream/`, per-run `attribution.json` | census outputs |
 | `std_qa_summary.py` | one `std_qa/qa_summary.json` per run for the detector database (operating point, settings, efficiency, accidentals, denominator, defects, flags, figures, sources) | stage outputs |
 | `run_p2_pipeline.sh <key>` | stages 02-10, 12, 27, 28, 30-33, 27, 19 (called by the driver); `--scan mesh\|drift` for scans | |
@@ -24,6 +24,13 @@ Validated 29 Nov 2026: with no hand config `std_census` reproduces every hand-fo
 and hot pads, det3's noisy pad 510. `std_bench_channels` then shows that the det2 dead pin row, the c9 top "flip",
 11 of the 13 dead-but-noisy pads, the weak pads and 2 of the 8 shorts are **bench** channels (same FEU channel bad on
 det5 in September through a different chamber connector).
+
+Correction 10 Dec 2026: the "weak pads" 327 / 631 / 635 / 954 are not bench channels. They are weak on every chamber through
+DIFFERENT FEU channels; each has one of the 5 big insulation pillars (6.15 mm, mask Gerber) on it: ~20 % response within
+r + 1 mm of the pillar, the chamber's normal response away from it. `std_census` now tests this from the data (`--pillar-guard`,
+`--pillar-margin`) and classes them `pillar`: kept in the denominator (stage 27 books the loss, 0.20-0.24 pt), not a defect,
+not attributed; `std_bench_channels` counts `pillar` as a healthy channel. On det2_long_repos pad 327 stays dead_noisy (no
+response away from the pillar either; FEU 6 ch 248, bad on det5 and det2 between 8 Sep and 25 Nov, healthy on 19 Jul and 8 Dec).
 
 ## Standard-type QA stages (run by the pipeline unless noted)
 
