@@ -141,6 +141,42 @@
    ],
    "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
    "added": "2026-12-07 16:59 ak271430"
+  },
+  {
+   "id": "qa:det4_long3",
+   "date": "2026-12-08",
+   "type": "qa",
+   "title": "Standard QA det4_long3: 98.7% live area at 430/730 V [ok]",
+   "runs": [
+    "det4_long3"
+   ],
+   "numbers": {
+    "eff": 0.987,
+    "eff_any": 0.993,
+    "eff_corr": 0.9866,
+    "mesh_V": 430,
+    "drift_V": 730
+   },
+   "details": "no flags",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det4_long3.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det4_long3 (2026-12-10 10:26)",
+   "added": "2026-12-10 10:27"
+  },
+  {
+   "date": "2026-12-10",
+   "type": "analysis",
+   "title": "24 h long run: 2 segments re-combined (bench processor dropped one FEU)",
+   "details": "Segments 013 (FEU 6 missing) and 016 (FEU 7 missing) of long_run_det4_430_730 had single-FEU combined_hits although both hits_root files were complete; half the chamber looked silent for ~72 min each (eff 93.6 % before, 98.7 % after). Re-combined from hits_root with combine_feus_hits (control segment 012 bit-identical); originals in combined_hits_root_single_feu_orig/ on the LaCie. Bench/DAQ artefact, not the chamber.",
+   "runs": [
+    "det4_long3"
+   ],
+   "source": "session 2026-12-10, check of combined_hits FEU content",
+   "added": "2026-12-10 10:27 ak271430"
   }
  ]
 }
