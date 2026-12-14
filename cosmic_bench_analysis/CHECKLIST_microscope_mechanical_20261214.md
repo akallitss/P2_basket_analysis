@@ -53,12 +53,15 @@ and resolve the linked question (`p2db.py question resolve Qn`).
 ### A5. det4 pillars. Priority 1
 - **Data:**
   - det4 loses almost nothing at the pillars: 0.54 % vertical no-hit against det2's 5 %.
-  - No lattice is found at the operating point (stage 41, 3.6 sigma under a 4.6 sigma ceiling).
+  - Update 14 Dec (stage 63 fitlattice): det4 DOES have the 3.005 mm lattice, rotated +0.25-0.35 deg from det2's
+    (S 37.9 Dec, 47.2 Jul; the blind stage-41 search missed it). So same film pitch as det1/det2.
+  - But its pillars barely capture: dead radius 0.08 mm at 200-400 V/cm against det2's 0.51 mm (stage 42 on det4's own
+    lattice); both chambers capture at very low gain (0.6-0.7 mm at mesh 340 V).
   - det4 keeps 97 % efficiency at ~50 V/cm, where det2 is at 68 %.
 - **Measure:** A1 and A2 on det4 itself: pitch, diameter, height. Note any difference from det2 in shape, edge or
   surface (residue, roughness).
-- **Outcome:** smaller or fewer pillars, or a different pitch, would explain det4's behaviour at low field. The same
-  pillars as det2 would point to the gap or the gas instead (det4 is the thickest gap and the driest gas, 0.35 %
+- **Outcome:** the pitch is now known (3 mm). Smaller pillars or a different surface would explain det4's behaviour at
+  low field. The same pillars as det2 would point to the gap or the gas instead (det4 is the thickest gap and the driest gas, 0.35 %
   water).
 
 ### A6. det5 (CERN bulk) pillars. Priority 3
@@ -86,7 +89,7 @@ Q18; `p2_qa_config.MEASURED_DRIFT_GAP_MM`).
 | det1 | 4.2 mm | no gap structure; the timing map follows a gain gradient |
 | det2 | 4.4 mm nominal zone (4.1-4.7) | ridge 6-7 mm along the left side, thin centre 3.7 (3.3-3.9) mm |
 | det4 | 5.6 mm (5.0-6.5) | thin zone at pad (325, 237), 0.85 of the median |
-| det5 | 6.4 mm (6.0-6.75) | dome bow 0.7-1.2 mm, thin corner at pad (438-449, 161-173) |
+| det5 | 6.4 mm (6.0-6.75) | dome bow 1.1-2.0 mm (17-31 %), thin corner at pad (438-449, 161-173) |
 
 ### B1. Drift-frame height and drift-foil position, every chamber. Priority 1. Q11, Q18
 - **Data:** the frame drawing used in the Geant/Garfield simulation (`P2_Frame_V2.0`, `P2_Geant_Garfield
@@ -98,14 +101,17 @@ Q18; `p2_qa_config.MEASURED_DRIFT_GAP_MM`).
   - the foil-to-board distance at the frame edge, on each side;
   - the thickness of any glue, spacer or adapter between the frame and the board.
 - **Priority by chamber:**
-  - **det5 (most important):** the SPS logbook (28 Jul) says its drift frame needed a modification for the old HV
-    connection, so it is not the standard frame.
+  - **det5 (most important):** standard 4 mm drift frame (user, 14 Dec; the SPS logbook line of 28 Jul is about the
+    HV connection only), yet the drift time says 6.0-6.75 mm. Measure the foil/window height in the middle against the
+    frame edge, gas on and off: a foil inflated by the overpressure is the main candidate.
   - **det4:** next.
   - **det1 and det2:** as the reference.
 - **Outcome:**
   - **4.0 mm everywhere:** the drift-scan gaps are a gas or velocity effect, not mechanics. The config goes back to
     4 mm, and the water fits need a new look.
-  - **A thicker frame or foil position on det4/det5:** the bench value is confirmed.
+  - **A foil that sits higher than its ledge (inflation) on det4/det5:** the bench value is confirmed, and the gas
+    overpressure must be controlled and logged.
+- **Also log from now on:** gas flow and overpressure (flowmeter, bubbler height) for every bench run.
 
 ### B2. det2 ridge and thin centre (both faces). Priority 1 when det2 comes off the stand
 - **Data:** a ridge ~400 mm long along the left side of the fan.
@@ -180,3 +186,16 @@ the pad through different electronics channels). Bench-side defects are not list
 2. **Any Saclay board, spare or offcut:** A1, A2, A3.
 3. **det5, when opened:** B1 first, then A6 and C.
 4. **det2, when it comes off the VMM stand:** B2, then C and A7 (mesh leak).
+
+---
+
+## D. det5 edge strip (added 14 Dec, stage 64)
+
+- **Data:** on the bottom and right sides of the fan, tracks within ~3 mm of the outer edge of the pads give no signal
+  at all (5 % with any hit), 29 % at 3-4.5 mm, 86 % at 4.5-6 mm, 95 % beyond. Flat over the whole drift and mesh scans.
+  Left side and det4 (same bench plane) normal. Outer-row efficiency 81 % against 95-98 % on det1/det2/det4.
+  The 4.6 mm marks of the CERN mask sit 18-21 mm from the pads on these two sides, 43-138 mm on the left.
+- **Measure (microscope / ruler):** on the bottom and right edges, what covers the outer ~4 mm of the pads: mesh
+  edge, mesh frame, coverlay or mask border, glue. Distance from the mesh edge to the outer pad edge on all three sides.
+- **Outcome:** a mesh or mask border shifted by ~4 mm toward those sides explains the strip; a correctly placed mesh
+  points to a field effect at the frame (then compare with the drift frame position).
