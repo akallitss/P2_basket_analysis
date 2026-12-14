@@ -21,7 +21,7 @@ Fields use cfg.DRIFT_GAP_MM, the chamber's bench-measured gap (det2 4.4 mm) sinc
 bin "above 1200 V/cm" showed a small rise; on 4.4 mm the scan ends at ~1200 V/cm.
 The 4 mm output is kept in ..._gap4mm_20261127/.
 
-Usage: python3 42_pillar_shadow_vs_field.py [scan_key] [lattice_key]
+Usage: python3 42_pillar_shadow_vs_field.py [scan_key] [lattice_key] [lattice_pad.npz]
    defaults: det2_initial2 (11-24 series)  det2_long_repos (stage 41 lattice)
 Out: <lattice run>/../42_pillar_shadow_vs_field_<scan>/{shadow_vs_field.csv,
      shadow_vs_field.png, summary.txt}
@@ -148,6 +148,8 @@ def main():
     cfg = qa.get_config(scan_key)
     cfg_l = qa.get_config(lat_key)
     lat = os.path.join(cfg_l.out_dir('41_pillar_lattice'), 'lattice_pad.npz')
+    if len(sys.argv) > 3:          # explicit lattice file, e.g. <long run>/63_lattice_fit/lattice_pad.npz (det4)
+        lat = sys.argv[3]
     if not os.path.isfile(lat):
         sys.exit(f'run 41_pillar_lattice.py {lat_key} first ({lat} missing)')
     la = dict(np.load(lat))
@@ -160,7 +162,7 @@ def main():
     L_ = []
     T, z, nfit = align_series(cfg, ct)
     L_.append(f'{scan_key}: alignment run z = {z:.1f} mm, scale {T.s:.4f}, rot {T.rotation_deg:.2f} deg, '
-              f'rmse {T.rmse:.2f} mm (n {nfit}); lattice from {lat_key} stage 41 (pitch {float(la["pitch"]):.3f} mm)')
+              f'rmse {T.rmse:.2f} mm (n {nfit}); lattice {lat} (pitch {float(la["pitch"]):.3f} mm)')
     pil = pmap.load_pillars(cfg.MASK_GBR_PATH)
     bigp = pil[pil.big][['x', 'y']].to_numpy() if len(pil) else np.empty((0, 2))
     padc = ct[ct['mapped']].drop_duplicates('channel_id')
