@@ -208,3 +208,38 @@ fig.tight_layout(); fig.savefig(f'{OUT}/lowfield_det2_det4.png', dpi=160); plt.c
 with open(f'{OUT}/numbers.txt', 'a') as fh:
     fh.write('\n'.join(n for n in NUM if n.startswith('lowfield')) + '\n')
 print('\n'.join(n for n in NUM if n.startswith('lowfield')))
+
+# ------------------------------------------------------------------ det4 pillars at low field (stage 62, 14 Dec): lattice power vs pitch
+L62 = {'det2': f'{A}/det2/p2_det2_alignment_mesh_drift_scan_long_run_430_11-24-26/62_lowfield_lattice_det2_initial2',
+       'det4': f'{A}/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/62_lowfield_lattice_det4_initial3'}
+fig, ax = plt.subplots(1, 2, figsize=(15, 5.2), sharey=True)
+for a, pool, ttl in ((ax[0], 'drift', 'Drift field < 200 V/cm (mesh 430 V)'), (ax[1], 'mesh', 'Low gain: mesh 340-370 V')):
+    thr = None
+    for d in ('det2', 'det4'):
+        p = pd.read_csv(f'{L62[d]}/pitch_scan.csv')
+        p = p[p.pool == pool]
+        a.plot(p.pitch, p.S_max_over_rot, color=COL[d], lw=2, label=f'{d}')
+        thr = p.thr_1pc_global.iloc[0]
+    a.axhline(thr, color='#555555', ls=':', lw=1.3, label='1 % false-alarm level (whole scan)')
+    a.axvline(3.0, color='#9c9c9c', ls='--', lw=1); a.axvline(4.0, color='#9c9c9c', ls='--', lw=1)
+    a.text(3.02, 135, 'det2 lattice\n3.0 mm', fontsize=11, color='#555555', va='top')
+    a.text(4.02, 135, 'Gerber\n4.0 mm', fontsize=11, color='#555555', va='top')
+    a.set(xlabel='pitch of a triangular pillar lattice [mm]', title=ttl, ylim=(0, 140), xlim=(2.5, 4.5))
+    a.grid(color=GRID); a.legend(frameon=False, fontsize=12, loc='center right')
+ax[0].set_ylabel('lattice power in the lost muons')
+fig.tight_layout(); fig.savefig(f'{OUT}/lowfield_lattice.png', dpi=160); plt.close(fig)
+
+# ------------------------------------------------------------------ det2 pillar shadow vs drift field, 4 mm vs measured 4.4 mm (stage 42)
+S42 = f'{A}/det2/p2_det2_long_run_430_repositioned_11-25-26/42_pillar_shadow_vs_field_det2_initial2'
+fig, ax = plt.subplots(figsize=(9, 5.2))
+for path, lab, col, mk in ((S42 + '_gap4mm_20261127', 'fields on 4 mm (27 Nov)', '#9c9c9c', 's'),
+                           (S42, 'fields on the measured 4.4 mm (14 Dec)', COL['det2'], 'o')):
+    r = pd.read_csv(f'{path}/shadow_vs_field.csv')
+    r = r[(r.th_lo == 0) & (r.kind == 'drift')]
+    ax.errorbar(r.x, r.r_eff, [r.r_eff - r.r_lo, r.r_hi - r.r_eff], fmt=mk + '-', color=col, ms=7, lw=1.6, label=lab)
+ax.axhline(0.4, color='#555555', ls=':', lw=1.2, label='drawn pillar radius 0.40 mm')
+ax.set(xlabel='drift field [V/cm] (bin centres, 200 V/cm bins)', ylabel='effective dead radius [mm]', ylim=(0, 0.8),
+       title='det2 small-pillar shadow, vertical tracks (24 Nov scans)')
+ax.grid(color=GRID); ax.legend(frameon=False, fontsize=12)
+fig.tight_layout(); fig.savefig(f'{OUT}/shadow_vs_field_det2.png', dpi=160); plt.close(fig)
+print('lowfield_lattice.png, shadow_vs_field_det2.png')
