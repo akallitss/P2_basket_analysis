@@ -190,9 +190,9 @@ def noise_frame(k):
     ax.set_xlim(max(0, pts[:, 0].min() - 1), pts[:, 0].max() + 1)
     if k >= 2 and x50 is not None:
         ax.axhline(50, color=RED, lw=1.5, ls='--')
-        ax.text(ax.get_xlim()[1] - 0.2, 70, 'chosen: 50 noise hits/s', color=RED, ha='right', fontsize=14)
+        ax.text(ax.get_xlim()[1] - 0.2, 70, 'REF limit: 50 noise hits/s', color=RED, ha='right', fontsize=14)
         ax.axvline(x50, color=RED, lw=2)
-        ax.text(x50 + 0.25, 1.5e4, f'threshold\n{x50:.1f} mV', color=RED, fontsize=14, fontweight='bold')
+        ax.text(x50 + 0.25, 1.5e4, f'50 Hz point\n{x50:.1f} mV', color=RED, fontsize=14, fontweight='bold')
         x_lo = x50 - 3.0
         r_lo = np.exp(np.interp(x_lo, np.sort(pts[:, 0]), np.log(pts[np.argsort(pts[:, 0]), 1])))
         ax.annotate(f'3 mV lower:\n~{r_lo / 50:.0f}x more noise', xy=(x_lo, r_lo), xytext=(x_lo - 4.5, r_lo * 0.01),
@@ -353,7 +353,7 @@ ax.bar([0, 1], [651, 9.8], 0.55, color=[LGREY, NAVY])
 ax.set_yscale('log')
 ax.set_ylim(1, 3000)
 ax.set_xticks([0, 1])
-ax.set_xticklabels(['v1 (16 Nov,\nold layout)', 'v3 (14 Dec,\nthis layout)'])
+ax.set_xticklabels(['v1 (13 Nov,\nHV off)', 'v3 (14 Dec,\nHV 200 V)'])
 ax.set_ylabel('noise, all chips [kHz]')
 ax.text(0, 651 * 1.25, '651', ha='center', fontsize=14, color=GREY)
 ax.text(1, 9.8 * 1.25, '9.8', ha='center', fontsize=14, color=NAVY, fontweight='bold')
