@@ -119,6 +119,21 @@ def det_tag_from_run(run_name: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Drift gap per chamber (used for every V -> V/cm conversion)
+# --------------------------------------------------------------------------- #
+# The design gap is 4.0 mm, but the drift scans fitted with the wet-gas Magboltz family (stages 49/50/58)
+# measure a different nominal-zone gap on every chamber. Fields computed with 4 mm were 40 % (det4) and
+# 60 % (det5) too high. Ranges in the comments; the value is the best fit. det3: no measurement -> design.
+DESIGN_DRIFT_GAP_MM = 4.0
+MEASURED_DRIFT_GAP_MM = {
+    'det1': (4.2, 'stage 50, det1_driftscan2, 0.8 % water'),
+    'det2': (4.4, 'stage 50, det2_driftscan2 nominal zone 4.4 (4.1-4.7), 0.6 % water'),
+    'det4': (5.6, 'stage 49/50, det4_driftscan3, 5.6 (5.0-6.5), 0.35 % water; detector_db Q18'),
+    'det5': (6.4, 'stage 58, det5_driftscan1, 6.0-6.75, ~1.5 % water'),
+}
+
+
+# --------------------------------------------------------------------------- #
 # Config object
 # --------------------------------------------------------------------------- #
 class _Config:
@@ -133,7 +148,7 @@ class _Config:
                  strategy_overrides=None,
                  t_max_h=None, min_amp=0.0, out_tag=None, noisy_pads=(),
                  hot_pad_ratio=5.0, t_min_h=None, active_r=8.4,
-                 drift_gap_mm=4.0, fit_trim_mm=None, edge_guard_mm=None):
+                 drift_gap_mm=None, fit_trim_mm=None, edge_guard_mm=None):
         self.KEY = key
         self.DATA_ROOT = data_root
         self.RUN = run
@@ -220,7 +235,15 @@ class _Config:
         # re-run; the efficiencies themselves are unaffected (the gap only
         # enters the field conversion). NOTE 14_timing_simulation.py still
         # hardcodes a 3 mm slab -- that Garfield sim has NOT been redone.
+        # Since 2026-12-14 the default is the chamber's MEASURED gap (MEASURED_DRIFT_GAP_MM, by det_tag);
+        # 4.0 mm (design) only for a chamber without a measurement. An explicit drift_gap_mm still wins.
+        if drift_gap_mm is None:
+            drift_gap_mm, self.DRIFT_GAP_SOURCE = MEASURED_DRIFT_GAP_MM.get(
+                self.DET_TAG, (DESIGN_DRIFT_GAP_MM, 'design value, not measured'))
+        else:
+            self.DRIFT_GAP_SOURCE = 'set explicitly for this run key'
         self.DRIFT_GAP_MM = float(drift_gap_mm)
+        self.DRIFT_GAP_CM = self.DRIFT_GAP_MM / 10.0
         # --- HV spark flagging (hv_monitor.csv) ---------------------------- #
         # The mesh HV channel discharges (sparks) as brief imon spikes. Events
         # taken during a spark + its recovery are vetoed from every stage.
@@ -667,7 +690,6 @@ RUNS = {
         det_tag='det5',
         spark_channel='1:0',
         dead_connectors=(9, 10),
-        drift_gap_mm=4.0,          # P2 design value (now also the default)
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         # 03 z-scan fits the plane ~14 mm above the nominal p1_z mounting
         # height (232 mm): 246 mm before the c8-top fix below, 245 mm after it
@@ -706,7 +728,6 @@ RUNS = {
         det_tag='det5',
         spark_channel='1:0',
         dead_connectors=(9, 10),
-        drift_gap_mm=4.0,          # P2 design value (now also the default)
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
@@ -729,7 +750,6 @@ RUNS = {
         det_tag='det5',
         spark_channel='1:0',
         dead_connectors=(9, 10),
-        drift_gap_mm=4.0,          # P2 design value (now also the default)
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
@@ -751,7 +771,6 @@ RUNS = {
         det_tag='det5',
         spark_channel='1:0',
         dead_connectors=(9, 10),
-        drift_gap_mm=4.0,          # P2 design value (now also the default)
         mask_gbr=MASK_GBR_CERN,    # bulked at CERN: 0.5 mm pillars on a 2 mm grid
         plane_z=246.0,
         strategy_overrides={(8, 'top'): 'linear'},
