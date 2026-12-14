@@ -39,10 +39,14 @@
      "source": "commit 802e5e8"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Mesh-HV contact redone"
+   "event": "Mesh-HV contact redone",
+   "answer": "Repaired by Alexandra on 18 Jul 2026, the day before det1's good long run (det1_long5, 19 Jul), which did not die.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q3",
@@ -87,10 +91,16 @@
      "source": "7-15 / 7-16 run_configs, p2_qa_config"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Bulked at Saclay (Alex+Enzo), 12 N/cm"
+   "event": "Bulked at Saclay (Alex+Enzo), 12 N/cm",
+   "answer": "9 Jul 2026.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": [
+    "bulk.date = '2026-07-09'"
+   ]
   },
   {
    "id": "Q5",
@@ -111,13 +121,13 @@
      "source": "0.81=AUDIT_det2_deformation sec. 9"
     }
    ],
-   "status": "tentative",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
    "event": "Fe55 mesh scan on the banco bench (FEU 3, connectors 4-7), 420->365 V",
-   "answer": "det1, det2 and det3 have Fe55 data (not certain): consistent with the run_config labels (FEU 3 det2, FEU 4 det3); det1 has its own Fe55 run (9 Sep)",
-   "resolved": "2026-11-29 15:30",
-   "resolved_by": "Alexandra (29 Nov 2026)",
+   "answer": "Yes: FEU 3 = det2, FEU 4 = det3 (run_config labels are right).",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
    "applied": []
   },
   {
@@ -135,13 +145,13 @@
      "source": "sps_beam_analysis/chamber_history.py:13"
     }
    ],
-   "status": "tentative",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
    "event": "Fe55 mesh scan on the banco bench (FEU 4), 510->455 V",
-   "answer": "det1, det2 and det3 have Fe55 data (not certain): consistent with det3 on FEU 4",
-   "resolved": "2026-11-29 15:30",
-   "resolved_by": "Alexandra (29 Nov 2026)",
+   "answer": "Yes: det3 on FEU 4.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
    "applied": []
   },
   {
@@ -159,10 +169,14 @@
      "source": "feedback deck slide 13, roadmap"
     }
    ],
-   "status": "open",
+   "status": "tentative",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Chamber dies over ~4 h"
+   "event": "Chamber dies over ~4 h",
+   "answer": "Drift-electrode contact replaced at the end of July, before the SPS beam test. det3 has not taken cosmic-bench data since; it goes on the DREAM bench after det4, which will tell whether it was the contact.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q8",
@@ -190,12 +204,12 @@
      "source": "history compilation 29 Nov"
     }
    ],
-   "status": "tentative",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "answer": "det4: stored in a box at the cosmic bench since July, after the SPS test. det1-3 and det5: still open",
-   "resolved": "2026-11-29 15:30",
-   "resolved_by": "Alexandra (29 Nov 2026)",
+   "answer": "det1, det2, det3: on the VMM cosmic stand between the SPS test and 22 Oct. det4: in its box. det5: in gas on the DREAM cosmic bench from the beginning of September, then moved to the VMM stand to replace det2 in November.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
    "applied": []
   },
   {
@@ -209,10 +223,14 @@
      "source": "cable_length/cable_length_study.py"
     }
    ],
-   "status": "open",
+   "status": "tentative",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Cable-length study (Hitachi vs Samtec), Fe55, 400-420/750 V"
+   "event": "Cable-length study (Hitachi vs Samtec), Fe55, 400-420/750 V",
+   "answer": "det2 (to be confirmed by comparing the cable-study data with the chambers' data now).",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q11",
@@ -225,10 +243,17 @@
      "source": "CERN chamber feedback deck slide 2"
     }
    ],
-   "status": "open",
+   "status": "tentative",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Bulked at CERN (ref 3717-A) on a CEA board and mesh"
+   "event": "Bulked at CERN (ref 3717-A) on a CEA board and mesh",
+   "answer": "Bulked at CERN around 15 Jul 2026 (CERN mask). Drift frame: the same frame as every chamber, 4 mm design gap; the bench drift-scan value 6.0-6.75 mm is a bench measurement, not the frame. Mask Gerber version and bulk sheet still not on file.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": [
+    "bulk.date = '2026-07-15~'",
+    "geometry.drift_gap = '4.0 mm design (standard frame); bench measurement 6.4 mm (6.0-6.75), drift-scan fit'"
+   ]
   },
   {
    "id": "Q12",
@@ -256,10 +281,14 @@
      "source": "cosmic_vmm_analysis/note/part2b.py:483-490"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "All three stand chambers lose gain until no signal (from ~22:50 Fri 30 Oct); runs 133-169 void"
+   "event": "All three stand chambers lose gain until no signal (from ~22:50 Fri 30 Oct); runs 133-169 void",
+   "answer": "Gas: the power cord of the gas mixer was disconnected.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q14",
@@ -272,9 +301,13 @@
      "source": "bulk-lab R&D slides"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "No such records exist.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q15",
@@ -287,9 +320,13 @@
      "source": ""
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "No: the 2025 prototypes are not needed in the database.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q16",
@@ -306,10 +343,14 @@
      "source": "CONFERENCE_ROADMAP.md"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "SPS beam test ends (logbook stops)"
+   "event": "SPS beam test ends (logbook stops)",
+   "answer": "3 Aug 2026.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   },
   {
    "id": "Q17",
@@ -322,10 +363,16 @@
      "source": "seed 29 Nov"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-11-29 15:30",
    "opened_by": "ak271430",
-   "event": "Bulk postponed one day (mesh came off the new frame)"
+   "event": "Bulk postponed one day (mesh came off the new frame)",
+   "answer": "det3 was bulked on 2 Jul 2026 (the 2 Jul row of the slides is det3).",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": [
+    "bulk.date = '2026-07-02'"
+   ]
   },
   {
    "id": "Q18",
@@ -363,9 +410,13 @@
      "source": "detector_db event 2026-11-26"
     }
    ],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-12-14 14:05",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "With connectors 3, 4, 5 connected det2 holds 430 V and takes data on the VMM stand (P2_MID). Probably one pad elsewhere carries the short that prevents holding HV with all connectors.",
+   "resolved": "2026-12-14 15:13",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": []
   }
  ]
 }

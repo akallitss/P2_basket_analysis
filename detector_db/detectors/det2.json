@@ -109,11 +109,10 @@
    "runs": [
     "det2_fe55scan1"
    ],
-   "conflict": "run_config says det2 = P2_OUT; chamber_history.py:13 says contradicted by the logbook; gain-map correlation r = 0.81 supports det2",
    "source": "cosmic_bench_analysis/p2_qa_config.py:947",
    "added": "seed 2026-11-29",
    "question": "Q5",
-   "resolution": "det1, det2 and det3 have Fe55 data (not certain): consistent with the run_config labels (FEU 3 det2, FEU 4 det3); det1 has its own Fe55 run (9 Sep) (Alexandra (29 Nov 2026), 2026-11-29)"
+   "resolution": "Yes: FEU 3 = det2, FEU 4 = det3 (run_config labels are right). (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-07-22",

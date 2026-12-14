@@ -8,7 +8,7 @@
  },
  "bulk": {
   "site": "CERN",
-  "date": "2026-07",
+  "date": "2026-07-15~",
   "date_approx": true,
   "people": "CERN workshop, ref 3717-A",
   "mask": "CERN P2_Mask2.gbr (0.5 mm on 2 mm, 4.87 %)",
@@ -16,7 +16,7 @@
  },
  "geometry": {
   "pillar_lattice": "no periodic shadow above 3.3 sigma (stage 41 finds only triangular lattices)",
-  "drift_gap": "6.0-6.75 mm (stage 58; no gas hypothesis fits 4 mm)",
+  "drift_gap": "4.0 mm design (standard frame); bench measurement 6.4 mm (6.0-6.75), drift-scan fit",
   "amplification_gap": "150 um design"
  },
  "status": {
@@ -40,7 +40,8 @@
    "conflict": "day not recorded",
    "source": "cern-site notes/unlisted/2026-09-14-p2-cern-chamber-feedback.html slide 2; Cosmic_Bench_DAQ_Control/run_config.py",
    "added": "seed 2026-11-29",
-   "question": "Q11"
+   "question": "Q11",
+   "resolution": "Bulked at CERN around 15 Jul 2026 (CERN mask). Drift frame: the same frame as every chamber, 4 mm design gap; the bench drift-scan value 6.0-6.75 mm is a bench measurement, not the frame. Mask Gerber version and bulk sheet still not on file. (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-07-27",

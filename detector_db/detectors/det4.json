@@ -42,10 +42,10 @@
    "date": "2026-07-09",
    "type": "bulked",
    "title": "Bulked at Saclay (Alex+Enzo), 12 N/cm",
-   "conflict": "8 or 9 Jul",
    "source": "cern-site notes/unlisted/2026-09-15-p2-bulk-lab-rnd.html; run_config 7-20",
    "added": "seed 2026-11-29",
-   "question": "Q4"
+   "question": "Q4",
+   "resolution": "9 Jul 2026. (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-07-15",

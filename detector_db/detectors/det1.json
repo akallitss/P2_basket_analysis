@@ -173,7 +173,8 @@
    "details": "Exact date not recorded; between 10 and 19 Jul (\"repaired det1\" first logged 19 Jul).",
    "source": "cern-site notes/unlisted/2026-09-14-p2-saclay-chambers-feedback.html slide 13; commit 802e5e8",
    "added": "seed 2026-11-29",
-   "question": "Q2"
+   "question": "Q2",
+   "resolution": "Repaired by Alexandra on 18 Jul 2026, the day before det1's good long run (det1_long5, 19 Jul), which did not die. (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-07-19",
@@ -305,7 +306,8 @@
    "conflict": "chamber not named in the files; det1 probable",
    "source": "cable_length/cable_length_study.py:1-30",
    "added": "seed 2026-11-29",
-   "question": "Q10"
+   "question": "Q10",
+   "resolution": "det2 (to be confirmed by comparing the cable-study data with the chambers' data now). (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-10-22",

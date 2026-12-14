@@ -49,10 +49,10 @@
    "type": "beam_test",
    "title": "SPS beam test ends (logbook stops)",
    "date_approx": true,
-   "conflict": "CONFERENCE_ROADMAP.md says 23-31 Jul",
    "source": "sps_beam_analysis/logbook/P2_EIC Beam Test July 2026 Log Book.md",
    "added": "seed 2026-11-29",
-   "question": "Q16"
+   "question": "Q16",
+   "resolution": "3 Aug 2026. (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-09-04",
@@ -114,7 +114,8 @@
    "details": "Gas or HV suspected; cause not checked.",
    "source": "cosmic_vmm_analysis/note/part2b.py:483-490",
    "added": "seed 2026-11-29",
-   "question": "Q13"
+   "question": "Q13",
+   "resolution": "Gas: the power cord of the gas mixer was disconnected. (Alexandra (14 Dec 2026), 2026-12-14)"
   },
   {
    "date": "2026-11-24",
