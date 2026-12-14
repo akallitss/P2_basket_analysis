@@ -13,10 +13,13 @@ and >= 12 deg tracks:
   r_eff: hard dead disc (+) Gaussian pointing fitted to the 3-bin vertical
          profile with the far bin as baseline (1 sigma = chi2 + 1).
 
-det2 (11-24 series, audit 2026-11-27): r_eff falls from 0.70 mm (< 200 V/cm)
-to 0.25 mm at 800-1200 V/cm and rises again above 1200 V/cm (mesh
-transparency); on the mesh scan it falls from 0.70 mm (340 V) to 0.3 mm
-(420 V). The shadow depth follows the signal margin, not the geometry alone.
+det2 (11-24 series): r_eff falls from 0.70 mm (< 200 V/cm) to 0.24-0.26 mm at
+800-1200 V/cm; on the mesh scan it falls from 0.70 mm (340 V) to 0.3 mm (420 V).
+The shadow depth follows the signal margin, not the geometry alone.
+Fields use cfg.DRIFT_GAP_MM, the chamber's bench-measured gap (det2 4.4 mm) since
+14 Dec 2026. The audit of 27 Nov used 4 mm (fields 10 % too high), where a last
+bin "above 1200 V/cm" showed a small rise; on 4.4 mm the scan ends at ~1200 V/cm.
+The 4 mm output is kept in ..._gap4mm_20261127/.
 
 Usage: python3 42_pillar_shadow_vs_field.py [scan_key] [lattice_key]
    defaults: det2_initial2 (11-24 series)  det2_long_repos (stage 41 lattice)
