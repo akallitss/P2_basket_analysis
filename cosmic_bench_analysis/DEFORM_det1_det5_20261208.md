@@ -161,3 +161,30 @@ plane z 244 mm. Commands:
   standard frame: the most likely cause is the foil position / frame, to be measured (detector_db Q11).
 - **Crosstalk** (stage 26, ~500 source pulses each): ch +-1/+-2 0.82 / 0.85 / 0.80 / 0.85 / 0.80 % on det1 / det2 / det3 /
   det4 / det5, +-3 0.09-0.16 %, far control -0.09..0.00 %: the DREAM read-out, the same on every chamber.
+
+## Measured gaps in the config, re-runs, det4 pillars at low field (added 14 Dec 2026)
+
+- **Config.** `p2_qa_config.MEASURED_DRIFT_GAP_MM` (by det_tag) is now the default `DRIFT_GAP_MM`: det1 4.2, det2 4.4, det4 5.6,
+  det5 6.4 mm, det3 4.0 (design, not measured). These are BENCH MEASUREMENTS (drift-scan fits); the design is 4.0 mm on every
+  chamber and none is checked mechanically (Q11, Q18 tentative; `CHECKLIST_microscope_mechanical_20261214.md`). The source string
+  is in `cfg.DRIFT_GAP_SOURCE`, the QA summary and the drift-scan PDF. Also fixed: `build_drift_scan_pdf.py` drew v_d on a 3 mm
+  slab and titled every chamber "Detector 1"; stage 25 divided by a fixed 4 mm.
+- **Stage 16** re-run on all six drift-scan keys. Best timing on the measured gap: det1 615 V = 476 V/cm, 20.9 ns; det2 705 V =
+  625 V/cm, 25.0 ns; det3 900 V = 1200 V/cm (4 mm), 63.3 ns; det4 655 V = 402 V/cm, 23.1 ns; det5 820 V = 625 V/cm, 35.3 ns.
+- **Stage 42** (det2, 24 Nov scans) on 4.4 mm: r_eff 0.70 / 0.51 / 0.34 / 0.29 / 0.26 / 0.24 mm in 200 V/cm bins from 0 to 1200;
+  nominal 430/730 = 682 V/cm, 0.18 mm. The "rise above 1200 V/cm" of the 4 mm version is out of range now. 4 mm output kept in
+  `42_pillar_shadow_vs_field_det2_initial2_gap4mm_20261127/`.
+- **Stage 23** (bow): det5 on 6.4 mm: timing swing unchanged (36.5 ns peak-to-peak) but v_d at the operating field (625 instead of
+  1000 V/cm) is 54.5 instead of 34 um/ns, so the dome is **1.1-2.0 mm = 17-31 % of the gap** (was 0.7-1.2 mm on 4 mm; same relative
+  size). det1: the bow model still does not describe it (saddle, 33 % explained). 4 mm outputs in `23_drift_gap_bow_gap4mm_20261214/`.
+  Stage 31 is OLD (Gerber lattice) and was not re-run.
+- **Stage 62 (new), det4 pillars at low field.** Lattice search on the pooled scan points where a shadow is deepest, pad frame,
+  vertical interior tracks. det4: drift 0-179 V/cm (5 points, 3,120 tracks, 13 % no-hit) and mesh 340-370 V (4 points, 2,564
+  tracks, 20 % no-hit): no 60-deg triplet; targeted det2 3.0 mm lattice |F|/sigma 0.1-1.9; lattice power S (Gamma(3,1)) max 10.6 /
+  12.8 over pitch 2.5-4.5 mm and +-2 deg (1 % global threshold 17.9), 7.7-7.8 at 4.0 mm. Control det2 (same statistics, 40 % / 22 %
+  no-hit): S = 96 / 130 at exactly 3.00 mm, targeted 5.3-7.5 sigma. So det4 loses 13-20 % of vertical muons at low field / gain
+  but NOT at pillars on a 2.5-4.5 mm triangular lattice: a det2-like capture zone is excluded; the microscope decides why.
+- **Noisy pads and the denominator** (checked 14 Dec): `NOISY_PADS` and the auto hot pads (`HOT_PAD_RATIO` 5) drop the pad's HITS
+  only (`p2_io.drop_pads_for`); the pad's cell stays in the denominator (only `DEAD_CONNECTORS` / `DEAD_CHANNELS` leave the map,
+  `p2_mapping.build_channel_table`). Same on every chamber; it matters for det1_long5 (7 noisy pads, -0.6 pt), det3 (pad 510) and
+  det4_long2 (pad 702); det2, det5, det4_long3 have none.
