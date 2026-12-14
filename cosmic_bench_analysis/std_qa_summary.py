@@ -102,7 +102,7 @@ def settings(cfg):
         alignment_fit=('trimmed %g mm' % cfg.FIT_TRIM_MM) if cfg.FIT_TRIM_MM else 'plain least squares',
         plane_z_mm=cfg.det_plane_z(), match_r_mm=cfg.MATCH_R, active_r_mm=cfg.ACTIVE_R,
         dead_guard_mm=cfg.DEAD_GUARD_MM, edge_guard_mm=cfg.EDGE_GUARD_MM, cluster_link_mm=cfg.CLUSTER_LINK_MM,
-        drift_gap_mm_assumed=cfg.DRIFT_GAP_MM, mask_gerber=os.path.basename(cfg.MASK_GBR_PATH or ''),
+        drift_gap_mm_assumed=cfg.DRIFT_GAP_MM, drift_gap_source=cfg.DRIFT_GAP_SOURCE, mask_gerber=os.path.basename(cfg.MASK_GBR_PATH or ''),
         pillar_lattice=('measured (stage 41): ' + lat) if lat else 'NOT measured -- pillar overlays use the Gerber',
         t_window_h=[cfg.T_MIN_H, cfg.T_MAX_H], min_amp=cfg.MIN_AMP, hot_pad_ratio=cfg.HOT_PAD_RATIO,
         dead_connectors=list(cfg.DEAD_CONNECTORS), n_dead_channels=len(cfg.DEAD_CHANNELS) - len(cfg.SHORTED_CHANNELS),
