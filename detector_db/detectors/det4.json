@@ -16,12 +16,12 @@
  },
  "geometry": {
   "pillar_lattice": "not measured",
-  "drift_gap": "5.6 mm (5.0-6.5) from the bench drift scan (stages 49/50, det4_driftscan3); design 4.0 mm, see Q18"
+  "drift_gap": "4.0 mm design; bench measurement 5.6 mm (5.0-6.5), drift-scan fit; mechanical check pending"
  },
  "status": {
   "as_of": "2026-12-14",
   "location": "DREAM cosmic bench, P1 (in det2's place)",
-  "state": "On the bench since 8 Dec (alignment, mesh/drift scans, 24 h long run at 430/730 V)",
+  "state": "On the DREAM bench P1 since 8 Dec, plugged in the gas flow; HV off after the 24 h long run (rays HV server, 14 Dec)",
   "source": "Alexandra (14 Dec 2026)"
  },
  "known_issues": [

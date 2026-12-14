@@ -342,8 +342,29 @@
      "source": "bench drift-scan gas fit, stage 50, 10 Dec 2026"
     }
    ],
-   "status": "open",
+   "status": "tentative",
    "opened": "2026-12-10 13:55",
+   "opened_by": "ak271430",
+   "answer": "Design and drawing: 4.0 mm. The bench drift-scan fit (wet-gas Magboltz, stages 49/50) gives 5.6 mm (5.0-6.5): a BENCH MEASUREMENT, used only to convert V to V/cm in the analysis. Not confirmed mechanically: measure the frame height and foil position (checklist 14 Dec).",
+   "resolved": "2026-12-14 14:05",
+   "resolved_by": "Alexandra (14 Dec 2026)",
+   "applied": [
+    "geometry.drift_gap = '4.0 mm design; bench measurement 5.6 mm (5.0-6.5), drift-scan fit; mechanical check pending'"
+   ]
+  },
+  {
+   "id": "Q19",
+   "det": "det2",
+   "about": "",
+   "question": "det2 mesh leak (~10 MOhm since the 26 Nov trip): does det2 hold 430 V on the VMM stand, at what current? Was anything repaired before the move?",
+   "says": [
+    {
+     "claim": "leak",
+     "source": "detector_db event 2026-11-26"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-12-14 14:05",
    "opened_by": "ak271430"
   }
  ]

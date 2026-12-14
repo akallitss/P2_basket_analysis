@@ -20,10 +20,10 @@
   "amplification_gap": "150 um; rms ~6 um (5-8)"
  },
  "status": {
-  "as_of": "2026-11-29",
-  "location": "DREAM cosmic bench, P1 (z 232, fitted 246)",
-  "state": "All HV off since 26 Nov; mesh ~10 MOhm resistive short; inspect before any HV",
-  "source": "cosmic_bench_analysis/HANDOFF_det2_efficiency_20261127.md sec. 1"
+  "as_of": "2026-12-14",
+  "location": "VMM cosmic stand, P2_MID",
+  "state": "In gas since 12 Dec, taking data on the VMM stand from 14 Dec (mesh leak of 26 Nov: holding status on the stand not recorded yet)",
+  "source": "Alexandra (14 Dec 2026)"
  },
  "known_issues": [
   "mesh resistive short (~10 MOhm) since the 26 Nov trip; 440 V mesh cap",
@@ -363,6 +363,21 @@
    ],
    "source": "cosmic_vmm_analysis/AUDIT_det2_vmm_missed_muons_20261129.md",
    "added": "seed 2026-11-29"
+  },
+  {
+   "date": "2026-12-12",
+   "type": "status_change",
+   "title": "Moved to the VMM cosmic stand, P2_MID; flushed with gas from Friday",
+   "location": "VMM cosmic stand, P2_MID",
+   "source": "Alexandra (14 Dec 2026)",
+   "added": "2026-12-14 14:05 ak271430"
+  },
+  {
+   "date": "2026-12-14",
+   "type": "cosmic_vmm",
+   "title": "VMM stand P2_MID: data taking starts",
+   "source": "Alexandra (14 Dec 2026)",
+   "added": "2026-12-14 14:05 ak271430"
   }
  ]
 }
