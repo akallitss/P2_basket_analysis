@@ -226,7 +226,7 @@ CH = [
     ('det2', '95.9 %', 'long run, both scans, waveforms', 'Gap 3.3 / 4.0 / 6-7 mm: the reference study'),
     ('det3', '88.8 %', 'drift scan only (dying chamber)', 'No long run: not a performance number'),
     ('det4', '98.7 %', '24 h long run, both scans, waveforms', 'Gap ~5.5 mm, thin zone; flat over 24 h'),
-    ('det5', '96.6 %', 'long run, both scans, waveforms', 'Gap map real (thin corner); 6.0-6.75 mm, frame not bow'),
+    ('det5', '96.6 %', 'long run, both scans, waveforms', 'Slow drift (6.0-6.75 mm on the bench) in a standard frame; dead 4 mm strip on two edges'),
 ]
 for i, (d, e, have, msg) in enumerate(CH):
     x = 0.6 + i * 2.48
@@ -384,8 +384,10 @@ s = new_slide('det4 at Low Drift Field: Why 97 % at 45 V/cm',
               '0.96 / 0.98, 97 / 98 / 99 %. det2 low-field loss = charge captured around the small pillars of its 3.0 mm '
               'lattice, dead area ~ 1/E below ~500 V/cm, not attachment and not a gain transient (stage 55). det4 lattice '
               'search (stage 41, det4_long3): 164 vertical no-hit tracks of 30,339 (0.54 %), no peak above the 4.6 sigma '
-              'noise ceiling; det2 had 5 % and a 10 sigma 3.0 mm lattice. Stage 62 (14 Dec) repeats the search where a shadow is '
-              'deepest, at det4\'s low-field and low-gain points: still nothing (next slide).')
+              'noise ceiling. 14 Dec: det4 DOES have the 3 mm lattice (stage 63, next slides) but its pillars capture far less '
+              'charge than det2\'s. HV checked: both chambers used the same CAEN channels (mesh 1:0, drift 1:1), vmon = set value '
+              'within 0.5 V at every low-field point. Time spread at the first point (45 / 57 V/cm) 260 ns on both: the drift is '
+              'equally slow, det4 keeps the charge.')
 pic(s, FIG + 'lowfield_det2_det4.png', 0.4, 1.25, w=8.1, h=2.92)
 card(s, 0.6, 4.3, 3.9, 1.55, 'Measured', [
     'det4 keeps 96 % of its charge at 90 V/cm; det2 75 % at 114 V/cm and needs ~800 V/cm'], size=12)
@@ -397,34 +399,63 @@ card(s, 8.7, 1.3, 4.05, 2.85, 'The gas flow?', [
     'But det2 loss is pillar capture, not attachment: drier gas alone does not explain it'],
     fill=PALEAMBER, head_color=AMBER, size=12)
 card(s, 8.7, 4.3, 4.05, 1.55, 'Pillars', [
-    'No pillar shadow on det4, not even at low field or low gain (next slide): its pillars capture far less'], size=12)
+    'Same 3 mm lattice as det2, but dead radius 0.08 mm at 200-400 V/cm against 0.51 mm (next slides)'], size=12)
 keybox(s, 0.6, 6.05, 12.15, 0.55,
-       'det4 loses less charge at its pillars and has more signal. Remaining test: the microscope (pitch, diameter, shape).', size=13)
+       'Same HV, same slow drift: det4 keeps the charge, at its pillars and away from them. Bench tests this week (slide after next).', size=13)
 
-s = new_slide('det4 Pillars at Low Field: Still No Shadow',
-              'Stage 62 (62_lowfield_lattice_search.py, 14 Dec). Tracks of every scan point projected into the pad frame (pillars '
-              'are fixed to the board), vertical (< 8 deg) interior tracks, 2 mm guards, big pillars +-10 mm removed. Pools: '
-              'drift points with E <= 200 V/cm on the measured gap (det4 5 points 0-179 V/cm, det2 4 points), mesh points '
-              '340-370 V. Lattice power S = sum over the three first-order directions of |F|^2/sigma^2, F the Fourier sum of the '
-              'no-hit positions minus the expectation; maximum over +-2 deg of rotation around det2\'s lattice. S is Gamma(3,1) '
-              'without a lattice; the dotted line is the 1 % false-alarm level over all 3,400 (pitch, rotation) trials (17.9). '
-              'det2: S = 96 (drift) and 130 (mesh) at 3.00 mm; det4: max 10.6 and 12.8 (at 3.33-3.35 mm, noise), 0.2 / 5.6 at '
-              '3.00 mm, 7.7-7.8 at 4.00 mm. Vertical tracks: det2 3,044 / 3,203 with 40 % / 22 % no-hit; det4 3,120 / 2,564 with '
-              '13 % / 20 % no-hit. The full 2D search (all directions, 1.5-6 mm) finds no 60-degree triplet on either at this statistics.')
-pic(s, FIG + 'lowfield_lattice.png', 0.4, 1.25, w=8.3, h=2.88)
-card(s, 0.6, 4.3, 3.9, 1.6, 'Control: det2', [
-    'Same method, same statistics: its 3.0 mm lattice at S = 96-130 (threshold 18)'],
-    fill=PALERED, head_color=RED, size=12)
-card(s, 4.65, 4.3, 3.9, 1.6, 'det4', [
-    'Nothing at any pitch 2.5-4.5 mm, at 0-180 V/cm and at low gain, although 13-20 % of its vertical muons are lost there'],
-    fill=PALEAMBER, head_color=AMBER, size=12)
-card(s, 8.7, 1.3, 4.05, 4.6, 'What it means', [
-    'det4 loses muons at low field and low gain, but not at its pillars',
-    'A det2-like capture zone around 3 or 4 mm pillars is excluded on det4',
-    'Not excluded: much smaller pillars, or a lattice finer than 2.5 mm',
-    'Same bulk, same mask: something differs in the pillars or in how they charge'], size=12)
+s = new_slide('How We Find the Pillars in the Lost Muons',
+              'Stage 63 (63_pillar_fold_sensitivity.py fold --own-lattice). Each muon is projected from the M3 telescope onto the '
+              'chamber (pad frame, pointing ~0.7 mm). Only near-vertical tracks (< 8 deg), interior, 2 mm guards, big pillars '
+              '+-10 mm removed. The small pillars sit on a triangular lattice; every lattice cell is stacked onto one (positions '
+              'modulo the lattice), with the pillar in the centre (blue cross). Colour = lost-muon fraction in that bin divided by '
+              'the chamber average over the whole cell (1 = no structure). det2 on its stage-41 lattice (3.003 mm); det4 on its own '
+              'fitted lattice (3.005 mm, rotated +0.25 deg from det2, stage 63 fitlattice on det4_long3). Same scans as before: '
+              'det2 24 Nov (mesh 430 V), det4 8 Dec. The quantitative version is the Fourier sum over all lost muons ("lattice '
+              'power"), which gives the pitch, the orientation and the position of the lattice without a drawing.')
+pic(s, FIG + 'fold_own.png', 0.4, 1.3, w=12.4, h=3.15)
+flow(s, [('Track position', 'M3 track on the board'), ('Stack the cells', 'all lattice cells onto one'),
+         ('Pillars kill muons', 'a spot in the centre'), ('Fourier sum', 'pitch, angle, origin')], 0.6, 4.75, 2.85, 1.05, 0.25, size=12)
 keybox(s, 0.6, 6.05, 12.15, 0.55,
-       'The difference between det4 and det2 is in the pillars themselves: the microscope decides.', size=13)
+       'det2 loses 2-3x the average right on top of its pillars at low field and low gain; det4 much less, with the same film.', size=13)
+
+s = new_slide('det4 Has the Pillars, but They Barely Capture',
+              'Left: lattice power S = sum over the three lattice directions of |F|^2/sigma^2 (F = Fourier sum of the lost-muon '
+              'positions minus its expectation), det2 basis rotated and scaled to the best match, curve at the best rotation. det4 '
+              'Dec (det4_long3, 30,426 vertical tracks, 164 lost): S 37.9 at 3.005 mm, +0.25 deg; Jul (det4_long2, far plane, '
+              '13,363 tracks, 897 lost): S 47.2 at 3.005 mm, +0.35 deg; lattice origins of the two runs 0.8 mm apart (two '
+              'alignments, five months). Single-trial p = 3e-14; dotted line = 1 % over the ~2,500 rotation/pitch trials. '
+              'The stage-41 blind search missed it (it needs each direction above 4.6 sigma on its own; here 3.3-3.8). '
+              'Middle and right: stage 42 on each chamber\'s own lattice, vertical tracks, hard dead disc + 0.7 mm pointing fitted '
+              'to no-hit vs distance to the nearest pillar. det4: 0.34 mm below 200 V/cm (incl. the zero-field point), 0.08 at '
+              '200-400, ~0 above; 0.61 mm at mesh 340 V, ~0 from 400 V. det2: 0.70 / 0.51 / 0.24-0.34; 0.70 at 340 V.')
+pic(s, FIG + 'det4_pillars.png', 0.4, 1.25, w=12.5, h=3.62)
+card(s, 0.6, 5.0, 3.9, 0.95, 'Found', ['3.005 mm, as det1/det2: same Saclay film'], size=12)
+card(s, 4.65, 5.0, 3.9, 0.95, 'Low field', ['det4 0.08 mm vs det2 0.51 mm at 200-400 V/cm'],
+     fill=PALEAMBER, head_color=AMBER, size=12)
+card(s, 8.7, 5.0, 4.05, 0.95, 'Very low gain', ['Both capture (0.6-0.7 mm at 340 V)'],
+     fill=PALERED, head_color=RED, size=12)
+keybox(s, 0.6, 6.1, 12.15, 0.5, 'The pillars are there; det4 loses charge at them only when the signal margin is tiny.', size=13)
+
+s = new_slide('Bench Tests on det4 This Week',
+              'det4 is on the DREAM bench (P1, FEU 6/7) in gas. Each point 30-45 min gives ~2-3k tracks (+-0.5 pt). Fields on '
+              'the 5.6 mm bench gap: dV 5 V = 9 V/cm. The flow and the overpressure of each chamber on the day of its scan are '
+              'not recorded: write them down from now on (flowmeter, bubbler height).')
+card(s, 0.6, 1.3, 5.95, 2.25, '1. Finer low-field scan', [
+    'Mesh 430 V, dV = 0, 5, 10, 15, 20, 25, 35, 45 V (0-80 V/cm)',
+    'Where does det4 lose its charge? It is 38 % at 0 and 97 % at 45 V/cm'], size=13)
+card(s, 6.8, 1.3, 5.95, 2.25, '2. Same at lower gain', [
+    'Mesh 380-390 V, same dV points',
+    'If det4 then drops like det2, its margin (gap, gain) is the reason, not the gas or the pillars'],
+    fill=PALEAMBER, head_color=AMBER, size=13)
+card(s, 0.6, 3.7, 5.95, 2.25, '3. Gas flow / overpressure', [
+    'Repeat 430/730 + 45 and 90 V/cm at half and double the flow',
+    'Watch the drift time (stage 48) and the low-field efficiency: a gap that moves with the flow is an inflated chamber'],
+    fill=PALEGREEN, head_color=GREEN, size=13)
+card(s, 6.8, 3.7, 5.95, 2.25, '4. Charging', [
+    'After a night with HV off, go straight to 90 V/cm, 10-min files for 2 h',
+    'det4 in July charged up 75 -> 92 %: does the pillar loss fade with time?'],
+    fill=PALENAVY, head_color=DETC['det1'], size=13)
+keybox(s, 0.6, 6.05, 12.15, 0.55, 'Tests 1-3 take one day; they separate margin, gas and mechanics.', size=14)
 
 # ================================================================ part 4: surfaces
 divider('4. Efficiency and Timing Surfaces')
@@ -551,31 +582,49 @@ for i, (h, b) in enumerate([('Confirmed', 'drift scan per region r = +0.79 (timi
                             ('Absolute', '6.0-6.75 mm (stage 58); map in ratios to its median')]):
     card(s, 0.6 + i * 4.1, 5.1, 3.95, 1.35, h, [b], size=13)
 
-s = new_slide('det5: Why the Gap Is 6-6.75 mm, and Why Not the Bow',
+s = new_slide('det5: a Slow Drift in a Standard 4 mm Frame',
               'Stage 58 (28 Nov): det5 drift scan 8-9 Sep (mesh 420 V, dV 0-400 V) + three estimates of the drift time at '
               '420/820 V (165-180 ns). Dry gas, det2 gas, quencher-poor and CO2/N2/air-contaminated Ar/iC4H10 all fail at '
-              '4 mm (best 4 mm fit predicts 102-111 ns against 165-180 ns). Frame: P2_Frame_V2.0.stp (4 mm drift variant, '
-              'the reference of P2_Geant_Garfield, docs/P2_GEOMETRY.md section 5): one solid 8.000 mm tall; drift foil on the '
-              'ledge at z = 4.0 mm, window on the z = 8.0 face. Bow: stage 23 timing surface, 1.1-2.0 mm dome on the 6.4 mm gap (17-31 % of the gap; 0.7-1.2 mm when the gap was taken as 4 mm: the relative size does not depend on the scale). SPS logbook '
-              '28 Jul (lines 456-459): "cern det has a drift frame that is not available without modification for the HV '
-              'connection of the old design". Open question Q11 in the detector database (frame height).')
+              '4 mm (best 4 mm fit predicts 102-111 ns against 165-180 ns). Frame (user, 14 Dec): det5 was bulked at CERN '
+              '(~15 Jul) with the CERN mask, but its drift frame is the standard 4 mm one, as on every chamber (P2_Frame_V2.0: '
+              '8.0 mm tall, drift foil on a ledge at 4.0 mm). The SPS logbook line of 28 Jul is about the HV connection, not '
+              'the height. Bow: stage 23 timing surface, 1.1-2.0 mm dome on the 6.4 mm gap (17-31 %), gap largest in the '
+              'middle. det4 (standard frame too) reads 5.6 mm on the bench. Inflation: a drift foil/window held at the edges '
+              'bulges under the gas overpressure; the flow and overpressure on the scan days are not recorded. Q11 tentative.')
 card(s, 0.6, 1.3, 5.95, 2.2, 'What the data say', [
     'Drift time 170 ns at 420/820 V: 1.45x det2 at nearly the same field',
-    'Gap 6.0-6.75 mm (5.0-7.75 over every gas tried); 4 mm excluded for every gas'], size=13)
-card(s, 6.8, 1.3, 5.95, 2.2, 'What the frame allows', [
-    'Standard frame (drawing used in the simulation): 8.0 mm tall, foil on a ledge at 4.0 mm',
-    'Board to window is at most ~7.9 mm: 6-6.75 mm fits, the old "up to 8 mm" does not'],
+    'Scan fit 6.0-6.75 mm; 4 mm fails for every gas we tried'], size=13)
+card(s, 6.8, 1.3, 5.95, 2.2, 'What the frame says', [
+    'Standard 4 mm frame, like every chamber',
+    'So the extra 2 mm is not built in: it is a deformation or a gas we do not model'],
     fill=PALEGREEN, head_color=GREEN, size=13)
-card(s, 0.6, 3.65, 5.95, 2.2, 'Why not the bow', [
-    'Bow 17-31 % of the gap (timing dome); the thin corner is 0.72-0.85 of the median',
-    'It makes the map, not the mean: a 4 mm gap with this bow spans ~3-5 mm, never a 6-6.75 mm mean'],
-    fill=PALERED, head_color=RED, size=13)
-card(s, 6.8, 3.65, 5.95, 2.2, 'So: the frame', [
-    'det5 has a non-standard drift frame, modified at SPS for the HV connection',
-    'A foil above the 4 mm ledge (spacer or another frame) gives 6-8 mm'],
+card(s, 0.6, 3.65, 5.95, 2.2, 'Candidate: inflation + bow', [
+    'Dome: gap largest in the middle (1.1-2.0 mm), the shape of a foil pushed out by gas pressure',
+    'det4 (5.6 mm) also thick, also standard frame'],
     fill=PALEAMBER, head_color=AMBER, size=13)
+card(s, 6.8, 3.65, 5.95, 2.2, 'Test it on det4 now', [
+    'Change the flow (half / double), re-measure the drift time: an inflated foil moves',
+    'Height gauge on the window with gas on and off'],
+    fill=PALENAVY, head_color=DETC['det1'], size=13)
 keybox(s, 0.6, 6.0, 12.15, 0.55,
-       'det5: thick gap from its frame, +-1 mm of bow on top. Measure the frame height and foil position when it is opened.', size=13)
+       'Standard frame + 6 mm drift time = the foil is not where the frame puts it. Flow test on det4, caliper on det5.', size=13)
+
+s = new_slide('det5 Border Pads: a ~4 mm Dead Strip on Two Sides',
+              'Stage 64 (64_edge_band.py det5_long1 det5_initial1 --ref det4_long3). Left: fraction of M3 tracks with ANY hit '
+              'on the chamber (no cluster matching, no edge guard) vs the distance of the track from the outer edge of the pad '
+              'tiles, split by side of the fan; det4 on the same plane P1 as the control. det5 bottom/right: 5 % up to 3 mm, '
+              '29 % at 3-4.5, 86 % at 4.5-6, 95 % beyond (318-430 tracks per bin). Left side and det4 everywhere: > 93 % from '
+              'the first bin. Right: tracks < 6 mm from the edge (2 mm guard) at every point of the det5 drift scan: 38-54 % '
+              'from 520 to 820 V while the interior goes 90 -> 98 %; same over the mesh scan. Per-pad map: outer-row efficiency '
+              '81 % (det1/det2/det4 95-98 %). The 4.6 mm marks of the CERN mask sit 18-21 mm from the pads on these two sides, '
+              '43-138 mm on the left.')
+pic(s, FIG + 'det5_edge_band.png', 0.5, 1.25, w=12.3, h=4.0)
+card(s, 0.6, 5.3, 2.95, 0.7, 'Not statistics', ['300-400 tracks per mm bin'], size=11)
+card(s, 3.7, 5.3, 2.95, 0.7, 'Not acceptance', ['det4, same plane: 88-97 %'], size=11)
+card(s, 6.8, 5.3, 2.95, 0.7, 'Not the method', ['any hit, no matching'], size=11)
+card(s, 9.9, 5.3, 2.85, 0.7, 'Not the field', ['flat over both scans'], fill=PALERED, head_color=RED, size=11)
+keybox(s, 0.6, 6.15, 12.15, 0.5,
+       'No charge reaches the outer ~4 mm of the pads on the bottom and right: mesh, coverlay or frame. Look with the microscope.', size=13)
 
 s = new_slide('det4: a Thicker Gap with a Thin Zone', MAPNOTE + ' det4_long3 9-10 Dec, 430/730 V, 0.35 % water (stage 50), '
               'T_ref 144 ns (stage 48), gap scale --gap0 5.6. Connectors 3-6, 8, 9. Confirmation: pad-pair drift time per gap '
@@ -623,7 +672,7 @@ rows = [['', 'det1 (19 Jul)', 'det2 (24 Nov)', 'det4 (8 Dec)', 'det5 (8 Sep)'],
 table(s, 6.7, 1.35, 6.1, [1.3, 1.2, 1.25, 1.15, 1.2], rows, size=11, row_h=0.72)
 keybox(s, 0.6, 5.85, 12.15, 0.7,
        'det4 is slower than det1/det2 at every field; more water would make it faster at high field, so it is a thicker gap. '
-       'det5: twice the water, 1.5-1.7x the 4 mm design (frame, next slides).', size=13)
+       'det5: twice the water, and a drift time 1.5-1.7x the 4 mm design (next slides).', size=13)
 
 s = new_slide('Two Gaps, Two Ways to Change a Pulse',
               'Signal on a pad = primaries x avalanche gain x collection. The drift gap sets the primaries and when they arrive; the '
@@ -763,14 +812,14 @@ s = new_slide('Drift Gap: Design 4 mm, and What the Bench Measures',
               'value = drift-scan fit with the wet-gas Magboltz family (stage 50; det5 stage 58), together with the pad-pair '
               'drift time at the operating point (stage 48). Since 14 Dec the run config (p2_qa_config.MEASURED_DRIFT_GAP_MM) '
               'uses the bench value only to convert V into V/cm, and labels it a bench measurement. detector_db: Q18 (det4, '
-              'tentative: design 4 mm, bench 5.6 mm, mechanical check pending), Q11 (det5 frame). Nominal 430/730 V is 682 V/cm '
+              'tentative: design 4 mm, bench 5.6 mm, mechanical check pending), Q11 (det5: standard frame, tentative). Nominal 430/730 V is 682 V/cm '
               'on det2 and 536 V/cm on det4.')
 rows = [['', 'Design', 'Bench measurement', 'Water fitted', 'Mechanical check'],
         ['det1', '4.0 mm', '4.2 mm, flat', '0.8 %', 'reference (frame height)'],
         ['det2', '4.0 mm', '4.4 mm (4.1-4.7); ridge 6-7, centre 3.7', '0.6 %', 'both faces along the ridge, gas on/off'],
         ['det3', '4.0 mm', 'not measured (2 h run)', '-', '-'],
         ['det4', '4.0 mm', '5.6 mm (5.0-6.5), thin zone 0.85', '0.35 %', 'frame + foil height; flatness, gas on/off'],
-        ['det5', '4.0 mm', '6.4 mm (6.0-6.75), bow 17-31 %', '~1.5 %', 'frame: modified at SPS for the HV'],]
+        ['det5', '4.0 mm', '6.4 mm (6.0-6.75), bow 17-31 %', '~1.5 %', 'window height gas on/off; edge strip'],]
 table(s, 0.6, 1.35, 12.15, [1.2, 1.4, 4.0, 1.6, 3.95], rows, size=13, row_h=0.52)
 card(s, 0.6, 4.65, 5.95, 1.25, 'Why a thicker gap and not the gas', [
     'det4 and det5 are slower than det1/det2 at EVERY field; water makes high-field drift faster, so it cannot fake a thick gap'],
@@ -792,7 +841,7 @@ card(s, 0.6, 1.3, 5.95, 2.45, 'Microscope (pillars)', [
     'det4 against det2: size, shape, surface'], size=13)
 card(s, 6.8, 1.3, 5.95, 2.45, 'Caliper / height gauge (frames)', [
     'Frame height, ledge height, foil-to-board on each side',
-    'det5 first (non-standard frame), then det4, det1/det2 as reference',
+    'det4 now (gas on/off, two flows), det5 when opened, det1/det2 as reference',
     'Flatness of both faces, gas on and off (det4 now, det2 later)'],
     fill=PALEGREEN, head_color=GREEN, size=13)
 card(s, 0.6, 3.9, 5.95, 2.0, 'Ohmmeter (connectors)', [
@@ -810,12 +859,14 @@ s = new_slide('Summary and Next Steps',
 card(s, 0.6, 1.35, 5.95, 3.4, 'Where we are', [
     'One pipeline and one set of definitions for all five chambers',
     'det1, det2, det5: 96 % on the bench; det4: 98.7 %; full scans and maps for all four',
-    'det1 flat gap, det2 bent, det4 ~5.5 mm with a thin zone, det5 thick with a thin corner',
+    'det1 flat gap, det2 bent, det4 and det5 slow drift in standard 4 mm frames',
+    'det4 has the 3 mm pillars, but they barely capture; det5 loses its outer 4 mm on two sides',
     'Water 0.35 % (det4), 0.6-0.8 % (det1, det2), 1.2-1.5 % (det5)',
     'Gain map = amplification gap only on det1',
     'Time resolution follows the drift time'], size=15)
 card(s, 6.8, 1.35, 5.95, 3.4, 'Next', [
-    'Microscope and caliper list (pillars, frames, shorts); det4 first, it is on the bench in gas',
+    'det4 on the bench: fine low-field scan, lower gain, two gas flows (drift time = inflation?)',
+    'Microscope: det4 vs det2 pillars; det5 bottom/right edge strip',
     'det2 on the VMM stand (P2_MID) since 12 Dec: same-chamber DREAM vs VMM',
     'det3 bench run; drift scans with a clean zero-field point',
     'Fe55 on DREAM for an electron scale on every chamber'], fill=PALEGREEN, head_color=GREEN, size=15)
