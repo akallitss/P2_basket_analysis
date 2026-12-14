@@ -188,3 +188,21 @@ plane z 244 mm. Commands:
   only (`p2_io.drop_pads_for`); the pad's cell stays in the denominator (only `DEAD_CONNECTORS` / `DEAD_CHANNELS` leave the map,
   `p2_mapping.build_channel_table`). Same on every chamber; it matters for det1_long5 (7 noisy pads, -0.6 pt), det3 (pad 510) and
   det4_long2 (pad 702); det2, det5, det4_long3 have none.
+
+### 14 Dec, later: stage 62 corrected (det4 has the pillars), det5 edge strip
+
+- **Correction to stage 62 above:** det4 does have the 3 mm lattice. `63_pillar_fold_sensitivity.py fitlattice` rotates
+  and scales the det2 basis and maximises S: det4_long3 S 37.9, det4_long2 S 47.2, both at 3.005 mm, +0.25 / +0.35 deg
+  from det2 (single-trial p 3e-14 / 4e-18, ~2,500 trials). Stage 62 tested det2's orientation only, and stage 41's blind
+  search needs each direction above 4.6 sigma alone (det4: 3.3-3.8).
+- Stage 42 on det4's own lattice (`42_pillar_shadow_vs_field.py det4_initial3 det4_long3 <lattice_pad.npz>`): dead
+  radius 0.34 mm below 200 V/cm, 0.08 at 200-400, ~0 above; 0.61 at mesh 340 V, ~0 from 400 V. det2: 0.70 / 0.51 /
+  0.24-0.34; 0.70 at 340 V. det4's pillars capture only when the signal margin is tiny.
+- Fold on each chamber's own lattice (`fold --own-lattice`): det2 flat-p 1e-20 / 1e-39 (low field / low gain), det4
+  0.06 / 0.65.
+- det4 July vs December: lattice origins 0.8 mm apart (two alignments). The July time slices (5 x 2,673 tracks) give S
+  13-23, no trend with charging (S 41 pooled).
+- **det5 border (stage 64):** on the bottom/right sides the outer ~3 mm of the pads give 5 % any-hit, 29 % at 3-4.5,
+  86 % at 4.5-6, 95 % beyond; the < 6 mm band stays at 38-54 % over the whole drift and mesh scan. Left side and det4
+  normal. A dead strip (mesh / coverlay / frame), not acceptance, statistics, method or field.
+- det5 frame: standard 4 mm (user); the 6.4 mm bench gap is therefore a deformation (inflation candidate) or unmodelled gas.
