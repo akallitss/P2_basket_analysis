@@ -243,3 +243,132 @@ ax.set(xlabel='drift field [V/cm] (bin centres, 200 V/cm bins)', ylabel='effecti
 ax.grid(color=GRID); ax.legend(frameon=False, fontsize=12)
 fig.tight_layout(); fig.savefig(f'{OUT}/shadow_vs_field_det2.png', dpi=160); plt.close(fig)
 print('lowfield_lattice.png, shadow_vs_field_det2.png')
+
+# ------------------------------------------------------------------ det5 border: efficiency by row from the edge, frame features (14 Dec)
+import re  # noqa: E402
+from scipy.spatial import ConvexHull  # noqa: E402
+import p2_study_cache as psc  # noqa: E402
+
+
+def _edge_table(k):
+    cfg = qa.get_config(k); b = cfg.OUT_BASE
+    f = [x for x in glob.glob(f'{b}/06_efficiency/ray_hit_miss_list_*_spark_vetoed.csv') if '_r40' not in x
+         and not (k == 'det1_long5' and '_1_10_' in x)][0]
+    R = pd.read_csv(f, usecols=['in_active', 'pad_idx', 'within', 'has_any']); R = R[R.in_active]
+    ct = psc.channel_table(cfg); padc = ct[ct['mapped']].drop_duplicates('channel_id').reset_index(drop=True)
+    xy = padc[['pad_cx', 'pad_cy']].to_numpy(); H = ConvexHull(xy)
+    D = -(xy @ H.equations[:, :2].T + H.equations[:, 2])
+    R['dedge'] = D.min(1)[R.pad_idx.to_numpy()]
+    return R, padc, xy, D, H
+
+
+EDGE_KEYS = {'det1': 'det1_long5', 'det2': 'det2_long_repos', 'det4': 'det4_long3', 'det5': 'det5_long1'}
+CLS = [(-1, 7, 'outer row'), (7, 19, '2nd row'), (19, 40, '3rd-4th'), (40, 1e9, 'interior')]
+fig, ax = plt.subplots(1, 2, figsize=(16, 5.6), gridspec_kw=dict(width_ratios=[1.0, 1.15]))
+w = 0.2
+for i, (d, k) in enumerate(EDGE_KEYS.items()):
+    R = _edge_table(k)[0]
+    e = [100 * R.within[(R.dedge > lo) & (R.dedge <= hi)].mean() for lo, hi, _ in CLS]
+    ax[0].bar(np.arange(4) + (i - 1.5) * w, e, w, color=COL[d], label=d)
+    NUM.append(f'edge {d}: ' + ', '.join(f'{c[2]} {v:.1f}' for c, v in zip(CLS, e)))
+ax[0].set(xticks=range(4), xticklabels=[c[2] for c in CLS], ylim=(75, 100), ylabel='efficiency [%]',
+          title='Efficiency by row from the edge of the pad array')
+ax[0].grid(color=GRID, axis='y'); ax[0].legend(frameon=False, fontsize=12, ncol=4, loc='lower right')
+R5, padc5, xy5, D5, H5 = _edge_table('det5_long1')
+per = R5.groupby('pad_idx').within.agg(['mean', 'size'])
+eff5 = np.full(len(padc5), np.nan); eff5[per.index] = 100 * per['mean']; eff5[per['size'].reindex(range(len(padc5))).fillna(0).to_numpy() < 15] = np.nan
+g = open(qa.MASK_GBR_CERN).read()
+cur = None; fx = fy = 0; F = []
+for tok in g.split('*'):
+    t = tok.strip().strip('%').strip()
+    m = re.match(r'^(?:G54)?D(\d+)$', t)
+    if m and int(m.group(1)) >= 10:
+        cur = int(m.group(1)); continue
+    m = re.match(r'^(?:X(-?\d+))?(?:Y(-?\d+))?D03$', t)
+    if m:
+        fx = int(m.group(1)) * 25.4e-6 if m.group(1) else fx
+        fy = int(m.group(2)) * 25.4e-6 if m.group(2) else fy
+        if cur == 12:
+            F.append((fx, fy))
+F = np.array(F)
+s5 = ax[1].scatter(xy5[:, 0], xy5[:, 1], c=eff5, cmap='RdYlGn', vmin=70, vmax=100, s=26, marker='s', lw=0)
+ax[1].scatter(xy5[np.isnan(eff5), 0], xy5[np.isnan(eff5), 1], c='#d0d0d0', s=26, marker='s', lw=0)
+ax[1].scatter(F[:, 0], F[:, 1], s=80, facecolors='none', edgecolors='k', lw=1.3,
+              label='4.6 mm features of the CERN mask (frame mounting?)')
+fig.colorbar(s5, ax=ax[1], fraction=0.035, pad=0.02, label='efficiency per pad [%]')
+ax[1].set_aspect('equal'); ax[1].set_xticks([]); ax[1].set_yticks([])
+for sp in ax[1].spines.values():
+    sp.set_visible(False)
+ax[1].set_title('det5 per pad (det5_long1), >= 15 tracks', fontsize=15)
+ax[1].legend(frameon=False, fontsize=11, loc='upper center', bbox_to_anchor=(0.5, 0.0))
+fig.tight_layout(); fig.savefig(f'{OUT}/det5_border.png', dpi=160); plt.close(fig)
+with open(f'{OUT}/numbers.txt', 'a') as fh:
+    fh.write('\n'.join(n for n in NUM if n.startswith('edge')) + '\n')
+print('\n'.join(n for n in NUM if n.startswith('edge')))
+
+# ------------------------------------------------------------------ det4 pillars: lattice found, shadow vs field and gain (stages 63, 42; 14 Dec)
+from scipy.stats import gamma as _gamma  # noqa: E402
+D4L = f'{A}/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26'
+fig, ax = plt.subplots(1, 3, figsize=(18, 5.2))
+for path, lab, col in ((qa.get_config('det4_long3').out_dir('63_lattice_fit'), 'det4 Dec (24 h, 430/730 V)', COL['det4']),
+                       (qa.get_config('det4_long2').out_dir('63_lattice_fit'), 'det4 Jul (10 h, 410/610 V)', '#8a5a00')):
+    c = pd.read_csv(f'{path}/pitch_curve_best_rotation.csv')
+    ax[0].plot(c.pitch, c.S, color=col, lw=2, label=lab)
+thr = _gamma(3).isf(0.01 / 2500)
+ax[0].axhline(thr, color='#555555', ls=':', lw=1.3, label='1 % false-alarm level (rotation + pitch search)')
+ax[0].axvline(3.0, color='#9c9c9c', ls='--', lw=1); ax[0].axvline(4.0, color='#9c9c9c', ls='--', lw=1)
+ax[0].set(xlabel='lattice pitch [mm] (det4 best rotation, +0.3 deg vs det2)', ylabel='lattice power in the lost muons',
+          title='det4 has the 3 mm pillar lattice', xlim=(2.5, 4.5))
+ax[0].grid(color=GRID); ax[0].legend(frameon=False, fontsize=10)
+S2 = f'{A}/det2/p2_det2_long_run_430_repositioned_11-25-26/42_pillar_shadow_vs_field_det2_initial2/shadow_vs_field.csv'
+S4 = f'{D4L}/42_pillar_shadow_vs_field_det4_initial3/shadow_vs_field.csv'
+for path, d in ((S2, 'det2'), (S4, 'det4')):
+    r = pd.read_csv(path); r = r[r.th_lo == 0]
+    for a, kind in ((ax[1], 'drift'), (ax[2], 'mesh')):
+        q = r[r.kind == kind]
+        a.errorbar(q.x, q.r_eff, [q.r_eff - q.r_lo, q.r_hi - q.r_eff], fmt='o-', color=COL[d], ms=7, lw=1.6, label=d)
+    NUM.append(f'reff {d}: ' + ', '.join(f'{s} {v:.2f}' for s, v in zip(r.set, r.r_eff)))
+for a, xl, tt in ((ax[1], 'drift field [V/cm] (bench gap; 200 V/cm bins)', 'Dead radius around a pillar vs drift field'),
+                  (ax[2], 'mesh voltage [V] (drift = mesh + 300 V)', 'Dead radius around a pillar vs gain')):
+    a.axhline(0.4, color='#555555', ls=':', lw=1.2, label='drawn pillar radius 0.40 mm')
+    a.set(xlabel=xl, ylabel='effective dead radius [mm]', ylim=(0, 0.8), title=tt)
+    a.grid(color=GRID); a.legend(frameon=False, fontsize=11)
+fig.tight_layout(); fig.savefig(f'{OUT}/det4_pillars.png', dpi=160); plt.close(fig)
+
+# folded cells on each chamber's own lattice (stage 63 fold --own-lattice)
+F63 = f'{A}/det4/63_pillar_fold_sensitivity'
+fig, ax = plt.subplots(1, 4, figsize=(18, 4.6))
+i = 0
+for pool, ptxt in (('lowfield', 'drift < 200 V/cm'), ('lowgain', 'mesh 340-370 V')):
+    z = np.load(f'{F63}/fold_{pool}_own.npz')
+    for d in ('det2', 'det4'):
+        kn = [k for k in z.files if k.startswith(d) and k.endswith('_n') and not k.startswith(f'{d}_4.00')][0]
+        n, k = z[kn], z[kn[:-1] + 'k']
+        rel = np.divide(k / n, k.sum() / n.sum(), out=np.full(n.shape, np.nan), where=n > 0)
+        im = ax[i].imshow(rel.T, origin='lower', extent=[0, 1, 0, 1], cmap='magma_r', vmin=0, vmax=3)
+        ax[i].plot(0.5, 0.5, '+', color='#00a0ff', ms=14, mew=2)
+        ax[i].set(title=f'{d}, {ptxt}\n{int(n.sum())} tracks, {100 * k.sum() / n.sum():.0f} % lost', xticks=[], yticks=[])
+        i += 1
+fig.colorbar(im, ax=ax, fraction=0.015, pad=0.01, label='lost muons / chamber average')
+fig.savefig(f'{OUT}/fold_own.png', dpi=160, bbox_inches='tight'); plt.close(fig)
+
+# det5 edge band (stage 64)
+E64 = f'{A}/det5/64_edge_band'
+fig, ax = plt.subplots(1, 2, figsize=(15, 5))
+pr = pd.read_csv(f'{E64}/profile.csv')
+for (d, side), g in pr.groupby(['det', 'side']):
+    g = g[g.n >= 20]
+    ax[0].plot(g.d_lo + 0.75, 100 * g.eff, 'o-' if side != 'left' else 's--', color=COL[d], ms=7, lw=1.6, label=f'{d}, {side} edge')
+ax[0].set(xlabel='distance of the track from the outer edge of the pads [mm]', ylabel='tracks with a hit on the chamber [%]',
+          ylim=(0, 102), title='Edge of the pad array (long runs)')
+ax[0].grid(color=GRID); ax[0].legend(frameon=False, fontsize=11)
+scn = pd.read_csv(f'{E64}/scan.csv')
+for cls, g in scn[scn['sub'] == 'drift'].groupby('cls'):
+    ax[1].plot(g.drift, 100 * g.eff, 'o-', ms=7, lw=1.6, label=cls)
+ax[1].set(xlabel='drift voltage [V] (mesh 420 V)', ylabel='tracks with a hit on the chamber [%]', ylim=(0, 102),
+          title='det5 drift scan: the band does not recover')
+ax[1].grid(color=GRID); ax[1].legend(frameon=False, fontsize=11)
+fig.tight_layout(); fig.savefig(f'{OUT}/det5_edge_band.png', dpi=160); plt.close(fig)
+with open(f'{OUT}/numbers.txt', 'a') as fh:
+    fh.write('\n'.join(n for n in NUM if n.startswith('reff')) + '\n')
+print('det4_pillars.png fold_own.png det5_edge_band.png')
