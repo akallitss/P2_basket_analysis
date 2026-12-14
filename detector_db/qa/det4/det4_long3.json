@@ -1,9 +1,9 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-10 10:54",
+ "made": "2026-12-14 11:45",
  "code": {
-  "commit": "9690cfd",
-  "dirty": false
+  "commit": "e38b101",
+  "dirty": true
  },
  "run_key": "det4_long3",
  "det": "det4",
@@ -21,7 +21,7 @@
   "mesh_V": 430,
   "drift_V": 730,
   "run_time_min": 1440,
-  "drift_field_V_per_cm_nominal_gap": 750.0
+  "drift_field_V_per_cm_nominal_gap": 535.7
  },
  "settings": {
   "profile": "std-v1",
@@ -32,9 +32,10 @@
   "dead_guard_mm": 2.0,
   "edge_guard_mm": 2.0,
   "cluster_link_mm": 20.0,
-  "drift_gap_mm_assumed": 4.0,
+  "drift_gap_mm_assumed": 5.6,
+  "drift_gap_source": "stage 49/50, det4_driftscan3, 5.6 (5.0-6.5), 0.35 % water; detector_db Q18",
   "mask_gerber": "P2_BASKET-Mask_M2_V1.gbr",
-  "pillar_lattice": "NOT measured -- pillar overlays use the Gerber",
+  "pillar_lattice": "measured (stage 41): /local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/41_pillar_lattice/summary.txt",
   "t_window_h": [
    null,
    null
@@ -191,7 +192,8 @@
   "sparks": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/07_hv_spark_qa/hv_current_vmon_timeline_without_connectors_1_2_7_10.png",
   "pedestal": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/09_pedestal_qa/pedestal_mean_map_without_connectors_1_2_7_10.png",
   "validation": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/12_validation/validation_alignment_without_connectors_1_2_7_10_spark_vetoed.png",
-  "loss_breakdown": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/27_loss_breakdown/loss_breakdown_without_connectors_1_2_7_10_spark_vetoed.png"
+  "loss_breakdown": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/27_loss_breakdown/loss_breakdown_without_connectors_1_2_7_10_spark_vetoed.png",
+  "drift_gap_map": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det4/p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26/long_run_det4_430_730/49_deform_decomposition/consistency.png"
  },
  "reports": [],
  "flags": [],
@@ -259,7 +261,7 @@
    "attribution": "bench"
   }
  ],
- "ingested": "2026-12-10 10:54",
+ "ingested": "2026-12-14 11:45",
  "thumbs": {
   "census": "det4_long3/census.jpg",
   "efficiency_map": "det4_long3/efficiency_map.jpg",
@@ -273,6 +275,7 @@
   "sparks": "det4_long3/sparks.jpg",
   "pedestal": "det4_long3/pedestal.jpg",
   "validation": "det4_long3/validation.jpg",
-  "loss_breakdown": "det4_long3/loss_breakdown.jpg"
+  "loss_breakdown": "det4_long3/loss_breakdown.jpg",
+  "drift_gap_map": "det4_long3/drift_gap_map.jpg"
  }
 }
