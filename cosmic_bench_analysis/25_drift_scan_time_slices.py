@@ -150,8 +150,7 @@ def main():
         span = float(trig.max())
         edges = np.linspace(0, span, args.slices + 1)
         vmon, set_v = drift_vmon(hv_csv, args.drift_chan, span, edges)
-        field = (drift - mesh) / qa.DRIFT_GAP_CM if hasattr(qa, 'DRIFT_GAP_CM') \
-            else (drift - mesh) / 0.4
+        field = (drift - mesh) / cfg.DRIFT_GAP_CM
         per = []
         for i in range(args.slices):
             m = (ld['t_s'] >= edges[i]) & (ld['t_s'] < edges[i + 1])
