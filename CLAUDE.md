@@ -42,8 +42,12 @@ no-hit study.
 ## 3. The shadow depth is not geometry alone
 
 - The effective dead radius of the pillars moves with the signal margin: 0.70 mm
-  at low drift field or low gain, 0.23 mm at 800-1200 V/cm, 0.18-0.33 mm at the
-  nominal 430/730 point depending on the run (gas quality, charging state).
+  at low drift field (< 200 V/cm) or low gain, 0.24-0.26 mm at 800-1200 V/cm, 0.18-0.33 mm
+  at the nominal 430/730 point (682 V/cm on det2's 4.4 mm) depending on the run (gas quality,
+  charging state). Fields are on each chamber's bench-measured gap
+  (`p2_qa_config.MEASURED_DRIFT_GAP_MM`, since 14 Dec 2026; numbers before that used 4 mm,
+  i.e. det2 fields 10 % too high, det4 40 %, det5 60 %). The "rise above 1200 V/cm" of the
+  4 mm version is gone: det2's scan ends at ~1200 V/cm on 4.4 mm.
   Never quote a pillar loss without the operating point and the run; use
   `42_pillar_shadow_vs_field.py` on the scan series.
 - Run-to-run efficiency differences at identical voltages are first a shadow
