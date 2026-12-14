@@ -121,15 +121,16 @@ def det_tag_from_run(run_name: str) -> str:
 # --------------------------------------------------------------------------- #
 # Drift gap per chamber (used for every V -> V/cm conversion)
 # --------------------------------------------------------------------------- #
-# The design gap is 4.0 mm, but the drift scans fitted with the wet-gas Magboltz family (stages 49/50/58)
-# measure a different nominal-zone gap on every chamber. Fields computed with 4 mm were 40 % (det4) and
-# 60 % (det5) too high. Ranges in the comments; the value is the best fit. det3: no measurement -> design.
+# The design gap of every P2 chamber is 4.0 mm (drawing). The drift scans fitted with the wet-gas Magboltz family
+# (stages 49/50/58) give a different nominal-zone gap on each chamber: these are BENCH MEASUREMENTS, used here only
+# to convert V into V/cm (fields with 4 mm were 40 % (det4) and 60 % (det5) too high). None is confirmed
+# mechanically yet (CHECKLIST_microscope_mechanical_20261214.md). det3: no measurement -> design value.
 DESIGN_DRIFT_GAP_MM = 4.0
 MEASURED_DRIFT_GAP_MM = {
-    'det1': (4.2, 'stage 50, det1_driftscan2, 0.8 % water'),
-    'det2': (4.4, 'stage 50, det2_driftscan2 nominal zone 4.4 (4.1-4.7), 0.6 % water'),
-    'det4': (5.6, 'stage 49/50, det4_driftscan3, 5.6 (5.0-6.5), 0.35 % water; detector_db Q18'),
-    'det5': (6.4, 'stage 58, det5_driftscan1, 6.0-6.75, ~1.5 % water'),
+    'det1': (4.2, 'bench measurement: drift-scan fit, stage 50, det1_driftscan2, 0.8 % water; design 4.0'),
+    'det2': (4.4, 'bench measurement: drift-scan fit, stage 50, nominal zone 4.4 (4.1-4.7), 0.6 % water; design 4.0'),
+    'det4': (5.6, 'bench measurement: drift-scan fit, stages 49/50, 5.6 (5.0-6.5), 0.35 % water; design 4.0, Q18'),
+    'det5': (6.4, 'bench measurement: drift-scan fit, stage 58, 6.0-6.75, ~1.5 % water; design 4.0, Q11'),
 }
 
 
