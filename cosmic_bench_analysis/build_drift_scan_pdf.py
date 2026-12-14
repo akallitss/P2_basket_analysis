@@ -85,7 +85,7 @@ def timing_window(df, col='time_res_ns', frac=1.10):
 
 
 def _header(fig, subtitle, cfg, mesh_v):
-    fig.text(0.06, 0.965, 'P2 BASKET — Detector 1', fontsize=27,
+    fig.text(0.06, 0.965, f'P2 BASKET — {cfg.DET_TAG} ({cfg.DET_NAME})', fontsize=27,
              fontweight='bold', color=INK, va='top')
     fig.text(0.06, 0.923, subtitle, fontsize=14, color='#555555', va='top')
     conn = ('connectors ' + ' & '.join(str(c) for c in cfg.DEAD_CONNECTORS)
@@ -205,7 +205,8 @@ def _page_eff_timing(pdf, cfg, df, csv, mesh_v):
         f'• Mesh held at {mesh_v:.0f} V (fixed gain); the drift/cathode HV is '
         f'stepped {lo}→{hi} V, so this scan probes the DRIFT region only.\n'
         f'• Efficiency turns on from {e_lo:.0%} (near-zero drift field) to the '
-        f'{peak_eff:.0f}% plateau, reached by drift ≈ 565 V (drift gap ≈ 150 V).\n'
+        f'{peak_eff:.0f}% plateau. Fields use the drift gap {cfg.DRIFT_GAP_MM:g} mm '
+        f'({cfg.DRIFT_GAP_SOURCE}).\n'
         + tline +
         '• σ$_t$ rises on BOTH sides of the optimum: low field is limited by '
         'diffusion and poor charge collection, high field by the slower drift '
@@ -263,7 +264,7 @@ def _page_transport(pdf, cfg, df, csv, mesh_v):
 
     # bottom: Magboltz drift velocity + measured peak-time spread
     axv = fig.add_subplot(gs[1])
-    gap_cm = 0.3
+    gap_cm = cfg.DRIFT_GAP_CM
     if has_vd:
         mesh = dp['mesh'].iloc[0]
         # smooth Magboltz curve over the tabulated field range only
