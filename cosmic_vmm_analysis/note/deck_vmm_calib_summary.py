@@ -295,15 +295,15 @@ keybox(s, 0.6, 5.95, 12.1, 0.62, 'The channel fires when its output passes the t
 s = new_slide('From the Numbers We Write to a Voltage',
               f'Measured on VMM 8, 13 Nov, with the monitor (sdtcal, trimcurve). Inside the chip: a 10-bit DAC makes the common '
               f'voltage from sdt, a 5-bit trim DAC subtracts a little for each channel. Threshold = {LN["v0"]:.1f} + {LN["per_sdt"]:.3f} x '
-              f'sdt - {-LN["per_trim"]:.3f} x trim (VMM 8). Other chips: 0.73-0.81 mV per count, 0.97-1.25 mV per step. The example is '
+              f'sdt - {-LN["per_trim"]:.3f} x trim (VMM 8). Other chips: 0.73-0.81 mV per count, 0.97-1.25 mV per step. sdt = chip threshold setting, not a standard deviation. The example is '
               'computed; read back for ch 3 on the 13 Nov map: 188 mV with sdt 213 and no trim.')
 pic(s, FIG + 'dac.png', 0.4, 1.2, w=9.0)
-side(s, [dict(t='Two converters in the chip', head=True, size=16),
-         dict(t='sdt: a number from 0 to 1023, turned into one voltage for the 64 channels'),
-         dict(t='trim (sd): 0 to 31, takes a little off for one channel'),
-         dict(t='How we know the scale', head=True, size=16),
-         dict(t='We write a number, read the voltage with the monitor, and repeat'),
-         dict(t='Both are straight lines')], x=9.6, w=3.4, h=4.6)
+side(s, [dict(t='A real measurement', head=True, size=16),
+         dict(t='We write a number, the monitor reads the voltage. VMM 8, 13 Nov'),
+         dict(t='Only voltages: no hits are counted, so noise plays no role here'),
+         dict(t='Why these ranges', head=True, size=16),
+         dict(t='sdt goes up to 1023. We measured 100 to 500, well around where we work'),
+         dict(t='Trim has 5 bits: 31 is the last value that exists')], x=9.6, w=3.4, h=4.6)
 box(s, 0.6, 4.8, 8.7, 0.95, [[('Threshold [mV] = 20 + 0.79 x sdt − 1.15 x trim', {'b': True, 'size': 17, 'c': RED})],
                             [('Example: sdt 213, trim 0 → 189 mV (the monitor reads 188)', {'size': 14, 'c': DARK})]], fill=LIGHT)
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'To set a threshold 1 mV higher: about 1 count more on sdt. This is how every mV in this talk is set.')
@@ -362,22 +362,24 @@ side(s, [dict(t='Read from every channel (mV)', head=True, size=16),
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'One chip threshold, 64 different baselines: the distances differ, 9 to 29 mV. We want them equal. '
        'Equal to what?')
 
-s = new_slide('Which Level? Why About 20 mV',
-              'Level = threshold above baseline of the median channel of the chip. November scan (3-5 Nov, adaptive_thr_scan.py): sdt of '
-              'all chips lowered point by point; channels above the limit masked; a chip that would need more than 20 masked channels '
-              'stops there. Lowest point K = -18; VMM 8: sdt 213, 18 masked channels, median distance 20 mV. Plot: test of 13 Nov on '
-              'the equalised and tuned chips (15 chips, 960 channels, HV off), lowered 4 x 4 counts: 274 / 498 / 688 / 781 channels above 50 Hz. '
-              'Other chips 14-21 mV, VMM 6 27-28 mV.')
-pic(s, FIG + 'why20.png', 0.3, 1.25, w=8.4)
-side(s, [dict(t='How the level was chosen', head=True, size=16),
-         dict(t='3-5 Nov: lower each chip step by step'),
-         dict(t='Too noisy channels get masked'),
-         dict(t='Stop when a chip would need more than 20 masks (of 64)'),
-         dict(t='VMM 8 stopped at 20 mV. Each chip has its own level, 15-21 mV'),
-         dict(t='Could we go lower?', head=True, size=16),
-         dict(t='Tested after trimming: 3 mV lower, and 3 channels out of 10 are too noisy')], h=4.6)
-keybox(s, 0.6, 5.95, 12.1, 0.62, '20 mV is not a round number we like: it is where the noise stopped us. The next step puts every '
-       'channel there.')
+s = new_slide('Which Level? Where the 20 mV Comes From',
+              'VMM 8, level scan of 3-5 Nov (runs 187-225, cosmic configuration, HV on, no trims). At each sdt a 2 min probe counts every '
+              'channel; those above 50 hits/s are masked; a chip that would need more than 20 masks goes back to its last good sdt. VMM 8: '
+              '229: 0, 225: 2, 223: 3, 221: 3, 219: 4, 217: 9, 215: 12, 213: 18; 211 needed more than 20. First channels to go: 34 and 41, '
+              f'which the map shows at 11 and 9 mV. Conversion: 20.2 + 0.792 x 213 = {LN["v213"]:.0f} mV; median baseline {LN["base8"]:.1f} mV; '
+              'median distance on the map 20 mV. Same rule on the other chips: 15-21 mV (VMM 6: 28). Click: the conversion to mV.')
+pics, groups = frames(s, 'level', 2, 0.3, 1.2, 9.5, 3.984)
+side(s, [dict(t='The decision is made in sdt', head=True, size=16),
+         dict(t='Lower sdt = lower threshold = more channels hear the noise'),
+         dict(t='We stop at 213: the next step needs more than 20 masks'),
+         dict(t='Then we translate', head=True, size=16),
+         dict(t='sdt 213 is 189 mV (last plots of part 1)'),
+         dict(t='The baseline is 169 mV'),
+         dict(t='189 − 169 = 20 mV', b=True)], x=9.95, w=3.1, h=4.6)
+text(s, 0.5, 5.25, 9.2, 0.65, [dict(t='The first two to get noisy, channels 34 and 41, are the two closest to their baseline (11 and 9 mV). '
+                                   'A few bad distances stop the whole chip.', bullet=False, size=14, c=DARK)])
+keybox(s, 0.6, 5.95, 12.1, 0.62, '20 mV = the lowest level this chip could work at. So we want every channel 20 mV above its OWN baseline.')
+click_groups(s, groups)
 
 s = new_slide('Step 2: Equalise, on Three Channels',
               f'VMM 8, 13 Nov, three real channels. Lift: {NUMS["eq_info"]["sdt_change"]} counts x 0.792 mV = '
@@ -393,44 +395,33 @@ side(s, [dict(t='How low does a trim go?', head=True, size=16),
          dict(t='The lowest channel: nobody can be pushed up, so the others come down to it'),
          dict(t='It keeps 12 steps in reserve, to be raised later if it is noisy'),
          dict(t='Why lift the chip first?', head=True, size=16),
-         dict(t='So that everybody lands at the 20 mV of before, not at 9'),
+         dict(t='So that everybody lands at 20 mV, not at 9: sdt 213 + 31 = 244'),
          dict(t='20 mV: the level of the last slide')], h=4.65, size=13)
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'Equalise only needs the distances in mV. Whether 20 mV is enough for each channel\'s noise '
        'is asked next, in step 3.')
 click_groups(s, groups)
 
-s = new_slide('Step 2: Equalise, the Whole Chip',
-              f'VMM {NUMS["eq_chip"]}, 13 Nov, HV off (maps map_Km18_i5_unmasked -> map_eq12_unmasked -> '
-              'map_eq12r_unmasked, fetched from the old DAQ box). Equalise (vmm_monitor_scan.py equalize, headroom 12): '
-              f'trims {NUMS["eq_info"]["trim_min"]}-{NUMS["eq_info"]["trim_max"]}, sdt +{NUMS["eq_info"]["sdt_change"]} '
-              f'counts. Refine = the same on a new map taken with the trims, sdt unchanged. Channels whose baseline is '
-              'outside 120-220 mV or more than 15 mV off the chip are left out of the calculation and get the median '
-              'trim. Click: after equalise, after refine.')
-pics, groups = frames(s, 'eq', 3, 0.3, 1.25, 8.3, 4.6)
-side(s, [dict(t='What to look at', head=True, size=16),
-         dict(t='Before: the grey lines have different lengths, 9 to 29 mV'),
-         dict(t='After: all about the same length, 20 mV'),
-         dict(t='Bottom: the trims that did it, 12 to 29'),
-         dict(t='The red marks still go up and down: they follow the blue ones'),
-         dict(t='Two clicks = two passes. Why two? Next slide')], h=4.6)
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'Equalised = the threshold follows the baseline of each channel, at a fixed distance.', size=14)
-click_groups(s, groups)
-
-s = new_slide('Step 2: What "Spread" Means, and Why a Second Pass',
-              f'VMM 8, maps of 13 Nov. Spread = standard deviation of the 64 distances. {LN["spread"][0]:.1f} -> {LN["spread"][1]:.1f} -> '
-              f'{LN["spread"][2]:.1f} mV. Trim step really obtained, per channel, from the two maps: mean {LN["step_mean"]:.2f}, rms '
-              f'{LN["step_rms"]:.2f}, from {LN["step_min"]:.2f} to {LN["step_max"]:.2f} mV; with ~20 steps, 0.1 mV per step gives 2 mV. This '
-              'explains the 2.1 mV. What is left after the second pass is the rounding to whole steps and the 1 mV steps of the monitor. '
-              'Click: after equalise, after the second pass.')
-pics, groups = frames(s, 'spread', 3, 0.3, 1.2, 8.0, 4.667)
-side(s, [dict(t='Spread', head=True, size=16),
-         dict(t='How different the 64 distances are. Not the noise!'),
-         dict(t='Why the first pass misses', head=True, size=16),
-         dict(t='We assume 1.15 mV per step. Really it goes from 0.84 to 1.31, depending on the channel'),
-         dict(t='Example: channel 3', head=True, size=16),
-         dict(t='22 steps: we expect 25 mV down, we get 28. It lands at 17, not 20'),
-         dict(t='New map, we see it, take 3 steps back (19): it lands at 21')], h=4.7, size=13)
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'Second pass = read the levels again and correct the few mV that are left, channel by channel.')
+s = new_slide('Step 2: Read Again, Correct What Is Left',
+              f'VMM 8, maps of 13 Nov. Every histogram: 64 values of threshold - baseline, both read with the monitor. Spread = how wide '
+              f'the histogram is (rms): {LN["spread"][0]:.1f} -> {LN["spread"][1]:.1f} -> {LN["spread"][2]:.1f} mV. The first pass assumes '
+              f'1.15 mV per trim step; the step really obtained goes from {LN["step_min"]:.2f} to {LN["step_max"]:.2f} mV depending on the channel '
+              f'(rms {LN["step_rms"]:.2f}), and over ~20 steps that is 2 mV. Correction (refine): new trim = old trim + (distance - 20) / 1.15, '
+              'rounded; sdt stays at 244. Table: real values of three channels. The rest is rounding to whole steps and the 1 mV reading. '
+              'Click: after the first trims, after the correction.')
+pics, groups = frames(s, 'spread', 3, 0.3, 1.2, 7.2, 4.2)
+text(s, 7.75, 1.2, 5.3, 1.75, [dict(t='Why are we not at 20 after the first trims?', head=True, size=16),
+         dict(t='We counted 1.15 mV for every trim step. Each channel has its own step, 0.84 to 1.31 mV'),
+         dict(t='So we read all levels again and fix what is left')], size=14, space=4)
+table(s, 7.75, 3.0, 5.25, [1.75, 1.15, 1.15, 1.2], [
+    ['', 'ch 3', 'ch 32', 'ch 2'],
+    ['First trim', '22', '15', '29'],
+    ['Read again', '17 mV', '24 mV', '21 mV'],
+    ['Off by', '−3 mV', '+4 mV', '+1 mV'],
+    ['Correction', '3 steps less', '3 steps more', '1 step more'],
+    ['Read again', [('21 mV', {'b': True})], [('19 mV', {'b': True})], [('20 mV', {'b': True})]],
+], size=12, row_h=0.42, first_col_bold=True)
+text(s, 0.5, 5.45, 12.0, 0.45, [dict(t='Too low: take trim steps away. Too high: add some. The chip sdt is not touched.', bullet=False, size=14, c=DARK)])
+keybox(s, 0.6, 5.95, 12.1, 0.62, 'Read, correct, read again: the 64 distances go from 9-29 mV to 18-22 mV.')
 click_groups(s, groups)
 
 s = new_slide('Step 2: The Same on All 18 Chips',
@@ -446,25 +437,24 @@ side(s, [dict(t='One bar = one chip', head=True, size=16),
          dict(t='114 blind channels (VMM 4/7/9) recovered with one bit (sl 1)'),
          dict(t='What stays', head=True, size=16),
          dict(t='Each chip keeps its own level (15-21 mV above the baseline; VMM 6: 28)')], x=9.0, w=3.9, h=4.6)
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'After equalise and refine a chip behaves like one channel: one sdt moves all 64 '
-       'together.')
+keybox(s, 0.6, 5.95, 12.1, 0.62, 'It works the same on every chip: each one now has 64 nearly equal distances. What do we gain from that?')
 
-s = new_slide('Why Equalise? Now One Number Moves All 64',
-              'Measured distances of VMM 8 (13 Nov maps, before trims and after the second pass); the lowering by 6 and 10 mV is '
-              'computed. Noise zone drawn at 12 mV: there a channel with sigma 3-4 mV gives hundreds to thousands of hits per second. '
-              'sdt of VMM 8: 213 before trims, 244 after equalise (the trims pull down, so the chip voltage goes up by 31 counts = '
-              '24.6 mV), moved +4 to -24 counts during the noise scan, then put back. Click: 6 mV lower, 10 mV lower.')
-pics, groups = frames(s, 'oneknob', 3, 0.3, 1.2, 9.2, 3.636)
-side(s, [dict(t='When is sdt decided?', head=True, size=16),
-         dict(t='Level scan: 213'),
-         dict(t='Equalise: 244, to make room for the trims'),
-         dict(t='Noise scan: moved on purpose, then put back'),
-         dict(t='What equalise gives us', head=True, size=16),
-         dict(t='Before: some channels are in the noise while others are far away'),
-         dict(t='After: they all arrive together')], x=9.7, w=3.35, h=4.6, size=13)
-text(s, 0.5, 4.95, 9.0, 0.8, [dict(t='Trims make the 64 channels equal. After that we only touch sdt, and we always know how far '
-                                  'every channel is from its baseline.', bullet=False, size=15, c=DARK)])
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'This is what makes step 3 possible: lower one number, and listen to the noise of 64 channels at once.')
+s = new_slide('Why Equalise? One sdt Now Moves All 64 Together',
+              'Measured distances of VMM 8 (13 Nov maps, no trims / after the correction); the lowering by 6 and 10 mV is computed with '
+              'threshold = 20.2 + 0.792 x sdt - 1.15 x trim: the trim term does not change, so every channel moves by the same mV. Noise zone drawn '
+              'at 12 mV: there a channel with sigma 3-4 mV gives hundreds to thousands of hits per second. In the noise scan sdt moves +4 to -24 '
+              'counts and is then put back. Click: 6 mV lower, 10 mV lower.')
+pics, groups = frames(s, 'oneknob', 3, 0.3, 1.15, 9.2, 3.636)
+side(s, [dict(t='Why they move together', head=True, size=16),
+         dict(t='The trims are now fixed. Only sdt changes, and it is the same for all 64'),
+         dict(t='8 counts less = 6 mV less, on every channel'),
+         dict(t='What equalise changed', head=True, size=16),
+         dict(t='Moving together was always true. Now they also START at the same distance'),
+         dict(t='6 mV lower: 19 channels in the noise before, none now')], x=9.7, w=3.35, h=4.6, size=13)
+box(s, 0.6, 4.9, 8.8, 0.9, [[('Threshold = 20 + 0.79 x ', {'size': 17, 'b': True, 'c': DARK}), ('sdt', {'size': 17, 'b': True, 'c': RED}),
+                            (' − 1.15 x trim', {'size': 17, 'b': True, 'c': DARK})],
+                           [('red: one number, moves all 64.   trim: 64 numbers, fixed since step 2', {'size': 13, 'c': DARK})]], fill=LIGHT)
+keybox(s, 0.6, 5.95, 12.1, 0.62, 'One number, 64 known distances: now we can lower sdt and measure the noise of 64 channels at once (step 3).')
 click_groups(s, groups)
 
 s = new_slide('Step 3: How We Measure the Noise of One Channel',
@@ -613,7 +603,7 @@ side(s, [dict(t='The gate before any run', head=True, size=16),
          dict(t='v3: 9.8 kHz (PASS)'),
          dict(t='Then', head=True, size=16),
          dict(t='Configure chip with v3_hvm; every run keeps a copy of the file'),
-         dict(t='v3 vs v1 cosmic runs (alternating) since 14 Dec 11:46')], x=6.8, w=6.0, h=4.5)
+         dict(t='v3 vs v1 cosmic runs, alternating, 14-15 Dec: result to be added', b=True, c=RED)], x=6.8, w=6.0, h=4.5)
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'Re-calibrate after any change of chips, PC, cards, gain or HV condition: '
        'the baselines stay, the noise does not.', size=14)
 
@@ -665,39 +655,6 @@ text(s, 0.5, 5.0, 12.3, 0.8, [dict(t='v3_hvm: 2 sdt lines per chip + one trim pe
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'One text file per configuration, readable by eye: the configuration of the stand is '
        'its file name plus that file.', size=14)
 
-s = new_slide('Calibration History of the Stand',
-              'v1 = trimmed_Km18_v1(_hvm), 13-16 Nov, HV off, old PC, det2 on VMM 8-13. Used for every REF run since. '
-              'v2 = built 10 Dec from the 1 Dec 200 V scan (det5 at MID), never run (det5 was taken off the stand). '
-              'v3 = 14 Dec, 200 V scan with det2 back at MID (layout of before 23 Nov), same REF recipe, v1_hvm burst '
-              'masks carried over (20 masks). Gate = 60 s of noise at the operating HV before any run.')
-ev = [('13 Nov', 'Trims work', 'v1: equalised, 276 -> 1 mask; blind blocks cured (sl 1)'),
-      ('16 Nov', 'Fast noise scan', 'noise curve of every channel, all chips in 35 min'),
-      ('17-18 Nov', 'HV on, 4 gains', 'files at gain 3 / 4.5 / 6 / 9, noise 50 / 10 / 2 Hz'),
-      ('29 Nov', 'Pedestal measured', 'test pulser, all chips; threshold = 0.14 of a muon'),
-      ('1 Dec', 'Re-check', 'baselines unchanged; noise +7 % with HV at 200 V'),
-      ('14 Dec', 'v3 for the new layout', 'noise gate: 651 kHz (v1) -> 9.8 kHz (v3)')]
-grp = []
-for i, (d, h, b) in enumerate(ev):
-    x = 0.45 + i * 2.1
-    dot = box(s, x + 0.85, 1.55, 0.25, 0.25, '', fill=RED if i == 5 else NAVY, shape=MSO_SHAPE.OVAL)
-    dt = text(s, x, 1.15, 2.0, 0.4, [dict(t=d, bullet=False, b=True, size=14, c=RED if i == 5 else NAVY)],
-              align=PP_ALIGN.CENTER)
-    cd = card(s, x, 2.0, 1.95, 1.75, h, [b], size=12)
-    grp.append([dot, dt, cd])
-ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.6), Inches(1.675), Inches(12.9), Inches(1.675))
-ln.line.color.rgb = GREY
-ln.line.width = Pt(1.5)
-s.shapes._spTree.remove(ln._element)
-s.shapes._spTree.insert(2, ln._element)
-pic(s, FIG + 'v3gate.png', 0.5, 3.85, h=2.0)
-text(s, 3.8, 4.1, 9.0, 1.4, [
-    dict(t='Now running: 49-min REF runs alternating v3 / v1 (A-B-A-B), 14 Dec 11:46 to 15 Dec 12:00, det2 at '
-           'P2_MID. Question: does a calibration made for this layout change the silent share?', size=13),
-    dict(t='Result to be added for the meeting.', size=13, b=True, c=RED)])
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'The method is stable. A layout change (another chamber on a chip) needs a new '
-       'scan: v1 was 65x noisier in today\'s layout.', size=14)
-click_groups(s, grp[1:])
-
 divider('3. The Threshold on a Muon')
 
 s = new_slide('How We See the Threshold in the Data',
@@ -730,21 +687,6 @@ side(s, [dict(t='One threshold, two rulers', head=True, size=16),
          dict(t='1 mV higher, wall 1.1-1.2 ADC higher. REF: 17 mV is ~20 ADC above zero'),
          dict(t='At 0 mV the line points to 44 ADC: the same as the zero (pedestal) found with the test pulser')], x=9.0, w=3.95, h=4.6)
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'Two independent measurements give the same threshold: we know where it is.')
-
-s = new_slide('The Pedestal: Measured, Not Assumed',
-              'Test-pulser run of 29 Nov on the stand, all chips 2-19, gains 3 / 4.5 / 6, HV off and HV at 200 V. '
-              'Pedestal = neighbour read-out at the test pulse extrapolated to zero amplitude. Chip 6 (P2_IN) is the '
-              'odd one (also lost frames). One command for colleagues: vmm_monitor_tool/pedestal_measure.py '
-              '(docs/HOWTO_PEDESTAL_NOISE.md), ~25 min, LV on, HV off.')
-pic(s, FIG + 'pedestal.png', 0.3, 1.3, w=8.2, h=4.4)
-side(s, [dict(t='Why it matters', head=True, size=16),
-         dict(t='The pedestal is the zero of the pulse height'),
-         dict(t='3 ADC of pedestal = 1 point of silent muons'),
-         dict(t='What we found', head=True, size=16),
-         dict(t='38-52 ADC by chip, +-5 by channel'),
-         dict(t='The old estimate was 1.1 ADC too high (not 4.5)'),
-         dict(t='Stable: < 1 ADC in 13 days, +0.2 ADC with HV at 200 V')], h=4.6)
-keybox(s, 0.6, 5.95, 12.1, 0.62, 'Now we have the zero and the wall: the difference is the threshold. Next: compare it with a muon.')
 
 s = new_slide('How We Know the VMM Threshold Is 0.14 of a Muon',
               f'det2 at P2_MID, REF (gain 4.5, trims v1_hvm), weekend 19-22 Nov, {NUMS["n_ch"]} channels of VMM 8-13; '
@@ -932,6 +874,22 @@ side(s, [dict(t='Why', head=True, size=16),
          dict(t='So the last step uses the counted noise of each channel'),
          dict(t='Result', head=True, size=16),
          dict(t='Worst 1 % of channels: 1365 -> 102 hits/s')], x=8.3, w=4.6, h=4.6)
+
+s = new_slide('The Pedestal: Measured, Not Assumed', backup=True,
+              notes=
+              'Test-pulser run of 29 Nov on the stand, all chips 2-19, gains 3 / 4.5 / 6, HV off and HV at 200 V. '
+              'Pedestal = neighbour read-out at the test pulse extrapolated to zero amplitude. Chip 6 (P2_IN) is the '
+              'odd one (also lost frames). One command for colleagues: vmm_monitor_tool/pedestal_measure.py '
+              '(docs/HOWTO_PEDESTAL_NOISE.md), ~25 min, LV on, HV off.')
+pic(s, FIG + 'pedestal.png', 0.3, 1.3, w=8.2, h=4.4)
+side(s, [dict(t='Why it matters', head=True, size=16),
+         dict(t='The pedestal is the zero of the pulse height'),
+         dict(t='3 ADC of pedestal = 1 point of silent muons'),
+         dict(t='What we found', head=True, size=16),
+         dict(t='38-52 ADC by chip, +-5 by channel'),
+         dict(t='The old estimate was 1.1 ADC too high (not 4.5)'),
+         dict(t='Stable: < 1 ADC in 13 days, +0.2 ADC with HV at 200 V')], h=4.6)
+keybox(s, 0.6, 5.95, 12.1, 0.62, 'The zero of the pulse height is measured on every chip. The threshold = the wall minus this zero.')
 
 s = new_slide('The VMM at P2 Rates', backup=True,
               notes='cosmic_vmm_analysis/NOTE_vmm_rate_capability_P2_20261129.md.')
