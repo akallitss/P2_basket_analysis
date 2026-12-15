@@ -107,8 +107,8 @@ def sig_frame(k):
     b.set_title(f'Measured: VMM 8 channel {CH} (14 Dec, HV 200 V)', fontsize=13, color=GREY, loc='left')
     if k >= 2:
         x = np.linspace(5, 21, 200)
-        for s, col, lab, xy in ((2.5, LGREY, 'sigma 2.5 mV:\nfalls too fast', (5.4, 1.2)),
-                                (5.5, LGREY, 'sigma 5.5 mV:\nfalls too slowly', (16.1, 1.1e4))):
+        for s, col, lab, xy in ((2.5, LGREY, 'same formula,\n2.5 mV: too fast', (5.4, 1.2)),
+                                (5.5, LGREY, 'same formula,\n5.5 mV: too slow', (15.4, 1.1e4))):
             b.plot(x, rate(x, s), '--', color=GREY, lw=1.8)
             b.text(*xy, lab, color=GREY, fontsize=13)
         b.plot(x, rate(x, s0), color=RED, lw=2.6)
@@ -252,7 +252,7 @@ NUM.update(all64_sig_med=float(np.median(sgs)), all64_ratio=[float(v) for v in n
            all64_sig=[float(v) for v in np.percentile(sgs, [10, 90])], all64_n=len(sgs))
 ax.text(0, 24.2, 'red: threshold in REF (equal for all)', color=RED, fontsize=14, fontweight='bold')
 ax.text(0, 8.0, 'blue: 1 sigma of the noise (different for all)', color=NAVY, fontsize=14, fontweight='bold')
-ax.annotate(f'ch {CH}: the example\nof the previous slides', xy=(CH, s0 + 0.2), xytext=(CH + 12, 12.5), color=AMBER, fontsize=13,
+ax.annotate(f'ch {CH}: the example\nof the sigma slides', xy=(CH, s0 + 0.2), xytext=(CH + 12, 12.5), color=AMBER, fontsize=13,
             fontweight='bold', arrowprops=dict(arrowstyle='->', color=AMBER))
 ax.set_xlim(-1, 64)
 ax.set_ylim(0, 26)
