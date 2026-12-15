@@ -188,6 +188,14 @@
    ],
    "source": "cosmic_bench_analysis/DEFORM_det1_det5_20261208.md (det4 section), commit 8cc6179",
    "added": "2026-12-10 13:55 ak271430"
+  },
+  {
+   "date": "2026-12-14",
+   "type": "other",
+   "title": "14 Dec pedestals and stopped scan are NOT det4",
+   "details": "pedestals_12-14-26_16-36-36 and run p2_det4_lowfield_fine_scan_430_12-14-26 carry the P2_4 label, but the FEU 6/7 read-out was not on det4 (user). The run holds no detector data (stopped after ~2 min of HV ramp to 430/730 V on CAEN 1:0/1:1). NOT_DET4_README.txt written in both directories on rays. det4's last data: p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26 (long run ended 9 Dec 03:42).",
+   "source": "user 14-15 Dec 2026; rays file listing 15 Dec",
+   "added": "2026-12-15 11:15 ak271430"
   }
  ]
 }
