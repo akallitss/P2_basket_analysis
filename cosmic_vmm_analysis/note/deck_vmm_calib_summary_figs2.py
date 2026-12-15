@@ -205,7 +205,7 @@ w = 0.27
 for i, (lab, col) in enumerate((('before', LGREY), ('equalise', TEAL), ('refine', NAVY))):
     tt = T[T.step == lab]
     ax.bar(tt.chip + (i - 1) * w, tt.rms, w, color=col, label={'before': 'before (no trims)', 'equalise':
-                                                               'after equalise', 'refine': 'after refine'}[lab])
+                                                               'after the first trims', 'refine': 'after the correction'}[lab])
 ax.set_xticks(range(2, 20))
 ax.set_xlabel('VMM chip')
 ax.set_ylabel('spread of threshold - baseline\ninside the chip [mV rms]')
