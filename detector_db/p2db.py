@@ -17,7 +17,7 @@ Commands:
   set <det> <field.path> <value>         e.g. set det2 status.location "DREAM bench P1"
   remove-event <det> --match "title part" --reason ".."   (git keeps the history)
   add-detector --bulk-date D [--bulk-site S] [--people P] [--mask M]   -> P2_PROD_<YYYYMMDD> (prototypes: <det> --name)
-  register-run <key> --det det6 --run <run dir name> --sub-run <sub_run> --det-name P2_6 [--mask saclay_v1|cern]
+  register-run <key> --det det6 --run <run dir name> --sub-run <sub_run> --det-name P2_6 [--mask saclay_v1|cern|v3b_final]
                                          [--plane-z Z] [--profile std-v1|historical] [--set k=v]..
   accept-defects <key>                   copy std_census/defects_proposed.json into runs/<key>.json
                                          (for a Python RUNS key: print the snippet for p2_qa_config.py)
@@ -720,7 +720,7 @@ def main():
     s.add_argument('--location'); s.set_defaults(f=cmd_add_detector)
     s = sp.add_parser('register-run'); s.add_argument('key'); s.add_argument('--det', required=True)
     s.add_argument('--run', required=True); s.add_argument('--sub-run', required=True)
-    s.add_argument('--det-name', required=True); s.add_argument('--mask', default='saclay_v1', choices=['saclay_v1', 'cern'])
+    s.add_argument('--det-name', required=True); s.add_argument('--mask', default='saclay_v1', choices=['saclay_v1', 'cern', 'v3b_final'])
     s.add_argument('--plane-z', type=float); s.add_argument('--profile', default='std-v1', choices=['std-v1', 'historical'])
     s.add_argument('--scan', choices=['mesh', 'drift']); s.add_argument('--set', action='append')
     s.set_defaults(f=cmd_register_run)
