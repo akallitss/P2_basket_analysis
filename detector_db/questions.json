@@ -417,6 +417,56 @@
    "resolved": "2026-12-14 15:13",
    "resolved_by": "Alexandra (14 Dec 2026)",
    "applied": []
+  },
+  {
+   "id": "Q20",
+   "det": "det6",
+   "about": "bulk",
+   "question": "Mesh tension '12/cm': is it 12 N/cm?",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-15 10:30",
+   "opened_by": "user"
+  },
+  {
+   "id": "Q21",
+   "det": "det6",
+   "about": "bench",
+   "question": "Which chamber connectors are cabled to FEU 6/7 on the bench, and are the HV cables on CAEN 1:0 (mesh) / 1:1 (drift)?",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-15 10:30",
+   "opened_by": "user"
+  },
+  {
+   "id": "Q22",
+   "det": "det6",
+   "about": "issue",
+   "question": "Date of the bulk inspection that found the detachment, and does it show at HV (current, sparks) or only visually?",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-15 10:30",
+   "opened_by": "user"
+  },
+  {
+   "id": "Q23",
+   "det": "det6",
+   "about": "hv",
+   "question": "Bench HV plan: is the chamber already trained, and up to which mesh voltage, given the detached zones (power zones 3-4 or not)?",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-15 10:30",
+   "opened_by": "user"
+  },
+  {
+   "id": "Q24",
+   "det": "det4",
+   "about": "status",
+   "question": "det4 after 14 Dec: still on the bench in gas but unplugged, or removed? The FEU 6/7 read-out is on det6.",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-15 10:30",
+   "opened_by": "user"
   }
  ]
 }

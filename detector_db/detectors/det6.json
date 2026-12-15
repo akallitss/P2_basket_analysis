@@ -1,0 +1,57 @@
+{
+ "id": "det6",
+ "name": "P2_6",
+ "aliases": {
+  "production": "P2_PROD_20261119 (naming rule for production chambers; called det6 by the team)"
+ },
+ "bulk": {
+  "site": "Saclay",
+  "date": "2026-11-19",
+  "people": "Alex, Enzo, Eliot",
+  "mask": "V3B_final (Detector_Drawings/Version_Sept26/Insulation_masks/V3B_final): 0.50 mm pillars, 5 zones by connector pair (z1 c1-2 square 2.00 mm, z2 c3-4 hex 3.47, z3 c5-6 hex 5.93, z4 c7-8 hex 4.91, z5 c9-10 hex 4.11), 1.0 mm resist walls between zones",
+  "mesh_tension": "12 /cm as given by the user (unit to confirm, presumably N/cm)",
+  "notes": "First chamber with the production mask V3B_final. Zone 1 = CERN reference layout (0.5 mm on 2 mm square), zones 2-5 hexagonal, sparsest support in the centre. Only zone 1 is vented during lamination (continuous zone walls)."
+ },
+ "geometry": {
+  "pillar_lattice": "drawn: V3B_final per zone (0.50 mm drawn, 0.55 mm with lamination growth); not yet measured on data",
+  "drift_gap": "4.0 mm design (standard frame); not measured",
+  "amplification_gap": "150 um design"
+ },
+ "status": {
+  "as_of": "2026-12-15",
+  "location": "DREAM cosmic bench (plane P1, read out by FEU 6/7, the det4 cables)",
+  "state": "HV off; no data run yet",
+  "source": "user, 15 Dec 2026"
+ },
+ "known_issues": [
+  "mesh detached in the two central zones: zone 3 (connectors 5-6, hex 5.93 mm) and zone 4 (connectors 7-8, hex 4.91 mm); the rest looks good (user, 15 Dec)"
+ ],
+ "events": [
+  {
+   "date": "2026-11-19",
+   "type": "bulked",
+   "title": "Bulked at Saclay",
+   "source": "p2db add-detector",
+   "added": "2026-12-15 10:30"
+  },
+  {
+   "date": "2026-11-19",
+   "type": "inspection",
+   "title": "Mesh detached in the two central zones (3 and 4, connectors 5-8)",
+   "date_approx": true,
+   "details": "Zones 3 (hex 5.93 mm) and 4 (hex 4.91 mm) of V3B_final; zones 1, 2, 5 look good. Same zones as the mesh detachment on the V3B_final test mask.",
+   "source": "user, 15 Dec 2026",
+   "added": "2026-12-15 10:30 ak271430"
+  },
+  {
+   "date": "2026-12-14",
+   "type": "status_change",
+   "title": "On the DREAM cosmic bench, FEU 6/7 (det4's read-out)",
+   "date_approx": true,
+   "details": "Found when the det4 fine low-field scan was started on 14 Dec: the bench electronics were plugged to det6. Pedestals taken 16:37 (pedestals_12-14-26_16-36-36, HV 200 V on all channels 10 s); scan stopped before any data, HV channels 1:0/1:1 reached 430/730 V for ~2 min.",
+   "location": "DREAM cosmic bench",
+   "source": "user, 14-15 Dec 2026",
+   "added": "2026-12-15 10:30 ak271430"
+  }
+ ]
+}
