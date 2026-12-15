@@ -79,6 +79,25 @@ MASK_GBR_CERN = os.path.join(
     os.path.dirname(MASK_GBR_PATH), '..', '..', 'Bulk_CERN', 'P2_Mask2.gbr')
 MASK_GBR_CERN = os.path.normpath(MASK_GBR_CERN)
 
+# Production mask V3B_final (det6 = P2_PROD_20261119, bulked 19 Nov 2026 at Saclay): Saclay KiCad dialect, 0.50 mm
+# pillars (17,242) in 5 zones by connector pair, same 5 big pillars and frame as V1. The zone table (lattice, pitch,
+# dead area) is zones_V3B_final.json next to it; mask_zone() maps a connector to its zone. det6: mesh detached in
+# zones 3 and 4 (connectors 5-8).
+MASK_GBR_V3B_FINAL = os.path.join(
+    os.path.dirname(_MAIN_ROOT), 'Detector_Drawings', 'Version_Sept26',
+    'Insulation_masks', 'V3B_final', 'P2_BASKET-Mask_M2_V3B_final.gbr')
+MASK_ZONES_V3B_FINAL = os.path.join(os.path.dirname(MASK_GBR_V3B_FINAL), 'zones_V3B_final.json')
+
+
+def mask_zone(connector, zones_json=MASK_ZONES_V3B_FINAL):
+    """Zone dict (lattice, pitch_mm, diameter_mm, ...) of a V3-type mask for a chamber connector (1-10)."""
+    import json
+    with open(zones_json) as f:
+        for z in json.load(f)['zones']:
+            if int(connector) in z['connectors']:
+                return z
+    return None
+
 DEFAULT_RUN = 'det1_long'
 
 # --------------------------------------------------------------------------- #
@@ -1175,7 +1194,7 @@ DB_RUNS_DIR = os.path.join(REPO_ROOT, 'detector_db', 'runs')
 # The standard profile for new keys: the settings validated on det2_long_repos (27 Nov 2026, stage 37):
 # trimmed alignment, 2 mm guards at dead tiles and at the outer edge, 20 mm cluster link.
 STD_PROFILE = dict(fit_trim_mm=15.0, dead_guard_mm=2.0, edge_guard_mm=2.0, cluster_link_mm=20.0)
-MASKS = {'saclay_v1': MASK_GBR_PATH, 'cern': MASK_GBR_CERN}
+MASKS = {'saclay_v1': MASK_GBR_PATH, 'cern': MASK_GBR_CERN, 'v3b_final': MASK_GBR_V3B_FINAL}
 
 
 def _config_from_json(key):
