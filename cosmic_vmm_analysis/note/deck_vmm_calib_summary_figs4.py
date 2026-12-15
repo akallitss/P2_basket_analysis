@@ -3,8 +3,8 @@
 
 Usage: python deck_vmm_calib_summary_figs4.py OUTDIR      (inputs: see figs2 / figs3; VMM 8 unless stated)
   dac.png        measured voltage against sdt and against the trim (sdtcal.json, trimcurve_ch5_40.json, 13 Nov)
-  why20.png      channels above 50 hits/s when the equalised chips are lowered further (15 chips, 13 Nov, HV off;
-                 table 'How far down can the chips go' of DAQ docs/PER_CHANNEL_THRESHOLDS.md)
+  level_k.png    November scan of VMM 8 (runs 187-225): channels masked (> 50 hits/s) at each sdt, stop at 213, and the
+                 same level in mV (wk2/configs_wk2.json, map of 13 Nov)
   spread_k.png   histogram of the 64 distances threshold - baseline: before / after equalise / after refine (maps)
   oneknob_k.png  the same measured distances with the chip threshold lowered by 10 mV and by 6 mV (computed shifts)
   line.png       ln(rate) against d^2 for VMM 8 ch 14 (14 Dec scan): a straight line, its slope gives sigma
@@ -55,43 +55,74 @@ sc, tc = jl('old_box/sdtcal.json'), jl('old_box/trimcurve_ch5_40.json')
 ps, pt = sc['points']['8'], tc['curve']['8']['5']
 fs, ft = sc['fit']['8'], tc['fit']['8']
 fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.6))
-fig.subplots_adjust(left=0.07, right=0.985, top=0.9, bottom=0.16, wspace=0.22)
+fig.subplots_adjust(left=0.07, right=0.985, top=0.9, bottom=0.16, wspace=0.24)
 x = np.array(sorted(int(k) for k in ps))
 a.plot(x, fs['mV_at_sdt0'] + fs['mV_per_sdt'] * x, color=LGREY, lw=3)
 a.plot(x, [ps[str(k)] for k in x], 'o', color=RED, ms=10)
 a.set_xlabel('sdt (the number we write)')
+a.axvspan(200, 270, color=AMBER, alpha=0.25, lw=0)
+a.text(285, 120, 'our chips\nwork here', color=AMBER, fontsize=14, fontweight='bold')
 a.set_ylabel('threshold voltage [mV]')
 a.set_title('Chip threshold: moves all 64 channels', fontsize=14, loc='left')
-a.text(120, 370, f'+1 count = +{fs["mV_per_sdt"]:.2f} mV', color=RED, fontsize=16, fontweight='bold')
+a.text(105, 375, f'+1 count = +{fs["mV_per_sdt"]:.2f} mV', color=RED, fontsize=16, fontweight='bold')
 x = np.arange(32)
 b.plot(x, [pt[str(k)] for k in x], 'o', color=TEAL, ms=8)
-b.set_xlabel('trim (0 to 31)')
+b.set_xlabel('trim (the number we write, 0 to 31)')
+b.set_ylabel('threshold voltage of ch 5 [mV]')
 b.set_title('Trim: moves one channel (here ch 5)', fontsize=14, loc='left')
 b.text(11, 182, f'+1 step = {ft["mV_per_trim"]:.2f} mV'.replace('-', '−'), color=TEAL, fontsize=16, fontweight='bold')
 save(fig, 'dac.png')
 NUM.update(v0=fs['mV_at_sdt0'], per_sdt=fs['mV_per_sdt'], per_trim=ft['mV_per_trim'])
 
-# ------------------------------------------------------------------ why ~20 mV
-low = [0, 3, 6, 9, 12]
-bad = [0, 274, 498, 688, 781]
-fig, ax = plt.subplots(figsize=(10, 5.2))
-fig.subplots_adjust(left=0.1, right=0.97, top=0.93, bottom=0.15)
-ax.bar(low, [100 * v / 960 for v in bad], 2.0, color=[NAVY] + [RED] * 4)
-for l, v in zip(low[1:], bad[1:]):
-    ax.text(l, 100 * v / 960 + 1.5, f'{100 * v / 960:.0f} %', ha='center', color=RED, fontsize=16, fontweight='bold')
-ax.text(0, 3, 'our level:\nquiet after\ntuning', ha='center', color=NAVY, fontsize=14, fontweight='bold')
-ax.set_xticks(low)
-ax.set_xticklabels(['0', '3 mV', '6 mV', '9 mV', '12 mV'])
-ax.set_xlabel('how much lower we put the chip thresholds')
-ax.set_ylabel('channels that become too noisy [%]')
-ax.set_ylim(0, 100)
-ax.grid(axis='x', visible=False)
-ax.set_title('Measured 13 Nov, 960 channels, HV off (too noisy = above 50 hits/s)', fontsize=13, color=GREY, loc='left')
-save(fig, 'why20.png')
+# ------------------------------------------------------------------ the level: November scan of VMM 8, then sdt -> mV
+runs = json.load(open(AN + 'det2/vmm_stand_audit_20261129/wk2/configs_wk2.json'))['runs']
+lev = {}
+for r, v in runs.items():                       # the long (measuring) run of every point: its final masks
+    if 187 <= int(r) <= 225 and v['files'] >= 170:
+        lev[v['vmm']['8']['sdt']] = len(v['vmm']['8']['masked'])
+NUM['level_scan'] = lev
+b8 = float(np.median([B['baseline']['8'][str(i)] for i in range(64)]))
+v8 = fs['mV_at_sdt0'] + fs['mV_per_sdt'] * 213
+NUM.update(base8=b8, v213=v8, med8=float(np.median(dist(B))))
+xs = np.array([x for x in sorted(lev) if x <= 230])
+for k in (1, 2):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.4, 5.2), gridspec_kw=dict(width_ratios=[1.5, 1]))
+    fig.subplots_adjust(left=0.065, right=0.985, top=0.91, bottom=0.14, wspace=0.2)
+    a.bar(xs, [lev[x] for x in xs], 1.5, color=[RED if x == 213 else NAVY for x in xs])
+    for x in xs:
+        a.text(x, lev[x] + 0.5, str(lev[x]), ha='center', fontsize=15, fontweight='bold', color=RED if x == 213 else NAVY)
+    a.bar([211], [20], 1.5, color='white', edgecolor=GREY, hatch='///', lw=1.2)
+    a.text(211, 21.2, 'more\nthan 20', ha='center', color=GREY, fontsize=12)
+    a.axhline(20, color=GREY, ls='--', lw=1.5)
+    a.text(230.5, 20.5, 'our limit: 20 of 64', ha='left', color=GREY, fontsize=14)
+    a.text(214.5, 22.6, 'stop: sdt 213', ha='right', color=RED, fontsize=16, fontweight='bold')
+    a.set_xlim(231, 209.6)
+    a.set_ylim(0, 27)
+    a.set_xticks(xs)
+    a.set_xlabel('sdt of the chip   (threshold goes down →)')
+    a.set_ylabel('noisy channels (above 50 hits/s)')
+    a.grid(axis='x', visible=False)
+    a.set_title('1. Lower the chip until it is too noisy', fontsize=15, loc='left', fontweight='bold')
+    if k == 1:
+        b.axis('off')
+    else:
+        b.set_xlim(0, 10)
+        b.set_ylim(160, 196)
+        b.set_xticks([])
+        b.grid(False)
+        b.hlines(v8, 0.4, 5.6, color=RED, lw=5)
+        b.hlines(b8, 0.4, 5.6, color=NAVY, lw=5)
+        b.text(0.4, v8 + 1.2, f'threshold, sdt 213: {v8:.0f} mV', color=RED, fontsize=14, fontweight='bold')
+        b.text(0.4, b8 - 2.8, f'baseline (median channel): {b8 + 0.01:.0f} mV', color=NAVY, fontsize=14, fontweight='bold')
+        b.annotate('', xy=(3, v8 - 0.5), xytext=(3, b8 + 0.5), arrowprops=dict(arrowstyle='<->', color=DARK, lw=2.5))
+        b.text(3.5, (v8 + b8) / 2, '20 mV', color=DARK, fontsize=26, fontweight='bold', va='center')
+        b.set_ylabel('voltage read on the monitor [mV]')
+        b.set_title('2. How many mV is that?', fontsize=15, loc='left', fontweight='bold')
+    save(fig, f'level_{k}.png')
 
 # ------------------------------------------------------------------ what "spread" means; why a second pass
 D = [dist(B), dist(E1), dist(E2)]
-TT = ['Before: no trims', 'After equalise', 'After the second pass']
+TT = ['Before: no trims', 'After the first trims', 'After the correction']
 CO = [GREY, TEAL, NAVY]
 NUM['spread'] = [float(d.std()) for d in D]
 NUM['mean'] = [float(d.mean()) for d in D]
@@ -118,9 +149,9 @@ for k in (1, 2, 3):
         ax[i].text(5.2, 29, TT[i], color=CO[i], va='center', fontsize=15, fontweight='bold')
     ax[1].set_ylabel('number of channels')
     if k == 3:
-        ax[2].set_xlabel('threshold above own baseline [mV]   (VMM 8, 64 channels)')
+        ax[2].set_xlabel('threshold \u2212 baseline, both read on the monitor [mV]')
     else:
-        fig.text(0.54, 0.02, 'threshold above own baseline [mV]   (VMM 8, 64 channels)', ha='center')
+        fig.text(0.54, 0.02, 'threshold \u2212 baseline, both read on the monitor [mV]', ha='center')
         ax[k - 1].tick_params(labelbottom=True)
     save(fig, f'spread_{k}.png')
 
