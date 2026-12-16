@@ -438,12 +438,12 @@
    "about": "bench",
    "question": "Which chamber connectors are cabled to FEU 6/7 on the bench, and are the HV cables on CAEN 1:0 (mesh) / 1:1 (drift)?",
    "says": [],
-   "status": "tentative",
+   "status": "resolved",
    "opened": "2026-12-15 10:30",
    "opened_by": "user",
-   "answer": "Nothing is plugged into det6 yet (15 Dec); the user will say when it is cabled.",
-   "resolved": "2026-12-15 11:15",
-   "resolved_by": "user",
+   "answer": "16 Dec 2026 (user): on the DREAM bench upper shelf, HV 1:0/1:1, FEU 6/7; connectors 1-4 and 8-10 cabled, c2 top and c9 bottom cables not connected; FEU 7 inputs 1-2 empty (c8 3/4, c9 top 6, c10 7/8), FEU 6 in order with input 4 empty.",
+   "resolved": "2026-12-16 17:18",
+   "resolved_by": "ak271430",
    "applied": []
   },
   {
@@ -462,9 +462,13 @@
    "about": "hv",
    "question": "Bench HV plan: is the chamber already trained, and up to which mesh voltage, given the detached zones (power zones 3-4 or not)?",
    "says": [],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-12-15 10:30",
-   "opened_by": "user"
+   "opened_by": "user",
+   "answer": "16 Dec 2026 (user): operating point 410/710 V, mesh cannot go above 410 V (sparks). Series 16-18 Dec: alignment 30 min, mesh scan 400-340, drift scan 410-910 at mesh 410, 24 h long run.",
+   "resolved": "2026-12-16 17:18",
+   "resolved_by": "ak271430",
+   "applied": []
   },
   {
    "id": "Q24",
