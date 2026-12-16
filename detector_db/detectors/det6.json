@@ -18,10 +18,10 @@
   "amplification_gap": "150 um design"
  },
  "status": {
-  "as_of": "2026-12-15",
-  "location": "not cabled to any read-out yet",
-  "state": "no data recorded",
-  "source": "user, 15 Dec 2026"
+  "as_of": "2026-12-16",
+  "location": "DREAM cosmic bench, upper shelf (FEU 6/7, HV 1:0/1:1), connectors 1-4, 8-10",
+  "state": "series p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26 running 16-18 Dec at 410/710 V (mesh max 410 V)",
+  "source": "user, 16 Dec 2026"
  },
  "known_issues": [
   "mesh detached in the two central zones: zone 3 (connectors 5-6, hex 5.93 mm) and zone 4 (connectors 7-8, hex 4.91 mm); the rest looks good (user, 15 Dec)"
@@ -42,6 +42,18 @@
    "details": "Zones 3 (hex 5.93 mm) and 4 (hex 4.91 mm) of V3B_final; zones 1, 2, 5 look good. Same zones as the mesh detachment on the V3B_final test mask.",
    "source": "user, 15 Dec 2026",
    "added": "2026-12-15 10:30 ak271430"
+  },
+  {
+   "date": "2026-12-16",
+   "type": "status_change",
+   "title": "On the DREAM cosmic bench, series at 410/710 V started",
+   "details": "Connectors 1-4, 8-10 cabled (c2 top, c9 bot not connected). Started 16:26: alignment 30 min, mesh scan 400-340, drift scan 410-910, 24 h long run; mesh max 410 V (sparks above). First census (alignment): c3/c4/c8/c9/c10 respond 0.6-0.9 under tracks, zone 1 (c1, c2 bot) only 0.1-0.3.",
+   "location": "DREAM cosmic bench, upper shelf (FEU 6/7, HV 1:0/1:1)",
+   "runs": [
+    "p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26"
+   ],
+   "source": "user 16 Dec 2026; run_config.py on rays (DAQ repo d05febe)",
+   "added": "2026-12-16 17:18 ak271430"
   }
  ]
 }
