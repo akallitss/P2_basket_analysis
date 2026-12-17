@@ -3,6 +3,21 @@
 Session of 14-16 Dec. Teaching deck: how the VMM thresholds are calibrated (REF recipe), where the threshold sits on a
 muon, and what limits the efficiency. 44 slides. Nothing was changed on the stand, the chips or the DAQ boxes.
 
+> **17 Dec revision: 48 slides, 33 main + backup. Sections 1-5 below describe the 16 Dec version and use its slide numbers.**
+> Current order:
+> - 11 why the whole chip is lifted first (11 mV needed + 14 mV spare = 25 mV = 31 sdt counts); 12 the recipe, same rules and own numbers
+>   per chip; 13 the three-channel example; 14 read again; 15 all chips; 16 one sdt moves all 64 (the hand-drawn 12 mV noise zone is gone).
+> - 17-22 noise scan; 22 = what 20 mV means (5.3 sigma above the baseline, the scan is only a measurement, the level stays at 20 mV).
+> - 23 step 4 on VMM 8 (ch 26: 376 -> 25 hits/s with 2 trim steps); 24 all chips before / after raising, and the masking rule (trim 0 and still
+>   above 50 hits/s, which never happened, or bursting: 5 channels); 25 check at the working voltage (7.6 kHz at 200 V, 9.8 kHz at 420-430 V).
+> - 27-30 one number, 21 ADC above zero: ch 40 (70 - 49); how the 49 is measured (test pulser + neighbour read-out); all of det2 (64 - 44, and
+>   17 mV x 1.2 measured); the muon spectrum (148 ADC), 0.14.
+> - 32 where det2's missing muons go; 33 how far can we go. Everything else is in the backup (35-48).
+>
+> Corrections: chips sit 12-21 mV above the baseline (not 15-21), VMM 6 28; avalanche gain 1.7x between the lowest and highest group (not 1.3x).
+> The v3/v1 result is in the backup slides 42 and 44. Still to add: the preliminary low-gain noise scan (backup 43 and 44). Not tested: the
+> click animations in PowerPoint.
+
 ## 1. Start here: the deck is NOT up to date on two results
 
 Both came in on 15 Dec from the DAQ session, after the slides were written. Source: DAQ project memory
@@ -72,7 +87,8 @@ histograms, one sdt for 64 channels, straight-line sigma, spectrum wall.
 Facts behind the questions that came up:
 - **sdt is the chip threshold number, not a standard deviation.** The width of the 64 distances is called "spread".
 - **20 mV**: November scan of VMM 8, channels above 50 hits/s at sdt 229 / 225 / 221 / 217 / 215 / 213 = 0 / 2 / 3 / 9 / 12 / 18.
-  The next step needed more than 20 masks, so it stopped at 213 = 189 mV; median baseline 169 mV. Other chips 15-21 mV, VMM 6 28.
+  The next step needed more than 20 masks, so it stopped at 213 = 189 mV; median baseline 169 mV. Other chips 12-21 mV, VMM 6 28;
+  on 7 chips (2, 4, 5, 6, 7, 9, 14) the scan ended at K = -18 before the 20-mask limit (VMM 6: 2 masks).
   The files are called "Km18", but VMM 8 was held at its K = -16 value.
 - **Second pass**: the real trim step is 0.84-1.31 mV by channel, 1.15 is assumed. Spread 3.8 -> 2.1 -> 1.0 mV (VMM 8).
 - **Sigma**: R = f0 exp(-d^2 / 2 sigma^2); VMM 8 ch 14: 3.8 mV; chip medians 2.4-4.1 mV. It assumes noise centred on the monitor
@@ -82,7 +98,9 @@ Facts behind the questions that came up:
 - REF is equal distance plus raised loud channels. "Every channel at 50 hits/s" is the target50 variant (backup 41).
 
 Approximations to know: slide 27 spectra are read back from the audit figure (~1 ADC; the full spectra are not on this machine);
-the 6 / 10 mV shifts of slide 14 are computed; slide 28 slope 1.2 ADC/mV is from configuration medians, 1.11 channel by channel.
+the 6 mV shift of slide 14 is computed (its hand-drawn 12 mV
+"noise zone" was removed on 17 Dec: with each channel's own noise curve, 6 mV lower gives 35 noisy channels before and 31 after
+equalising, not 19 and 0); slide 28 slope 1.2 ADC/mV is from configuration medians, 1.11 channel by channel.
 
 ## 5. How the user wants these slides
 
