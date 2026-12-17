@@ -490,9 +490,13 @@
    "about": "",
    "question": "Exact days of the Dec 2026 moves: det5 off the VMM stand, its drift frame onto det6, det3 to the DREAM bench, det4 to P2_IN? (booked as approximate, 16-17 Dec)",
    "says": [],
-   "status": "open",
+   "status": "tentative",
    "opened": "2026-12-17 10:30",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "det5 off the stand into storage and its frame onto det6: Thu 10 Dec. det6 in gas on the cosmic bench and det2 back at P2_MID: Fri 11 Dec. Still missing: the day of the det3 / det4 exchange (booked approximate, 17 Dec).",
+   "resolved": "2026-12-17 10:34",
+   "resolved_by": "user, 17 Dec 2026",
+   "applied": []
   },
   {
    "id": "Q26",
@@ -500,9 +504,13 @@
    "about": "status.location",
    "question": "Which slot of the DREAM cosmic bench is det3 in (gas only since Dec 2026)?",
    "says": [],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-12-17 10:30",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "Bottom shelf.",
+   "resolved": "2026-12-17 10:34",
+   "resolved_by": "user, 17 Dec 2026",
+   "applied": []
   },
   {
    "id": "Q27",
@@ -510,9 +518,13 @@
    "about": "status.state",
    "question": "det4 at P2_IN on the VMM stand: in gas and at HV? At which voltages? (leaky drift frame and connector 4 overcurrent at SPS)",
    "says": [],
-   "status": "open",
+   "status": "resolved",
    "opened": "2026-12-17 10:30",
-   "opened_by": "ak271430"
+   "opened_by": "ak271430",
+   "answer": "In gas only, HV off.",
+   "resolved": "2026-12-17 10:34",
+   "resolved_by": "user, 17 Dec 2026",
+   "applied": []
   }
  ]
 }

@@ -3,7 +3,7 @@
  "name": "P2_2",
  "aliases": {
   "sps": "P2_IN",
-  "vmm_stand": "P2_MID (until run 388)",
+  "vmm_stand": "P2_MID (until run 388; again from 11 Dec 2026)",
   "dream_bench": "P2_2"
  },
  "bulk": {
@@ -20,9 +20,9 @@
   "amplification_gap": "150 um; rms ~6 um (5-8)"
  },
  "status": {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-17",
   "location": "VMM cosmic stand, P2_MID",
-  "state": "In gas since 12 Dec, taking data on the VMM stand from 14 Dec (mesh leak of 26 Nov: holding status on the stand not recorded yet)",
+  "state": "In gas since 11 Dec, taking data on the VMM stand from 14 Dec (mesh leak of 26 Nov: holding status on the stand not recorded yet)",
   "source": "Alexandra (14 Dec 2026)"
  },
  "known_issues": [
@@ -364,12 +364,13 @@
    "added": "seed 2026-11-29"
   },
   {
-   "date": "2026-12-12",
+   "date": "2026-12-11",
    "type": "status_change",
-   "title": "Moved to the VMM cosmic stand, P2_MID; flushed with gas from Friday",
+   "title": "Back on the VMM cosmic stand, P2_MID; flushed with gas from Friday 11 Dec",
+   "details": "Was booked as 12 Dec; the Friday was 11 Dec.",
    "location": "VMM cosmic stand, P2_MID",
-   "source": "Alexandra (14 Dec 2026)",
-   "added": "2026-12-14 14:05 ak271430"
+   "source": "Alexandra (14 Dec 2026); user, 17 Dec 2026",
+   "added": "2026-12-17 10:34 ak271430"
   },
   {
    "date": "2026-12-14",

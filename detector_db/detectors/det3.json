@@ -21,7 +21,7 @@
  },
  "status": {
   "as_of": "2026-12-17",
-  "location": "DREAM cosmic bench",
+  "location": "DREAM cosmic bench, bottom shelf",
   "state": "in gas flow only, not connected to electronics yet",
   "source": "user, 17 Dec 2026"
  },
@@ -200,10 +200,10 @@
    "type": "status_change",
    "title": "Moved from the VMM stand (P2_IN) to the DREAM cosmic bench, gas flow only",
    "date_approx": true,
-   "details": "In gas flow, not connected to electronics yet. det4 took its place at P2_IN. Day of the move not given; recorded 17 Dec.",
-   "location": "DREAM cosmic bench",
+   "details": "Bottom shelf. In gas flow, not connected to electronics yet. det4 took its place at P2_IN. Day of the move not given; recorded 17 Dec.",
+   "location": "DREAM cosmic bench, bottom shelf",
    "source": "user, 17 Dec 2026",
-   "added": "2026-12-17 10:22 ak271430"
+   "added": "2026-12-17 10:34 ak271430"
   }
  ]
 }

@@ -22,7 +22,7 @@
  "status": {
   "as_of": "2026-12-17",
   "location": "VMM cosmic stand, P2_IN",
-  "state": "mounted in det3's place, connected to the same P2_IN electronics; HV / data-taking status not recorded yet",
+  "state": "in gas, HV off; in det3's place, connected to the same P2_IN electronics",
   "source": "user, 17 Dec 2026"
  },
  "known_issues": [
