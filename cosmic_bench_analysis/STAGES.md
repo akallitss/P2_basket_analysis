@@ -87,6 +87,7 @@ response away from the pillar either; FEU 6 ch 248, bad on det5 and det2 between
 | 63 | pillar fold / injection / time slices / `fitlattice` (rotation+pitch+origin from the Fourier phases, writes `<run>/63_lattice_fit/lattice_pad.npz`). det4 HAS the 3.005 mm lattice (S 38-47, +0.3 deg vs det2); stage 42 on it: dead radius 0.08 mm at 200-400 V/cm vs det2 0.51 (14 Dec). Reverses the "no lattice" of stage 62 | `DEFORM_det1_det5_20261208.md` (14 Dec section) |
 | 64 | edge band: any-hit fraction vs distance from the outer pad edge per side + every scan point. det5: ~4 mm dead strip on bottom/right, field-independent (14 Dec) | `CHECKLIST_microscope_mechanical_20261214.md` D |
 | 65 | efficiency per pillar-mask zone vs mesh and drift voltage + 2-min timeline of one scan point (V3B_final chambers, det6; 17 Dec) | `<long run>/65_zone_scans/` |
+| 66 | dead area per zone from the Gerbers (V3B_final, Saclay V1 drawn / measured 3.0 mm, CERN), sliding map with zones, pillar search at the drawn positions, loss per pillar, same-connector controls (det6; 17 Dec) | `<long run>/66_zone_pillars/` |
 | `hv_live_monitor.py`, `hv_trainer.py` | DAQ-side HV tools | not analysis |
 | `m3_comparison.py`, `m3_signal_diagnostic.py`, `run_m3_pipeline.sh` | one-off M3 zero-suppression test of 17 Jun | OLD |
 
