@@ -483,6 +483,36 @@
    "resolved": "2026-12-17 10:22",
    "resolved_by": "user, 17 Dec 2026",
    "applied": []
+  },
+  {
+   "id": "Q25",
+   "det": "shared",
+   "about": "",
+   "question": "Exact days of the Dec 2026 moves: det5 off the VMM stand, its drift frame onto det6, det3 to the DREAM bench, det4 to P2_IN? (booked as approximate, 16-17 Dec)",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-17 10:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q26",
+   "det": "det3",
+   "about": "status.location",
+   "question": "Which slot of the DREAM cosmic bench is det3 in (gas only since Dec 2026)?",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-17 10:30",
+   "opened_by": "ak271430"
+  },
+  {
+   "id": "Q27",
+   "det": "det4",
+   "about": "status.state",
+   "question": "det4 at P2_IN on the VMM stand: in gas and at HV? At which voltages? (leaky drift frame and connector 4 overcurrent at SPS)",
+   "says": [],
+   "status": "open",
+   "opened": "2026-12-17 10:30",
+   "opened_by": "ak271430"
   }
  ]
 }
