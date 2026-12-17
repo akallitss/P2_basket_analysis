@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-10 10:54",
+ "made": "2026-12-17 11:43",
  "code": {
-  "commit": "9690cfd",
+  "commit": "5586c52",
   "dirty": false
  },
  "run_key": "det5_long1",
@@ -21,7 +21,7 @@
   "mesh_V": 420,
   "drift_V": 820,
   "run_time_min": 1440,
-  "drift_field_V_per_cm_nominal_gap": 1000.0
+  "drift_field_V_per_cm_nominal_gap": 625.0
  },
  "settings": {
   "profile": "std-v1",
@@ -32,7 +32,8 @@
   "dead_guard_mm": 2.0,
   "edge_guard_mm": 2.0,
   "cluster_link_mm": 20.0,
-  "drift_gap_mm_assumed": 4.0,
+  "drift_gap_mm_assumed": 6.4,
+  "drift_gap_source": "bench measurement: drift-scan fit, stage 58, 6.0-6.75, ~1.5 % water; design 4.0, Q11",
   "mask_gerber": "P2_Mask2.gbr",
   "pillar_lattice": "measured (stage 41): /local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/41_pillar_lattice/summary.txt",
   "t_window_h": [
@@ -80,27 +81,27 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/06_efficiency/efficiency_summary_without_connectors_9_10_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.966,
-  "eff_any_pad": 0.975,
-  "rays_total": 99549,
-  "rays_active": 51954,
+  "eff_within": 0.969,
+  "eff_any_pad": 0.978,
+  "rays_total": 94495,
+  "rays_active": 51795,
   "fired_not_reco": 0.009,
-  "no_hit": 0.025,
+  "no_hit": 0.022,
   "rotation_deg": 90.07,
   "scale": 0.999,
   "fit_rmse_mm": 4.6,
   "median_residual_mm": 4.2,
   "eff_vs_time_range": [
-   95.9,
-   97.2
+   96.0,
+   97.5
   ]
  },
  "accidentals": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/34_clustering_matching/summary.txt",
-  "n": 51785,
-  "eff": 0.9656,
-  "accidental_rate": 0.0068,
-  "eff_corrected": 0.9654
+  "n": 51626,
+  "eff": 0.9686,
+  "accidental_rate": 0.0074,
+  "eff_corrected": 0.9683
  },
  "pointing_sigma_mm": 0.68,
  "alignment_robust": {
@@ -145,15 +146,15 @@
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/std_census/summary.json",
   "status": "ok",
   "counts": {
-   "ok": 848,
+   "ok": 847,
    "unwired": 256,
-   "ok_no_tracks": 104,
+   "ok_no_tracks": 106,
    "silent": 25,
    "dead_low_rate": 24,
    "shorted": 16,
    "pillar": 4,
-   "weak": 2,
-   "dead_noisy": 1
+   "dead_noisy": 1,
+   "weak": 1
   },
   "n_wired_pads": 1024,
   "dead_connectors": [],
@@ -169,13 +170,7 @@
     "channel_id": 345,
     "feu": 6,
     "channel": 358,
-    "resp": 0.333
-   },
-   {
-    "channel_id": 888,
-    "feu": 7,
-    "channel": 327,
-    "resp": 0.486
+    "resp": 0.346
    }
   ],
   "alignment": {
@@ -193,7 +188,7 @@
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_long_run_9-9-26/long_run_det5_420_820/std_census/attribution.json",
   "counts": {
    "bench": 48,
-   "open": 20
+   "open": 19
   },
   "halves": [
    {
@@ -270,25 +265,25 @@
  "missing": [],
  "acceptance": {
   "eff_live": {
-   "value": 0.966,
+   "value": 0.969,
    "median": 0.961,
    "worst": 0.928,
    "level": "ok"
   },
   "eff_any_pad": {
-   "value": 0.975,
+   "value": 0.978,
    "median": 0.971,
    "worst": 0.938,
    "level": "ok"
   },
   "readout_defect_fraction": {
-   "value": 0.06640625,
+   "value": 0.0654296875,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.01953125,
+   "value": 0.0185546875,
    "median": 0.015625,
    "worst": 0.0244140625,
    "level": "ok"
@@ -782,16 +777,9 @@
    "channel_id": 807,
    "cls": "shorted",
    "attribution": "open"
-  },
-  {
-   "feu": 7,
-   "channel": 327,
-   "channel_id": 888,
-   "cls": "weak",
-   "attribution": "open"
   }
  ],
- "ingested": "2026-12-10 10:54",
+ "ingested": "2026-12-17 11:46",
  "thumbs": {
   "census": "det5_long1/census.jpg",
   "efficiency_map": "det5_long1/efficiency_map.jpg",

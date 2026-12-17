@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-10 10:54",
+ "made": "2026-12-17 11:46",
  "code": {
-  "commit": "9690cfd",
+  "commit": "5586c52",
   "dirty": false
  },
  "run_key": "det5_initial1",
@@ -21,7 +21,7 @@
   "mesh_V": 420,
   "drift_V": 670,
   "run_time_min": 120,
-  "drift_field_V_per_cm_nominal_gap": 625.0
+  "drift_field_V_per_cm_nominal_gap": 390.6
  },
  "settings": {
   "profile": "std-v1",
@@ -32,7 +32,8 @@
   "dead_guard_mm": 2.0,
   "edge_guard_mm": 2.0,
   "cluster_link_mm": 20.0,
-  "drift_gap_mm_assumed": 4.0,
+  "drift_gap_mm_assumed": 6.4,
+  "drift_gap_source": "bench measurement: drift-scan fit, stage 58, 6.0-6.75, ~1.5 % water; design 4.0, Q11",
   "mask_gerber": "P2_Mask2.gbr",
   "pillar_lattice": "NOT measured -- pillar overlays use the Gerber",
   "t_window_h": [
@@ -80,27 +81,27 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/06_efficiency/efficiency_summary_without_connectors_9_10_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.965,
-  "eff_any_pad": 0.975,
-  "rays_total": 15811,
-  "rays_active": 8432,
+  "eff_within": 0.967,
+  "eff_any_pad": 0.976,
+  "rays_total": 15372,
+  "rays_active": 8420,
   "fired_not_reco": 0.009,
-  "no_hit": 0.025,
+  "no_hit": 0.024,
   "rotation_deg": 90.05,
   "scale": 0.999,
   "fit_rmse_mm": 4.7,
   "median_residual_mm": 4.2,
   "eff_vs_time_range": [
-   95.9,
-   96.9
+   96.1,
+   97.2
   ]
  },
  "accidentals": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det5/p2_det5_alignment_mesh_drift_scan_9-8-26/initial_run_det5_420_670/34_clustering_matching/summary.txt",
-  "n": 8410,
-  "eff": 0.9649,
-  "accidental_rate": 0.0058,
-  "eff_corrected": 0.9647
+  "n": 8397,
+  "eff": 0.9664,
+  "accidental_rate": 0.0051,
+  "eff_corrected": 0.9662
  },
  "pointing_sigma_mm": 0.63,
  "alignment_robust": {
@@ -244,13 +245,13 @@
  "missing": [],
  "acceptance": {
   "eff_live": {
-   "value": 0.965,
+   "value": 0.967,
    "median": 0.961,
    "worst": 0.928,
    "level": "ok"
   },
   "eff_any_pad": {
-   "value": 0.975,
+   "value": 0.976,
    "median": 0.971,
    "worst": 0.938,
    "level": "ok"
@@ -737,7 +738,7 @@
    "attribution": "open"
   }
  ],
- "ingested": "2026-12-10 10:54",
+ "ingested": "2026-12-17 11:46",
  "thumbs": {
   "census": "det5_initial1/census.jpg",
   "efficiency_map": "det5_initial1/efficiency_map.jpg",

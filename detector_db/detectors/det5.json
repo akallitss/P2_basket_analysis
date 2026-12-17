@@ -85,14 +85,14 @@
    "id": "qa:det5_initial1",
    "date": "2026-09-08",
    "type": "qa",
-   "title": "Standard QA det5_initial1: 96.5% live area at 420/670 V [ok]",
+   "title": "Standard QA det5_initial1: 96.7% live area at 420/670 V [ok]",
    "runs": [
     "det5_initial1"
    ],
    "numbers": {
-    "eff": 0.965,
-    "eff_any": 0.975,
-    "eff_corr": 0.9647,
+    "eff": 0.967,
+    "eff_any": 0.976,
+    "eff_corr": 0.9662,
     "mesh_V": 420,
     "drift_V": 670
    },
@@ -103,8 +103,8 @@
      "href": "qa/det5_initial1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_initial1 (2026-12-10 10:54)",
-   "added": "2026-12-10 10:54"
+   "source": "std_qa/qa_summary.json of det5_initial1 (2026-12-17 11:46)",
+   "added": "2026-12-17 11:46"
   },
   {
    "date": "2026-09-09",
@@ -125,14 +125,14 @@
    "id": "qa:det5_long1",
    "date": "2026-09-09",
    "type": "qa",
-   "title": "Standard QA det5_long1: 96.6% live area at 420/820 V [ok]",
+   "title": "Standard QA det5_long1: 96.9% live area at 420/820 V [ok]",
    "runs": [
     "det5_long1"
    ],
    "numbers": {
-    "eff": 0.966,
-    "eff_any": 0.975,
-    "eff_corr": 0.9654,
+    "eff": 0.969,
+    "eff_any": 0.978,
+    "eff_corr": 0.9683,
     "mesh_V": 420,
     "drift_V": 820
    },
@@ -143,8 +143,8 @@
      "href": "qa/det5_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det5_long1 (2026-12-10 10:54)",
-   "added": "2026-12-10 10:54"
+   "source": "std_qa/qa_summary.json of det5_long1 (2026-12-17 11:43)",
+   "added": "2026-12-17 11:46"
   },
   {
    "id": "vmm:night_20261123_P2_MID",

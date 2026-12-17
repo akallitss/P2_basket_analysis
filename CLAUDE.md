@@ -70,6 +70,10 @@ no-hit study.
   the event-mixing accidental subtraction (0.94 %). Seed thresholds remove the
   soft-edge pillar tracks first (50 ADC costs 0.8 pt) - do not add one.
 
+- Spark veto (fixed 17 Dec 2026): `vetoed_ids_from_hits` now vetoes every trigger in a spark window, using the event times
+  of the M3 files. Before, events without P2 hits stayed in as misses (det6 at 410 V -7.7 pt, det5 long run -0.3 pt,
+  other chambers <= 0.05). A new veto must never be built from the hits file alone.
+
 ## 5. Clustering: do not spend more sessions on it
 
 - Tile adjacency and 20 mm links are identical on P2 (12 mm pads, no charge
