@@ -1,0 +1,14 @@
+{
+ "key": "det6_long1",
+ "det_tag": "det6",
+ "det_name": "P2_6",
+ "run": "p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26",
+ "sub_run": "long_run_det6_410_710",
+ "profile": "std-v1",
+ "mask": "v3b_final",
+ "registered": "2026-12-17 10:27",
+ "config": {
+  "plane_z": 716.0
+ },
+ "defects": {}
+}
