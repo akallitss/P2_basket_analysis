@@ -14,7 +14,7 @@
  },
  "geometry": {
   "pillar_lattice": "drawn: V3B_final per zone (0.50 mm drawn, 0.55 mm with lamination growth); not yet measured on data",
-  "drift_gap": "4.0 mm design (standard frame); not measured",
+  "drift_gap": "4.0 mm design; drift frame taken from det5, where the bench drift scan gave 6.4 mm (6.0-6.75); not yet measured on det6",
   "amplification_gap": "150 um design"
  },
  "status": {
@@ -42,6 +42,15 @@
    "details": "Zones 3 (hex 5.93 mm) and 4 (hex 4.91 mm) of V3B_final; zones 1, 2, 5 look good. Same zones as the mesh detachment on the V3B_final test mask.",
    "source": "user, 15 Dec 2026",
    "added": "2026-12-15 10:30 ak271430"
+  },
+  {
+   "date": "2026-12-16",
+   "type": "other",
+   "title": "Carries the drift frame of det5",
+   "date_approx": true,
+   "details": "Drift frame taken from det5 (CERN chamber). Mounted before the bench series of 16 Dec; exact day not given. det5's bench drift gap of 6.4 mm (6.0-6.75, design 4.0) was measured with this frame: compare with det6's own drift scan.",
+   "source": "user, 17 Dec 2026",
+   "added": "2026-12-17 10:22 ak271430"
   },
   {
    "date": "2026-12-16",

@@ -3,7 +3,8 @@
  "name": "P2_4",
  "aliases": {
   "sps": "P2_IN (24-26 Jul)",
-  "dream_bench": "P2_4"
+  "dream_bench": "P2_4",
+  "vmm_stand": "P2_IN (from Dec 2026)"
  },
  "bulk": {
   "site": "Saclay",
@@ -19,10 +20,10 @@
   "drift_gap": "4.0 mm design; bench measurement 5.6 mm (5.0-6.5), drift-scan fit; mechanical check pending"
  },
  "status": {
-  "as_of": "2026-12-14",
-  "location": "DREAM cosmic bench, P1 (in det2's place)",
-  "state": "On the DREAM bench P1 since 8 Dec, plugged in the gas flow; HV off after the 24 h long run (rays HV server, 14 Dec)",
-  "source": "Alexandra (14 Dec 2026)"
+  "as_of": "2026-12-17",
+  "location": "VMM cosmic stand, P2_IN",
+  "state": "mounted in det3's place, connected to the same P2_IN electronics; HV / data-taking status not recorded yet",
+  "source": "user, 17 Dec 2026"
  },
  "known_issues": [
   "leaky drift frame (SPS)",
@@ -196,6 +197,16 @@
    "details": "pedestals_12-14-26_16-36-36 and run p2_det4_lowfield_fine_scan_430_12-14-26 carry the P2_4 label, but the FEU 6/7 read-out was not on det4 (user). The run holds no detector data (stopped after ~2 min of HV ramp to 430/730 V on CAEN 1:0/1:1). NOT_DET4_README.txt written in both directories on rays. det4's last data: p2_det4_alignment_mesh_drift_scan_long_run_430_12-8-26 (long run ended 9 Dec 03:42).",
    "source": "user 14-15 Dec 2026; rays file listing 15 Dec",
    "added": "2026-12-15 11:15 ak271430"
+  },
+  {
+   "date": "2026-12-17",
+   "type": "status_change",
+   "title": "Moved from the DREAM bench to the VMM stand, P2_IN (in det3's place)",
+   "date_approx": true,
+   "details": "Connected to the same electronics det3 had at P2_IN. Day of the move not given; recorded 17 Dec.",
+   "location": "VMM cosmic stand, P2_IN",
+   "source": "user, 17 Dec 2026",
+   "added": "2026-12-17 10:22 ak271430"
   }
  ]
 }

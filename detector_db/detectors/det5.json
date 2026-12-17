@@ -3,7 +3,7 @@
  "name": "P2_5",
  "aliases": {
   "sps": "P2_IN (from 28 Jul)",
-  "vmm_stand": "P2_MID (from run 389)",
+  "vmm_stand": "P2_MID (from run 389, until Dec 2026)",
   "other": "the CERN chamber"
  },
  "bulk": {
@@ -16,14 +16,14 @@
  },
  "geometry": {
   "pillar_lattice": "no periodic shadow above 3.3 sigma (stage 41 finds only triangular lattices)",
-  "drift_gap": "4.0 mm design (standard frame); bench measurement 6.4 mm (6.0-6.75), drift-scan fit",
+  "drift_gap": "4.0 mm design (standard frame); bench measurement 6.4 mm (6.0-6.75), drift-scan fit, with its original frame (on det6 since Dec 2026)",
   "amplification_gap": "150 um design"
  },
  "status": {
-  "as_of": "2026-11-29",
-  "location": "VMM cosmic stand, P2_MID",
-  "state": "HV off",
-  "source": "cosmic_vmm_analysis/HANDOFF_swap_20261127.md"
+  "as_of": "2026-12-17",
+  "location": "bulk lab (storage)",
+  "state": "stored without drift frame (its frame is on det6); cannot be operated until it gets a frame",
+  "source": "user, 17 Dec 2026"
  },
  "known_issues": [
   "drift gap 6.0-6.75 mm, not 4 mm",
@@ -220,6 +220,16 @@
    ],
    "source": "cosmic_bench_analysis/RERUN_STD_V1_20261207.md",
    "added": "2026-12-07 16:59 ak271430"
+  },
+  {
+   "date": "2026-12-17",
+   "type": "status_change",
+   "title": "Off the VMM stand, stored in the bulk lab without drift frame",
+   "date_approx": true,
+   "details": "Its drift frame is now on det6. Day of the move not given; recorded 17 Dec.",
+   "location": "bulk lab",
+   "source": "user, 17 Dec 2026",
+   "added": "2026-12-17 10:22 ak271430"
   }
  ]
 }
