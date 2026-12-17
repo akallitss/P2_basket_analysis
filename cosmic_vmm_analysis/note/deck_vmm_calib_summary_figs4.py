@@ -6,13 +6,14 @@ Usage: python deck_vmm_calib_summary_figs4.py OUTDIR      (inputs: see figs2 / f
   level_k.png    November scan of VMM 8 (runs 187-225): channels masked (> 50 hits/s) at each sdt, stop at 213, and the
                  same level in mV (wk2/configs_wk2.json, map of 13 Nov)
   spread_k.png   histogram of the 64 distances threshold - baseline: before / after equalise / after refine (maps)
-  oneknob_k.png  the same measured distances with the chip threshold lowered by 10 mV and by 6 mV (computed shifts)
+  oneknob_k.png  the same measured distances with the chip threshold lowered by 6 mV (computed shift)
   line.png       ln(rate) against d^2 for VMM 8 ch 14 (14 Dec scan): a straight line, its slope gives sigma
   scan8.png      the curves of all channels of VMM 8 (14 Dec, HV 200 V)
   wall_k.png     all-hits pulse-height spectrum of VMM 8 ch 40 at two thresholds; curve read back from the audit figure
                  calib/fig_spectra.png (the full spectra are on EOS only), good to ~1 ADC
 """
 import json
+import re
 import os
 import sys
 
@@ -156,28 +157,27 @@ for k in (1, 2, 3):
     save(fig, f'spread_{k}.png')
 
 # ------------------------------------------------------------------ one knob moves 64 channels: before / after equalise
-ZONE = 12.0       # drawn noise zone: ~ the distance where a 3-4 mV channel reaches hundreds to thousands of hits/s
-for k, SH in ((1, 0.0), (2, 6.0), (3, 10.0)):
+# No noise zone here: the distance where a channel gets noisy is its own (VMM 8: 50 hits/s at 5 to 21 mV), see step 3.
+SH = 6.0
+for k in (1, 2):
     fig, axs = plt.subplots(1, 2, figsize=(12.4, 4.9), sharey=True)
     fig.subplots_adjust(left=0.065, right=0.985, top=0.9, bottom=0.14, wspace=0.07)
     for ax, d, t in ((axs[0], D[0], 'Not equalised'), (axs[1], D[2], 'Equalised')):
-        y = d - SH
-        ax.axhspan(0, ZONE, color=AMBER, alpha=0.22, lw=0)
         ax.axhline(0, color=NAVY, lw=2.5)
-        inn = y < ZONE
-        ax.plot(np.arange(64)[~inn], y[~inn], '_', color=GREY, ms=9, mew=3)
-        ax.plot(np.arange(64)[inn], y[inn], '_', color=RED, ms=9, mew=3)
-        ax.set_title(t + (f': {inn.sum()} of 64 channels in the noise' if k > 1 else ''), fontsize=15, loc='left',
-                     color=DARK, fontweight='bold')
+        ax.plot(np.arange(64), d, '_', color=GREY if k == 1 else LGREY, ms=9, mew=3)
+        y = d - SH * (k - 1)
+        if k == 2:
+            ax.plot(np.arange(64), y, '_', color=RED, ms=9, mew=3)
+        ax.set_title(f'{t}: {y.min():.0f} to {y.max():.0f} mV', fontsize=15, loc='left', color=DARK, fontweight='bold')
+        ax.text(62, 0.7, 'own baseline', color=NAVY, ha='right', fontsize=12)
         ax.set_xlabel('channel of VMM 8')
         ax.set_xlim(-1, 64)
-        ax.set_ylim(-3, 33)
-        NUM.setdefault('oneknob', []).append([k, t, int(inn.sum())])
-    axs[0].text(31, 4.5, 'noise zone', color=AMBER, fontsize=15, fontweight='bold', ha='center')
+        ax.set_ylim(-3, 36)
+        ax.text(0, 33, 'grey: now', color=GREY, fontsize=14, fontweight='bold', va='center')
+        if k == 2:
+            ax.text(62, 33, f'red: chip threshold {SH:.0f} mV lower', color=RED, ha='right', fontsize=14, fontweight='bold', va='center')
+        NUM.setdefault('oneknob', []).append([k, t, float(y.min()), float(y.max())])
     axs[0].set_ylabel('threshold above own baseline [mV]')
-    if k > 1:
-        for ax in axs:
-            ax.text(62, 30, f'chip threshold lowered by {SH:.0f} mV', color=RED, ha='right', fontsize=14, fontweight='bold')
     save(fig, f'oneknob_{k}.png')
 
 # ------------------------------------------------------------------ sigma from a straight line
@@ -213,14 +213,87 @@ for i in range(64):
         continue
     n += 1
     h = i == 14
-    ax.semilogy(q[:, 0], q[:, 1], '-', color=AMBER if h else NAVY, lw=4 if h else 1, alpha=1 if h else 0.5, zorder=5 if h else 2)
-ax.text(19.5, 2.2e4, 'thick: channel 14, the example', color=AMBER, fontsize=14, fontweight='bold', ha='center')
+    ax.semilogy(q[:, 0], q[:, 1], 'o-', color=AMBER if h else NAVY, lw=2.5 if h else 0.6, ms=8 if h else 3.5, alpha=1 if h else 0.5,
+                mew=0, zorder=5 if h else 2)
+ax.text(19.5, 2.2e4, 'channel 14, the example', color=AMBER, fontsize=14, fontweight='bold', ha='center')
 ax.set_xlim(4, 26)
 ax.set_ylim(1, 1e5)
 ax.set_xlabel('threshold above the channel\'s own baseline [mV]')
 ax.set_ylabel('noise hits per second')
-ax.set_title('VMM 8, 64 channels, 14 Dec, HV 200 V', fontsize=13, color=GREY, loc='left')
+ax.set_title('Measured: VMM 8, 64 channels, 14 Dec, HV 200 V. One dot = 15 s of counting', fontsize=13, color=GREY, loc='left')
 save(fig, 'scan8.png')
+
+# ------------------------------------------------------------------ step 4 on the same chip: who is above 50 hits/s at its place, and one raise
+PV3 = 'new_box/newtrim/p2b-config-cern-ext_gain4.5_peaktime200_opt_cosmic_trimmed_Km18_v3'
+REP8 = jl(PV3 + '.report.json')['chips']['8']
+M14 = jl('new_box/hv200/map_start.json')
+STEP = EQ['info']['8']['mv_per_trim']
+T3 = {}
+for ln in open(CAL + PV3 + '.txt'):
+    mm = re.match(r'Sys 0 Bec 0 Hyb 4 Vmm 0 Reg channel\[(\d+)\]\s+Field sd\s+\d+\s+# trim (\d+)', ln)
+    if mm:
+        T3[mm.group(1).lstrip('0') or '0'] = int(mm.group(2))
+assert len(T3) == 64
+
+
+def place(ch):
+    """Distance of a channel after equalise, before the raise (as ref_retrim.py computes it)."""
+    k = REP8['raised'].get(ch, 0)
+    return F8[ch]['d_at_map_mV'] - (T3[ch] + k - M14['trims']['8'][ch]) * STEP, k
+
+
+def meas(ch):
+    q = np.array([v[:2] for v in F8[ch]['points'] if v[1] > 0], float)
+    return q
+
+
+def rate_meas(ch, d):
+    q = meas(ch)
+    return float(np.exp(np.interp(d, q[:, 0], np.log(q[:, 1])))) if d <= q[-1, 0] else 0.0
+
+
+for k in (1, 2):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.4, 5.2), sharey=True)
+    fig.subplots_adjust(left=0.07, right=0.985, top=0.91, bottom=0.14, wspace=0.07)
+    for c in F8:
+        q = meas(c)
+        if len(q) < 2:
+            continue
+        loud = c in REP8['raised']
+        d0, _ = place(c)
+        col = RED if loud else NAVY
+        a.semilogy(q[:, 0], q[:, 1], '-', color=col, lw=2 if loud else 0.8, alpha=1 if loud else 0.35, zorder=4 if loud else 2)
+        a.plot([d0], [max(rate_meas(c, d0), 0.13)], 'o', color=col, ms=10 if loud else 5, zorder=6 if loud else 3)
+        if loud:
+            a.text(d0 + 0.5, rate_meas(c, d0) * 1.25, f'ch {c}', color=RED, fontsize=14, fontweight='bold')
+    a.set_xlim(4, 26)
+    a.set_title(f'1. All 64 at ~20 mV: {len(REP8["raised"])} are above the limit', fontsize=15, loc='left', color=DARK, fontweight='bold')
+    a.set_ylabel('noise hits per second')
+    if k == 1:
+        b.axis('off')
+    else:
+        c = '26'
+        d0, n = place(c)
+        d1 = d0 + n * STEP
+        r0, r1 = rate_meas(c, d0), rate_meas(c, d1)
+        q = meas(c)
+        b.semilogy(q[:, 0], q[:, 1], 'o-', color=NAVY, lw=1.2, ms=7, alpha=0.75)
+        b.plot([d0], [r0], 'o', color=RED, ms=14, zorder=6)
+        b.plot([d1], [r1], 'o', color=TEAL, ms=14, zorder=6)
+        b.annotate('', xy=(d1, r0), xytext=(d0, r0), arrowprops=dict(arrowstyle='->', color=TEAL, lw=3, shrinkA=9, shrinkB=0))
+        b.plot([d1, d1], [r0, r1], color=TEAL, ls=':', lw=2)
+        b.text(d1 + 0.25, r0, f'{n} trim steps back\n= +{n * STEP:.1f} mV', color=TEAL, fontsize=14, fontweight='bold', va='center')
+        b.text(d0 - 0.35, r0 * 0.75, f'{d0:.1f} mV: {r0:.0f} hits/s', color=RED, fontsize=14, fontweight='bold', ha='right', va='center')
+        b.text(d1 + 0.35, r1 * 0.8, f'{d1:.0f} mV: {r1:.0f} hits/s', color=TEAL, fontsize=14, fontweight='bold', va='center')
+        b.set_xlim(14, 28)
+        b.set_title('2. Raise only ch 26, along its own curve', fontsize=15, loc='left', color=DARK, fontweight='bold')
+        NUM['raise26'] = [d0, r0, n, d1, r1, T3[c] + n, T3[c]]
+    for ax in (a, b):
+        ax.axhline(50, color=RED, ls='--', lw=1.6)
+        ax.set_ylim(0.1, 1e5)
+        ax.set_xlabel("threshold above the channel's own baseline [mV]")
+    a.text(4.3, 22, 'limit: 50 hits/s', color=RED, fontsize=13)
+    save(fig, f'loud8_{k}.png')
 
 # ------------------------------------------------------------------ the wall in the pulse-height spectrum
 im = np.array(Image.open(AN + 'det2/vmm_stand_audit_20261129/calib/fig_spectra.png').convert('RGB')).astype(int)
@@ -239,29 +312,75 @@ def trace(x0, x1, ax0, adc0, ax1, adc1, orange):
 
 
 S1 = trace(545, 956, 615, 50, 718, 100, True)
-S2 = trace(985, 1404, 1043, 50, 1128, 100, False)
-NUM['wall_pts'] = [len(S1), len(S2)]
+# zero signal of this channel: test-pulser pedestal of 29 Nov, gain 4.5
+_p = [ln.rstrip('\n').split(',') for ln in open(AN + 'det2/vmm_stand_audit_20261129/pedestal/pedestal_direct.csv')]
+_i = {n: _p[0].index(n) for n in ('gain', 'vmm', 'ch', 'ped')}
+P40 = [float(r[_i['ped']]) for r in _p[1:] if (float(r[_i['gain']]), int(float(r[_i['vmm']])), int(float(r[_i['ch']]))) == (4.5, 8, 40)]
+assert len(P40) == 1
+Z40, W40 = P40[0], 70.3                        # wall: e_mode of calib/x_channels.csv (70.308)
+NUM['wall40'] = [W40, Z40, W40 - Z40]
 for k in (1, 2):
     fig, ax = plt.subplots(figsize=(10, 5.2))
     fig.subplots_adjust(left=0.1, right=0.97, top=0.93, bottom=0.15)
-    for S, col, e, t, on in ((S1, RED, 70, 21, True), (S2, NAVY, 91, 35, k == 2)):
-        if not on:
-            continue
-        q = S[(S[:, 1] > 0.7) | (S[:, 0] > e)]
-        ax.fill_between(q[:, 0], 0.5, q[:, 1], color=col, alpha=0.25, lw=0, step='mid')
-        ax.step(q[:, 0], q[:, 1], color=col, lw=2, where='mid')
+    q = S1[(S1[:, 1] > 0.7) | (S1[:, 0] > 70)]
+    ax.fill_between(q[:, 0], 0.5, q[:, 1], color=NAVY, alpha=0.25, lw=0, step='mid')
+    ax.step(q[:, 0], q[:, 1], color=NAVY, lw=2, where='mid')
     ax.set_yscale('log')
     ax.set_ylim(0.7, 1e8)
     ax.set_xlim(30, 200)
-    ax.text(70, 2.5e6, 'set 21 mV:\nwall at 70 ADC', color=RED, fontsize=15, fontweight='bold', ha='center')
+    ax.plot([W40, W40], [0.7, 2e6], color=RED, lw=3)
+    ax.text(W40 + 2, 4e6, f'the wall = our threshold: {W40:.0f} ADC', color=RED, fontsize=15, fontweight='bold', ha='left', va='center')
+    ax.text(150, 700, 'real pulses', color=GREY, fontsize=14, ha='center')
     if k == 2:
-        ax.text(94, 4e4, 'set 35 mV:\nwall at 91 ADC', color=NAVY, fontsize=15, fontweight='bold')
-    ax.text(46, 8, 'nothing\nrecorded', color=GREY, fontsize=14, ha='center')
-    ax.text(160, 700, 'real pulses', color=GREY, fontsize=14, ha='center')
+        ax.plot([Z40, Z40], [0.7, 2e6], color=DARK, lw=3, ls='--')
+        ax.text(Z40 - 1, 4e6, f'zero signal:\n{Z40:.0f} ADC', color=DARK, fontsize=15, fontweight='bold', ha='center', va='center')
+        ax.annotate('', xy=(W40, 6e2), xytext=(Z40, 6e2), arrowprops=dict(arrowstyle='<->', color=AMBER, lw=3, shrinkA=0, shrinkB=0), zorder=6)
+        ax.text((Z40 + W40) / 2 - 1, 1.5e3, f'{W40 - Z40:.0f} ADC', color=AMBER, fontsize=16, fontweight='bold', ha='center', va='bottom')
     ax.set_xlabel('pulse height written by the chip [ADC]')
     ax.set_ylabel('number of hits')
-    ax.set_title('One channel (VMM 8 ch 40), all its recorded hits', fontsize=13, color=GREY, loc='left')
+    ax.set_title('Measured: one channel (VMM 8 ch 40), all its recorded hits', fontsize=13, color=GREY, loc='left')
     save(fig, f'wall_{k}.png')
+
+# ------------------------------------------------------------------ how the zero of channel 40 is found: test pulser + neighbour read-out
+PDR = AN + 'det2/vmm_stand_audit_20261129/pedestal/'
+_r = [ln.strip().split(',') for ln in open(PDR + 'direct.csv')]
+_h = {n: i for i, n in enumerate(_r[0])}
+d40 = next(r for r in _r[1:] if r[0] == '8' and r[1] == '40' and r[_h['set']] == 'hv0_g45')
+m80, m160, p40 = (float(d40[_h[n]]) for n in ('m80', 'm160', 'ped'))
+c8 = json.load(open(PDR + 'raw/hv0_g45/p2b-config-cern-ext_gain4.5_peaktime200_opt_cosmic_ped1129_g45_a80_p0.ped.json'))['chips']['8']['channels']
+v39, v40, n40 = c8['39']['over']['mean'], c8['40']['nb']['mean'], c8['40']['nb']['n']
+NUM['puls40'] = dict(m80=m80, m160=m160, ped=p40, v39=v39, v40=v40, n=n40)
+for k in (1, 2):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.4, 5.0), gridspec_kw=dict(width_ratios=[1, 1.05]))
+    fig.subplots_adjust(left=0.065, right=0.985, top=0.91, bottom=0.14, wspace=0.2)
+    a.bar([0], [v39], 0.55, color=AMBER)
+    a.bar([1], [v40], 0.55, color=NAVY)
+    a.text(0, v39 + 3, f'{v39:.0f} ADC', color=AMBER, fontsize=16, fontweight='bold', ha='center')
+    a.text(1, v40 + 3, f'{v40:.0f} ADC', color=NAVY, fontsize=16, fontweight='bold', ha='center')
+    a.annotate('read out too,\nalthough it has\nno pulse', xy=(1, v40 + 18), xytext=(1, 112), color=NAVY, fontsize=14, ha='center', va='center',
+               arrowprops=dict(arrowstyle='->', color=NAVY, lw=2))
+    a.set_xticks([0, 1])
+    a.set_xticklabels(['ch 39\ngets the test pulse', 'ch 40\nits neighbour'])
+    a.set_xlim(-0.6, 1.6)
+    a.set_ylim(0, 175)
+    a.grid(axis='x', visible=False)
+    a.set_ylabel('average pulse height read [ADC]')
+    a.set_title('1. Pulse one channel, read its neighbour', fontsize=15, loc='left', color=DARK, fontweight='bold')
+    if k == 1:
+        b.axis('off')
+    else:
+        b.plot([0, 170], [p40, p40 + 170 * (m160 - m80) / 80], color=LGREY, lw=3, zorder=1)
+        b.plot([80, 160], [m80, m160], 'o', color=NAVY, ms=13, zorder=5)
+        b.text(84, m80 - 0.25, f'{m80:.1f}', color=NAVY, fontsize=15, fontweight='bold', va='top')
+        b.text(156, m160 + 0.25, f'{m160:.1f}', color=NAVY, fontsize=15, fontweight='bold', ha='right', va='bottom')
+        b.plot([0], [p40], 's', color=RED, ms=14, zorder=6, clip_on=False)
+        b.text(7, p40 - 0.35, f'no pulse at all: {p40:.0f} ADC = zero signal', color=RED, fontsize=15, fontweight='bold', va='top')
+        b.set_xlim(0, 175)
+        b.set_ylim(46, 57)
+        b.set_xlabel('size of the test pulse (pulser setting)')
+        b.set_ylabel('ch 40 reads [ADC]')
+        b.set_title('2. Two pulse sizes, go back to zero', fontsize=15, loc='left', color=DARK, fontweight='bold')
+    save(fig, f'puls40_{k}.png')
 
 json.dump(NUM, open(OUT + 'link_numbers.json', 'w'), indent=1, default=float)
 print(json.dumps(NUM, default=float))
