@@ -69,6 +69,28 @@ NUM['set_mV'] = float(x.T_set_mV.median())
 NUM['x'] = 0.140
 NUM['n_ch'] = int(len(x))
 
+# muon pulse heights of det2 (REF runs, 19-22 Nov): largest pad of every muon found on the predicted place, minus that channel's pedestal
+mu = pd.read_pickle(AUD + 'breakdown/mid_muons.pkl')
+mu = mu[(mu.fam == 'REF') & (mu.a_near > 0)]
+h = mu.a_near.to_numpy() - np.array([P.get((int(v), int(c)), np.nan) for v, c in zip(mu.v_near, mu.c_near)], float)
+h = h[np.isfinite(h)]
+NUM['mu_n'], NUM['mu_med'] = int(len(h)), float(np.median(h))
+fig, ax = plt.subplots(figsize=(10, 4.9))
+ax.axvspan(0, NUM['thr_adc'], color=RED, alpha=0.12, lw=0)
+ax.hist(h, bins=np.arange(0, 601, 10), color=NAVY, alpha=0.8, rwidth=0.92)
+top = ax.get_ylim()[1] * 1.22
+ax.set_ylim(0, top)
+ax.axvline(NUM['thr_adc'], color=RED, lw=3)
+ax.axvline(NUM['muon_adc'], color=AMBER, lw=3)
+ax.text(NUM['thr_adc'] + 6, top * 0.90, f'threshold:\n{NUM["thr_adc"]:.0f} ADC', color=RED, fontsize=15, fontweight='bold', va='center')
+ax.text(NUM['muon_adc'] + 8, top * 0.82, f'typical muon: {NUM["muon_adc"]:.0f} ADC\n(half are smaller, half are bigger)', color=AMBER, fontsize=15,
+        fontweight='bold', va='center')
+ax.set_xlim(0, 600)
+ax.set_xlabel('pulse height of the muon, counted from zero signal [ADC]')
+ax.set_ylabel('muons')
+ax.set_title(f'Measured: det2 on the VMM stand, {len(h)} muons, 19-22 Nov', fontsize=13, color=GREY, loc='left')
+save(fig, 'muon_adc.png')
+
 # =========================================================================== B. real DREAM pulses of det2 with the VMM threshold
 import p2_deform as PD  # noqa: E402
 R, WF, cfg = PD.load('det2_long_repos')
@@ -282,27 +304,82 @@ for x0, x1, lab in ((2, 7, 'P2_IN (det3)'), (8, 13, 'P2_MID (det2)'), (14, 19, '
 save(fig, 'sigma_chips.png')
 NUM['sigma_chip_medians'] = {c: round(float(np.median(v)), 2) for c, v in sig.items()}
 
-# raise step: total noise per chip at 200 V, v1 thresholds vs v3 (ref_retrim.out table)
-txt = open(CAL + 'new_box/newtrim/ref_retrim.out').read()
-rr = []
-for ln in txt.splitlines():
-    mm = re.match(r'\s+(\d+)\s+(\d+)\s+.*?(\d+)\s+->\s+(\d+)\s*$', ln)
+# raise step: noise of every channel at 200 V, read on its own measured curve, before the raise (all at the chip level) and after it.
+# Same arithmetic as ref_retrim.py of the DAQ repository (valid_points, rate_at); checked below against its own totals.
+NEWF = CAL + 'new_box/newtrim/p2b-config-cern-ext_gain4.5_peaktime200_opt_cosmic_trimmed_Km18_v3.txt'
+TRIM3 = {}
+for ln in open(NEWF):
+    mm = re.match(r'Sys 0 Bec 0 Hyb (\d+) Vmm (\d+) Reg channel\[(\d+)\]\s+Field sd\s+\d+\s+# trim (\d+)', ln)
     if mm:
-        rr.append((int(mm.group(1)), int(mm.group(3)), int(mm.group(4))))
-rr = pd.DataFrame(rr, columns=['chip', 'old', 'new'])
+        TRIM3[(2 * int(mm.group(1)) + int(mm.group(2)), int(mm.group(3)))] = int(mm.group(4))
+STEPS = {c: v['mv_per_trim'] for c, v in jl(CAL + 'old_box/eq_Km18_h12.json')['info'].items()}
+
+
+def valid(ch, mps):
+    q = sorted((float(v[0]), float(v[1])) for v in ch.get('points', []))
+    mo = ch.get('masked_from_offset')
+    return q if mo is None else [v for v in q if v[0] >= ch['d_at_map_mV'] + mo * mps - 1e-6]
+
+
+def rate_at(q, d, floor=0.01):
+    if not q:
+        return 0.0
+    if d <= q[0][0]:
+        return q[0][1]
+    if d <= q[-1][0]:
+        v = float(np.exp(np.interp(d, [i[0] for i in q], [np.log(max(i[1], floor)) for i in q])))
+        return 0.0 if v <= floor * 1.0001 else v
+    (d1, r1), (d2, r2) = q[-2:] if len(q) > 1 else (q[-1], q[-1])
+    if r2 <= floor or r1 <= r2 or d1 == d2:
+        return r2
+    return min(r2, r2 * np.exp((np.log(r2) - np.log(max(r1, floor))) / (d2 - d1) * (d - d2)))
+
+
+rows = []
+for c, rp in REP['chips'].items():
+    for ch, v in F['chips'][c]['channels'].items():
+        if v.get('d_at_map_mV') is None:
+            continue
+        q = valid(v, F['chips'][c]['mV_per_sdt'])
+        k = rp['raised'].get(ch, 0)
+        t3 = TRIM3[(int(c), int(ch))]
+        d0 = v['d_at_map_mV'] - (t3 + k - M0['trims'][c][ch]) * STEPS[c]
+        rows.append((int(c), int(ch), k, int(ch) in rp['mask_burst'], rate_at(q, d0), rate_at(q, d0 + k * STEPS[c])))
+ch_r = pd.DataFrame(rows, columns=['chip', 'ch', 'k', 'masked', 'before', 'after'])
+good = ch_r[~ch_r.masked]
+bef, aft = ch_r.groupby('chip').before.sum(), good.groupby('chip').after.sum()
+for c, rp in REP['chips'].items():
+    assert abs(aft[int(c)] - rp['pred_total_hz']) < 0.02 * rp['pred_total_hz'] + 1, (c, aft[int(c)], rp['pred_total_hz'])
+NUM['ch_after'] = dict(n=int(len(good)), total=float(good.after.sum()), median=float(good.after.median()), p90=float(good.after.quantile(.9)),
+                       max=float(good.after.max()), above50=int((good.after > 50.5).sum()), zero=int((good.after < 0.07).sum()),
+                       before_total=float(ch_r.before.sum()), before_above=int((ch_r.before > 50).sum()))
 nraise = {int(c): len(REP['chips'][c]['raised']) for c in REP['chips']}
 fig, (ax, ax2) = plt.subplots(2, 1, figsize=(11, 5.4), sharex=True, gridspec_kw=dict(height_ratios=[2, 1]))
-ax.bar(rr.chip - 0.2, np.maximum(rr.old, 0.5), 0.4, color=LGREY, label='v1 thresholds (made 13 Nov, HV off)')
-ax.bar(rr.chip + 0.2, np.maximum(rr.new, 0.5), 0.4, color=NAVY, label='after raising the loud channels (v3)')
+ax.bar(bef.index - 0.2, np.maximum(bef, 0.5), 0.4, color=LGREY, label='before: every channel at the chip level')
+ax.bar(aft.index + 0.2, np.maximum(aft, 0.5), 0.4, color=NAVY, label='after raising the loud ones')
 ax.set_yscale('log')
-ax.set_ylim(0.5, 3e6)
+ax.set_ylim(0.5, 1e7)
 ax.set_ylabel('chip noise [hits/s]')
-ax.legend(fontsize=11, frameon=False, loc='upper left', ncol=2)
+ax.legend(fontsize=12, frameon=False, loc='upper left', ncol=2)
 ax2.bar(list(nraise), list(nraise.values()), 0.6, color=RED)
 ax2.set_ylabel('channels\nraised')
 ax2.set_xticks(range(2, 20))
-ax2.set_xlabel('VMM chip (14 Dec layout: 2-7 det3, 8-13 det2, 14-19 det1)')
+ax2.set_xlabel('VMM chip')
 save(fig, 'raise_chips.png')
+
+# step 5: the noise of all channels with the final setting
+fig, ax = plt.subplots(figsize=(8.2, 5.2))
+lo = 0.05
+bins = np.logspace(np.log10(lo), 3, 35)
+ax.hist(np.maximum(good.after, lo * 1.01), bins=bins, color=NAVY, rwidth=0.9)
+ax.set_xscale('log')
+ax.axvline(50, color=RED, ls='--', lw=2)
+ax.text(58, ax.get_ylim()[1] * 0.93, 'limit: 50', color=RED, fontsize=14, fontweight='bold', va='top')
+ax.text(lo * 1.7, ax.get_ylim()[1] * 0.93, f'{NUM["ch_after"]["zero"]} channels: less than\n1 noise hit in 15 s', color=NAVY, fontsize=13, va='top')
+ax.set_xlabel('noise of one channel, final setting [hits/s]')
+ax.set_ylabel('number of channels')
+ax.set_title(f'All 18 chips, {len(good)} channels, HV 200 V', fontsize=13, color=GREY, loc='left')
+save(fig, 'final_noise.png')
 NUM['raised_total'] = int(sum(nraise.values()))
 NUM['masks_hvm'] = REP['masks_hvm']
 
