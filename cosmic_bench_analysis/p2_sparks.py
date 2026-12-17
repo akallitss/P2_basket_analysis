@@ -233,11 +233,19 @@ class SparkVeto:
         bad = ~self.event_mask(df[ts_col].to_numpy())
         return set(df.loc[bad, id_col].astype(int))
 
-    def vetoed_ids_from_hits(self, hits_dir, feus, min_amp=0.0):
-        """Read event times straight from the combined-hits ROOT files and
-        return the set of eventIds inside a spark window. Used by stages that
-        cut by eventId (e.g. efficiency, which must drop the same events from
-        both the M3 ray list and the P2 centroids).
+    def vetoed_ids_from_hits(self, hits_dir, feus, min_amp=0.0, m3_dir=None):
+        """Return the set of eventIds inside a spark window (plus burst events).
+        Used by stages that cut by eventId (e.g. efficiency, which must drop the
+        same events from both the M3 ray list and the P2 centroids).
+
+        Event times come from the combined-hits files AND from the M3 tracking
+        files, which hold every trigger. Until 17 Dec 2026 only the hits files
+        were read: a spark-time event WITHOUT a P2 hit was never vetoed and
+        stayed in the denominator as a miss (det6 at 410 V: 0.76 instead of
+        0.82). evttime is trigger_timestamp_ns/10, the same clock.
+
+        m3_dir: default = the m3_tracking_root next to hits_dir; False = hits
+        files only (the old, biased behaviour, for comparisons).
 
         min_amp (pass cfg.MIN_AMP): count burst pads only above this amplitude.
         Without it, a stale-pedestal noise floor (hundreds of ~threshold hits
@@ -252,6 +260,10 @@ class SparkVeto:
         if min_amp:
             branches.append('amplitude')
         ids = set()
+        if self.intervals and m3_dir is not False:
+            ids.update(self._spark_ids_from_m3(
+                m3_dir or os.path.join(os.path.dirname(os.path.normpath(hits_dir)),
+                                       'm3_tracking_root')))
         n_burst = 0
         for fp in sorted(glob.glob(os.path.join(hits_dir, '*.root'))):
             a = uproot.open(f'{fp}:hits').arrays(branches, library='pd')
@@ -265,6 +277,22 @@ class SparkVeto:
             n_burst += len(burst)
             ids.update(burst)
         self.last_burst_events = n_burst
+        return ids
+
+    def _spark_ids_from_m3(self, m3_dir):
+        """eventIds of ALL triggers (with or without P2 hits) in a spark window."""
+        import glob
+        import os
+        import uproot
+        files = sorted(glob.glob(os.path.join(m3_dir, '*.root')))
+        if not files:
+            print(f'[p2_sparks] WARNING: no M3 files in {m3_dir}: spark-time events '
+                  'without P2 hits are NOT vetoed (efficiency biased low)')
+        ids = set()
+        for fp in files:
+            a = uproot.open(f'{fp}:T').arrays(['evn', 'evttime'], library='np')
+            bad = ~self.event_mask(a['evttime'].astype(float) * 10.0)
+            ids.update(a['evn'][bad].astype(int).tolist())
         return ids
 
     # -- reporting ---------------------------------------------------------- #
