@@ -525,6 +525,21 @@
    "resolved": "2026-12-17 10:34",
    "resolved_by": "user, 17 Dec 2026",
    "applied": []
+  },
+  {
+   "id": "Q28",
+   "det": "det6",
+   "about": "",
+   "question": "Why does det6 have 5-7 % efficiency at drift 410-485 V and switch between 0.3 and 0.8 at 510 V within minutes at fixed voltages? Check the drift contact (frame from det5) when the bench is opened; charging is the other candidate.",
+   "says": [
+    {
+     "claim": "efficiency follows the mesh current (r",
+     "source": "0.92 in 2 min bins)=65_zone_scans timeline.csv, drift_scan_det6_410_510"
+    }
+   ],
+   "status": "open",
+   "opened": "2026-12-17 11:54",
+   "opened_by": "ak271430"
   }
  ]
 }

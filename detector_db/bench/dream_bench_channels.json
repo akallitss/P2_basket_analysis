@@ -1,8 +1,8 @@
 {
- "made": "2026-11-29 14:39",
+ "made": "2026-12-17 11:53",
  "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/_bench_dream",
  "summary": {
-  "made": "2026-11-29T14:39",
+  "made": "2026-12-17T11:50",
   "healthy_cut": 0.7,
   "runs": [
    {
@@ -60,15 +60,6 @@
     "healthy": false
    },
    {
-    "key": "det3_initial1",
-    "det": "det3",
-    "date": "2026-07-16",
-    "status": "ok",
-    "n_core": 6799,
-    "half_resp_median": 0.8537302083910878,
-    "healthy": true
-   },
-   {
     "key": "det3_final1",
     "det": "det3",
     "date": "2026-07-16",
@@ -85,6 +76,15 @@
     "n_core": 6310,
     "half_resp_median": 0.0623163721524377,
     "healthy": false
+   },
+   {
+    "key": "det3_initial1",
+    "det": "det3",
+    "date": "2026-07-16",
+    "status": "ok",
+    "n_core": 6799,
+    "half_resp_median": 0.8537302083910878,
+    "healthy": true
    },
    {
     "key": "det1_initial1",
@@ -118,8 +118,8 @@
     "det": "det5",
     "date": "2026-09-08",
     "status": "ok",
-    "n_core": 5704,
-    "half_resp_median": 0.9393321050207277,
+    "n_core": 5618,
+    "half_resp_median": 0.9410395010395011,
     "healthy": true
    },
    {
@@ -127,8 +127,8 @@
     "det": "det5",
     "date": "2026-09-09",
     "status": "ok",
-    "n_core": 35128,
-    "half_resp_median": 0.9523441589978744,
+    "n_core": 34020,
+    "half_resp_median": 0.9573670277039348,
     "healthy": true
    },
    {
@@ -148,9 +148,36 @@
     "n_core": 25460,
     "half_resp_median": 0.952726495156847,
     "healthy": true
+   },
+   {
+    "key": "det4_long3",
+    "det": "det4",
+    "date": "2026-12-08",
+    "status": "ok",
+    "n_core": 77542,
+    "half_resp_median": 0.9797962633169746,
+    "healthy": true
+   },
+   {
+    "key": "det6_align1",
+    "det": "det6",
+    "date": "2026-12-16",
+    "status": "ok",
+    "n_core": 1509,
+    "half_resp_median": 0.0,
+    "healthy": false
+   },
+   {
+    "key": "det6_long1",
+    "det": "det6",
+    "date": "2026-12-16",
+    "status": "ok",
+    "n_core": 8925,
+    "half_resp_median": 0.7872496549051897,
+    "healthy": true
    }
   ],
-  "n_bench_channels": 54,
+  "n_bench_channels": 52,
   "bench_dream_connectors": [
    {
     "feu": 7,
@@ -220,8 +247,8 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det5_long1",
-   "last_ok_before": "2026-09-09",
+   "runs_ok": "",
+   "last_ok_before": "",
    "verdict": "open"
   },
   {
@@ -282,6 +309,20 @@
   },
   {
    "feu": "6",
+   "channel": "65",
+   "dream_conn": "2",
+   "pin": "1",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det5_long1",
+   "last_ok_before": "2026-09-09",
+   "verdict": "open"
+  },
+  {
+   "feu": "6",
    "channel": "66",
    "dream_conn": "2",
    "pin": "2",
@@ -296,6 +337,62 @@
   },
   {
    "feu": "6",
+   "channel": "83",
+   "dream_conn": "2",
+   "pin": "19",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det2_long_repos det5_long1",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "6",
+   "channel": "85",
+   "dream_conn": "2",
+   "pin": "21",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "",
+   "last_ok_before": "",
+   "verdict": "open"
+  },
+  {
+   "feu": "6",
+   "channel": "86",
+   "dream_conn": "2",
+   "pin": "22",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det2_long_repos det5_long1",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "6",
+   "channel": "135",
+   "dream_conn": "3",
+   "pin": "7",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
+  },
+  {
+   "feu": "6",
    "channel": "151",
    "dream_conn": "3",
    "pin": "23",
@@ -304,7 +401,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -313,13 +410,27 @@
    "channel": "153",
    "dream_conn": "3",
    "pin": "25",
-   "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_initial1:shorted det5_long1:shorted",
+   "n_dets_bad": "2",
+   "dets_bad": "det4 det5",
+   "runs_bad": "det5_initial1:shorted det5_long1:shorted det4_long3:dead_noisy",
    "first_bad": "2026-09-08",
-   "last_bad": "2026-09-09",
+   "last_bad": "2026-12-08",
    "runs_ok": "det1_long5 det2_long_repos",
    "last_ok_before": "2026-07-19",
+   "verdict": "bench"
+  },
+  {
+   "feu": "6",
+   "channel": "166",
+   "dream_conn": "3",
+   "pin": "38",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:silent",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
    "verdict": "open"
   },
   {
@@ -332,7 +443,7 @@
    "runs_bad": "det5_long1:shorted",
    "first_bad": "2026-09-09",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -346,7 +457,7 @@
    "runs_bad": "det5_long1:shorted",
    "first_bad": "2026-09-09",
    "last_bad": "2026-09-09",
-   "runs_ok": "det2_long_repos",
+   "runs_ok": "det2_long_repos det4_long3",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -360,7 +471,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -374,7 +485,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -388,7 +499,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -402,7 +513,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -416,7 +527,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted det2_long_repos:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -430,7 +541,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted det2_long_repos:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -444,7 +555,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -458,7 +569,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:silent",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -472,7 +583,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -486,7 +597,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -500,7 +611,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -514,7 +625,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -528,7 +639,7 @@
    "runs_bad": "det5_long1:shorted det2_long_repos:shorted",
    "first_bad": "2026-09-09",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -542,7 +653,7 @@
    "runs_bad": "det5_long1:shorted det2_long_repos:shorted",
    "first_bad": "2026-09-09",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -556,7 +667,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -570,7 +681,7 @@
    "runs_bad": "det2_long_repos:shorted",
    "first_bad": "2026-11-25",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det5_long1",
+   "runs_ok": "det1_long5 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -584,7 +695,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -598,7 +709,7 @@
    "runs_bad": "det2_long_repos:shorted",
    "first_bad": "2026-11-25",
    "last_bad": "2026-11-25",
-   "runs_ok": "det5_long1",
+   "runs_ok": "det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -612,7 +723,7 @@
    "runs_bad": "det2_long_repos:dead_noisy",
    "first_bad": "2026-11-25",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det5_long1",
+   "runs_ok": "det1_long5 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -626,7 +737,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -635,13 +746,13 @@
    "channel": "248",
    "dream_conn": "4",
    "pin": "56",
-   "n_dets_bad": "3",
-   "dets_bad": "det1 det2 det5",
-   "runs_bad": "det1_long5:weak det5_initial1:silent det5_long1:dead_low_rate det2_long_repos:dead_noisy",
-   "first_bad": "2026-07-19",
+   "n_dets_bad": "2",
+   "dets_bad": "det2 det5",
+   "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_long_repos:dead_noisy",
+   "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "",
-   "last_ok_before": "",
+   "runs_ok": "det1_long5 det4_long3",
+   "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
   {
@@ -654,7 +765,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -668,7 +779,7 @@
    "runs_bad": "det2_long_repos:dead_noisy",
    "first_bad": "2026-11-25",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det5_long1",
+   "runs_ok": "det1_long5 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -682,7 +793,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_long_repos:dead_noisy",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -696,7 +807,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -710,23 +821,9 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_long_repos:dead_noisy",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5",
+   "runs_ok": "det1_long5 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
-  },
-  {
-   "feu": "6",
-   "channel": "261",
-   "dream_conn": "5",
-   "pin": "5",
-   "n_dets_bad": "1",
-   "dets_bad": "det4",
-   "runs_bad": "det4_long2:weak",
-   "first_bad": "2026-07-20",
-   "last_bad": "2026-07-20",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det5_long1",
-   "last_ok_before": "2026-07-19",
-   "verdict": "open"
   },
   {
    "feu": "6",
@@ -738,7 +835,7 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det4_long2 det5_long1",
+   "runs_ok": "det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -752,7 +849,7 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -766,7 +863,7 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -780,7 +877,7 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -794,7 +891,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -808,7 +905,7 @@
    "runs_bad": "det3_initial1:hot det1_initial1:hot det1_long5:hot det4_long2:dead_noisy",
    "first_bad": "2026-07-16",
    "last_bad": "2026-07-20",
-   "runs_ok": "det2_long_repos det5_long1",
+   "runs_ok": "det2_long_repos det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "bench"
   },
@@ -822,7 +919,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "open"
   },
@@ -836,22 +933,8 @@
    "runs_bad": "det5_long1:weak",
    "first_bad": "2026-09-09",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2",
+   "runs_ok": "det1_long5 det2_long_repos det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
-   "verdict": "open"
-  },
-  {
-   "feu": "6",
-   "channel": "376",
-   "dream_conn": "6",
-   "pin": "56",
-   "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_long1:weak",
-   "first_bad": "2026-09-09",
-   "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos",
-   "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
   {
@@ -864,7 +947,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -878,7 +961,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -892,7 +975,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -906,7 +989,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -920,7 +1003,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -934,7 +1017,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -948,7 +1031,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -962,7 +1045,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -976,7 +1059,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3 det6_long1",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -990,7 +1073,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det3_initial1",
+   "runs_ok": "det1_long5 det2_long1 det3_initial1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -1004,7 +1087,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1018,7 +1101,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -1032,7 +1115,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det4_long2",
+   "runs_ok": "det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1046,7 +1129,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1060,7 +1143,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -1074,7 +1157,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1088,7 +1171,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -1102,7 +1185,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1116,9 +1199,23 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
+  },
+  {
+   "feu": "6",
+   "channel": "421",
+   "dream_conn": "7",
+   "pin": "37",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:hot",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
   },
   {
    "feu": "6",
@@ -1130,7 +1227,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det4_long2",
+   "runs_ok": "det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1144,7 +1241,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "bench"
   },
@@ -1158,7 +1255,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1172,7 +1269,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1186,7 +1283,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1200,7 +1297,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det3_initial1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det3_initial1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1214,7 +1311,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1228,7 +1325,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:dead_low_rate det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det3_initial1 det4_long2",
+   "runs_ok": "det1_long5 det3_initial1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1242,7 +1339,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3 det6_long1",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1256,7 +1353,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:silent det2_initial2:dead_low_rate det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1270,7 +1367,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1284,7 +1381,7 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2",
+   "runs_ok": "det1_long5 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1298,37 +1395,37 @@
    "runs_bad": "det5_initial1:silent det5_long1:silent det2_initial2:silent det2_long_repos:dead_low_rate",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
   {
    "feu": "6",
-   "channel": "452",
+   "channel": "448",
    "dream_conn": "8",
-   "pin": "4",
-   "n_dets_bad": "2",
-   "dets_bad": "det1 det2",
-   "runs_bad": "det1_long5:weak det2_long_repos:weak",
-   "first_bad": "2026-07-19",
-   "last_bad": "2026-11-25",
-   "runs_ok": "det2_long1 det4_long2 det5_long1",
-   "last_ok_before": "2026-07-09",
-   "verdict": "bench"
+   "pin": "0",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:hot",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
   },
   {
    "feu": "6",
-   "channel": "456",
+   "channel": "469",
    "dream_conn": "8",
-   "pin": "8",
-   "n_dets_bad": "2",
-   "dets_bad": "det1 det2",
-   "runs_bad": "det1_long5:weak det2_long_repos:weak",
-   "first_bad": "2026-07-19",
-   "last_bad": "2026-11-25",
-   "runs_ok": "det2_long1 det4_long2 det5_long1",
-   "last_ok_before": "2026-07-09",
-   "verdict": "bench"
+   "pin": "21",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
   },
   {
    "feu": "6",
@@ -1340,7 +1437,7 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
@@ -1354,22 +1451,22 @@
    "runs_bad": "det2_long1:shorted",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det5_long1",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "open"
   },
   {
    "feu": "6",
-   "channel": "504",
+   "channel": "500",
    "dream_conn": "8",
-   "pin": "56",
+   "pin": "52",
    "n_dets_bad": "1",
-   "dets_bad": "det2",
-   "runs_bad": "det2_long1:weak",
-   "first_bad": "2026-07-09",
-   "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det5_long1",
-   "last_ok_before": "",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long_repos det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
    "verdict": "open"
   },
   {
@@ -1382,7 +1479,7 @@
    "runs_bad": "det2_long1:silent det1_long5:dead_noisy det4_long2:dead_low_rate",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-20",
-   "runs_ok": "det2_long_repos det5_long1",
+   "runs_ok": "det2_long_repos det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "bench"
   },
@@ -1396,36 +1493,8 @@
    "runs_bad": "det1_long5:hot",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "",
-   "verdict": "open"
-  },
-  {
-   "feu": "7",
-   "channel": "68",
-   "dream_conn": "2",
-   "pin": "4",
-   "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_long1:weak",
-   "first_bad": "2026-09-09",
-   "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2",
-   "last_ok_before": "2026-07-20",
-   "verdict": "open"
-  },
-  {
-   "feu": "7",
-   "channel": "72",
-   "dream_conn": "2",
-   "pin": "8",
-   "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_long1:weak",
-   "first_bad": "2026-09-09",
-   "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det3_initial1",
-   "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
   {
@@ -1438,7 +1507,7 @@
    "runs_bad": "det1_initial1:shorted det1_long5:shorted",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
    "verdict": "open"
   },
@@ -1452,22 +1521,8 @@
    "runs_bad": "det1_initial1:shorted det1_long5:shorted",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
-   "verdict": "open"
-  },
-  {
-   "feu": "7",
-   "channel": "120",
-   "dream_conn": "2",
-   "pin": "56",
-   "n_dets_bad": "1",
-   "dets_bad": "det4",
-   "runs_bad": "det4_long2:weak",
-   "first_bad": "2026-07-20",
-   "last_bad": "2026-07-20",
-   "runs_ok": "det1_long5 det2_long_repos det5_long1",
-   "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
   {
@@ -1480,36 +1535,106 @@
    "runs_bad": "det1_initial1:hot det1_long5:hot",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
    "verdict": "open"
   },
   {
    "feu": "7",
-   "channel": "196",
-   "dream_conn": "4",
-   "pin": "4",
+   "channel": "146",
+   "dream_conn": "3",
+   "pin": "18",
    "n_dets_bad": "1",
-   "dets_bad": "det2",
-   "runs_bad": "det2_long1:weak",
-   "first_bad": "2026-07-09",
-   "last_bad": "2026-07-09",
-   "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
-   "last_ok_before": "",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det5_long1",
+   "last_ok_before": "2026-11-25",
    "verdict": "open"
   },
   {
    "feu": "7",
-   "channel": "200",
-   "dream_conn": "4",
-   "pin": "8",
+   "channel": "157",
+   "dream_conn": "3",
+   "pin": "29",
    "n_dets_bad": "1",
-   "dets_bad": "det2",
-   "runs_bad": "det2_long1:weak",
-   "first_bad": "2026-07-09",
-   "last_bad": "2026-07-09",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det5_long1",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "159",
+   "dream_conn": "3",
+   "pin": "31",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det5_long1",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "166",
+   "dream_conn": "3",
+   "pin": "38",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
    "runs_ok": "det1_long5 det2_long_repos det4_long2 det5_long1",
-   "last_ok_before": "",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "167",
+   "dream_conn": "3",
+   "pin": "39",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det2_long1 det5_long1",
+   "last_ok_before": "2026-09-09",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "187",
+   "dream_conn": "3",
+   "pin": "59",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_noisy",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det5_long1",
+   "last_ok_before": "2026-11-25",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "219",
+   "dream_conn": "4",
+   "pin": "27",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:hot",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
   {
@@ -1517,27 +1642,13 @@
    "channel": "254",
    "dream_conn": "4",
    "pin": "62",
-   "n_dets_bad": "2",
-   "dets_bad": "det2 det5",
-   "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_long_repos:dead_noisy",
+   "n_dets_bad": "3",
+   "dets_bad": "det2 det5 det6",
+   "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_long_repos:dead_noisy det6_long1:dead_low_rate",
    "first_bad": "2026-09-08",
-   "last_bad": "2026-11-25",
+   "last_bad": "2026-12-16",
    "runs_ok": "det1_long5 det4_long2",
    "last_ok_before": "2026-07-20",
-   "verdict": "bench"
-  },
-  {
-   "feu": "7",
-   "channel": "261",
-   "dream_conn": "5",
-   "pin": "5",
-   "n_dets_bad": "2",
-   "dets_bad": "det1 det2",
-   "runs_bad": "det1_long5:weak det2_long_repos:weak",
-   "first_bad": "2026-07-19",
-   "last_bad": "2026-11-25",
-   "runs_ok": "det2_long1 det4_long2 det5_long1",
-   "last_ok_before": "2026-07-09",
    "verdict": "bench"
   },
   {
@@ -1550,7 +1661,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1564,7 +1675,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1578,7 +1689,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det5_long1",
+   "runs_ok": "det1_long5 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1592,7 +1703,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long3",
    "last_ok_before": "2026-07-19",
    "verdict": "open"
   },
@@ -1606,7 +1717,7 @@
    "runs_bad": "det5_initial1:dead_low_rate det5_long1:dead_low_rate det2_long_repos:dead_noisy",
    "first_bad": "2026-09-08",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "bench"
   },
@@ -1620,7 +1731,7 @@
    "runs_bad": "det5_initial1:shorted det5_long1:shorted",
    "first_bad": "2026-09-08",
    "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3",
    "last_ok_before": "2026-07-20",
    "verdict": "open"
   },
@@ -1634,7 +1745,7 @@
    "runs_bad": "det1_initial1:shorted det1_long5:shorted",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
    "verdict": "open"
   },
@@ -1648,50 +1759,22 @@
    "runs_bad": "det1_initial1:shorted det1_long5:shorted",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
    "verdict": "open"
   },
   {
    "feu": "7",
-   "channel": "324",
+   "channel": "331",
    "dream_conn": "6",
-   "pin": "4",
+   "pin": "11",
    "n_dets_bad": "1",
-   "dets_bad": "det4",
-   "runs_bad": "det4_long2:weak",
-   "first_bad": "2026-07-20",
-   "last_bad": "2026-07-20",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det5_long1",
-   "last_ok_before": "2026-07-19",
-   "verdict": "open"
-  },
-  {
-   "feu": "7",
-   "channel": "327",
-   "dream_conn": "6",
-   "pin": "7",
-   "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_long1:weak",
-   "first_bad": "2026-09-09",
-   "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2",
-   "last_ok_before": "2026-07-20",
-   "verdict": "open"
-  },
-  {
-   "feu": "7",
-   "channel": "328",
-   "dream_conn": "6",
-   "pin": "8",
-   "n_dets_bad": "1",
-   "dets_bad": "det4",
-   "runs_bad": "det4_long2:weak",
-   "first_bad": "2026-07-20",
-   "last_bad": "2026-07-20",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det5_long1",
-   "last_ok_before": "2026-07-19",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
    "verdict": "open"
   },
   {
@@ -1704,7 +1787,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1718,7 +1801,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1732,7 +1815,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1746,7 +1829,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1760,7 +1843,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1774,7 +1857,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1788,7 +1871,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1802,7 +1885,7 @@
    "runs_bad": "det2_initial2:shorted det2_long_repos:shorted",
    "first_bad": "2026-11-24",
    "last_bad": "2026-11-25",
-   "runs_ok": "det1_long5 det2_long1 det4_long2 det5_long1",
+   "runs_ok": "det1_long5 det2_long1 det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-09-09",
    "verdict": "open"
   },
@@ -1816,22 +1899,36 @@
    "runs_bad": "det1_initial1:hot det1_long5:hot det4_long2:hot",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-20",
-   "runs_ok": "det2_long_repos det5_long1",
+   "runs_ok": "det2_long_repos det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "bench"
   },
   {
    "feu": "7",
-   "channel": "389",
+   "channel": "428",
    "dream_conn": "7",
-   "pin": "5",
+   "pin": "44",
    "n_dets_bad": "1",
-   "dets_bad": "det5",
-   "runs_bad": "det5_long1:weak",
-   "first_bad": "2026-09-09",
-   "last_bad": "2026-09-09",
-   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2",
-   "last_ok_before": "2026-07-20",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "434",
+   "dream_conn": "7",
+   "pin": "50",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
    "verdict": "open"
   },
   {
@@ -1844,7 +1941,7 @@
    "runs_bad": "det1_initial1:hot det1_long5:hot",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
    "verdict": "open"
   },
@@ -1858,8 +1955,36 @@
    "runs_bad": "det1_initial1:hot det1_long5:hot",
    "first_bad": "2026-07-19",
    "last_bad": "2026-07-19",
-   "runs_ok": "det2_long1 det2_long_repos det4_long2 det5_long1",
+   "runs_ok": "det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
    "last_ok_before": "2026-07-09",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "489",
+   "dream_conn": "8",
+   "pin": "41",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
+   "verdict": "open"
+  },
+  {
+   "feu": "7",
+   "channel": "502",
+   "dream_conn": "8",
+   "pin": "54",
+   "n_dets_bad": "1",
+   "dets_bad": "det6",
+   "runs_bad": "det6_long1:dead_low_rate",
+   "first_bad": "2026-12-16",
+   "last_bad": "2026-12-16",
+   "runs_ok": "det1_long5 det2_long1 det2_long_repos det4_long2 det4_long3 det5_long1",
+   "last_ok_before": "2026-12-08",
    "verdict": "open"
   },
   {
@@ -1872,7 +1997,7 @@
    "runs_bad": "det2_long1:dead_noisy det1_initial1:hot det1_long5:hot det4_long2:dead_noisy",
    "first_bad": "2026-07-09",
    "last_bad": "2026-07-20",
-   "runs_ok": "det5_long1",
+   "runs_ok": "det4_long3 det5_long1",
    "last_ok_before": "",
    "verdict": "bench"
   }
@@ -2205,7 +2330,7 @@
    "resp": "0.985",
    "declared_resp": "0.005",
    "attribution": "bench",
-   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2"
+   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2 det4_long3 det6_long1"
   },
   {
    "key": "det2_long_repos",
@@ -2218,7 +2343,7 @@
    "resp": "0.9648760330578512",
    "declared_resp": "0.0006887052341597",
    "attribution": "bench",
-   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2"
+   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2 det4_long3 det6_long1"
   },
   {
    "key": "det5_initial1",
@@ -2228,10 +2353,10 @@
    "dream_conn": "8",
    "wired": "c8_top",
    "verdict": "order_linear",
-   "resp": "0.9433333333333334",
+   "resp": "0.9464882943143812",
    "declared_resp": "0.0",
    "attribution": "bench",
-   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2"
+   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2 det4_long3 det6_long1"
   },
   {
    "key": "det5_long1",
@@ -2241,10 +2366,10 @@
    "dream_conn": "8",
    "wired": "c8_top",
    "verdict": "order_linear",
-   "resp": "0.9623711340206186",
+   "resp": "0.9653567735263702",
    "declared_resp": "0.0",
    "attribution": "bench",
-   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2"
+   "runs_declared_order_ok": "det1_initial1 det1_long5 det2_long1 det4_long2 det4_long3 det6_long1"
   }
  ],
  "dead_halves": [
@@ -2265,6 +2390,15 @@
    "wired_half": "top",
    "feu_dc": "(6, 2)",
    "resp": "0.0"
+  },
+  {
+   "key": "det6_long1",
+   "det": "det6",
+   "date": "2026-12-16",
+   "wired_N": "1",
+   "wired_half": "bot",
+   "feu_dc": "(6, 1)",
+   "resp": "0.00418410041841"
   }
  ]
 }

@@ -1,0 +1,110 @@
+{
+ "key": "det6_driftscan1",
+ "det_tag": "det6",
+ "det_name": "P2_6",
+ "run": "p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26",
+ "sub_run": "drift_scan",
+ "profile": "std-v1",
+ "mask": "v3b_final",
+ "registered": "2026-12-17 11:47",
+ "config": {
+  "plane_z": 716.0
+ },
+ "defects": {
+  "dead_connectors": [],
+  "dead_channels": [
+   [
+    6,
+    65
+   ],
+   [
+    6,
+    83
+   ],
+   [
+    6,
+    85
+   ],
+   [
+    6,
+    86
+   ],
+   [
+    6,
+    135
+   ],
+   [
+    6,
+    166
+   ],
+   [
+    6,
+    469
+   ],
+   [
+    6,
+    500
+   ],
+   [
+    7,
+    146
+   ],
+   [
+    7,
+    157
+   ],
+   [
+    7,
+    159
+   ],
+   [
+    7,
+    166
+   ],
+   [
+    7,
+    167
+   ],
+   [
+    7,
+    187
+   ],
+   [
+    7,
+    254
+   ],
+   [
+    7,
+    331
+   ],
+   [
+    7,
+    428
+   ],
+   [
+    7,
+    434
+   ],
+   [
+    7,
+    489
+   ],
+   [
+    7,
+    502
+   ]
+  ],
+  "shorted_channels": [],
+  "strategy_overrides": {},
+  "noisy_pads": [
+   410,
+   511,
+   996
+  ],
+  "accepted": "2026-12-17 11:47",
+  "from": "std_census 2026-12-17 11:47",
+  "weak_pads_kept": [],
+  "note": "copied from det6_long1 (3.6 h census), provisional"
+ },
+ "scan": "drift"
+}

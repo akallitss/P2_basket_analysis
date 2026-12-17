@@ -60,6 +60,55 @@
    "added": "2026-12-17 10:34 ak271430"
   },
   {
+   "id": "qa:det6_align1",
+   "date": "2026-12-16",
+   "type": "qa",
+   "title": "Standard QA det6_align1: 88.2% live area at 410/710 V [attention]",
+   "runs": [
+    "det6_align1"
+   ],
+   "numbers": {
+    "eff": 0.882,
+    "eff_any": 0.896,
+    "mesh_V": 410,
+    "drift_V": 710
+   },
+   "details": "live-area efficiency: 0.882 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.896 worse than every reference chamber (worst 0.938, median 0.971)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det6_align1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det6_align1 (2026-12-17 11:50)",
+   "added": "2026-12-17 11:53"
+  },
+  {
+   "id": "qa:det6_long1",
+   "date": "2026-12-16",
+   "type": "qa",
+   "title": "Standard QA det6_long1: 84.9% live area at 410/710 V [attention]",
+   "runs": [
+    "det6_long1"
+   ],
+   "numbers": {
+    "eff": 0.849,
+    "eff_any": 0.862,
+    "eff_corr": 0.8479,
+    "mesh_V": 410,
+    "drift_V": 710
+   },
+   "details": "live-area efficiency: 0.849 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.862 worse than every reference chamber (worst 0.938, median 0.971); sparks per hour: 84.7 worse than every reference chamber (worst 35.2, median 3.4)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det6_long1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det6_long1 (2026-12-17 11:53)",
+   "added": "2026-12-17 11:53"
+  },
+  {
    "date": "2026-12-16",
    "type": "status_change",
    "title": "On the DREAM cosmic bench, series at 410/710 V started",
@@ -70,6 +119,17 @@
    ],
    "source": "user 16 Dec 2026; run_config.py on rays (DAQ repo d05febe)",
    "added": "2026-12-16 17:18 ak271430"
+  },
+  {
+   "date": "2026-12-17",
+   "type": "analysis",
+   "title": "First results (provisional, 3.6 h of the 24 h run): 85 % at 410/710 V, unstable at low drift voltage",
+   "details": "Placement good (z 716, no tilt), cabling as declared. Efficiency by pillar zone (long run): z1 0.75, z2 0.86, z4 (mesh detached) 0.77, z5 0.93. Mesh scan 340-400 V: 0.47 to 0.85. Drift scan: 5-7 % up to 485 V, about 0.87 from 685 V; at 510 V (16 Dec 22:33-23:03) the efficiency switched between about 0.3 and 0.8 within minutes at fixed voltages, together with the mesh current. About 85 sparks per hour at 410 V, none at 370 V and below. 20 pads excluded (provisional census). QA to be repeated on the full run.",
+   "runs": [
+    "p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26"
+   ],
+   "source": "std QA + cosmic_bench_analysis/65_zone_scans.py, 17 Dec 2026",
+   "added": "2026-12-17 11:54 ak271430"
   }
  ]
 }
