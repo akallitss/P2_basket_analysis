@@ -13,7 +13,7 @@
   "notes": "First chamber with the production mask V3B_final. Zone 1 = CERN reference layout (0.5 mm on 2 mm square), zones 2-5 hexagonal, sparsest support in the centre. Only zone 1 is vented during lamination (continuous zone walls)."
  },
  "geometry": {
-  "pillar_lattice": "drawn: V3B_final per zone (0.50 mm drawn, 0.55 mm with lamination growth); not yet measured on data",
+  "pillar_lattice": "V3B_final per zone (0.50 mm drawn, 0.55 mm with lamination growth); seen in the cosmic tracks at the drawn positions, shift 0 (stage 66, 17 Dec 2026; zone 1 not resolved, zone 3 not read)",
   "drift_gap": "4.0 mm design; drift frame taken from det5, where the bench drift scan gave 6.4 mm (6.0-6.75); not yet measured on det6",
   "amplification_gap": "150 um design"
  },
@@ -24,7 +24,8 @@
   "source": "user, 16 Dec 2026"
  },
  "known_issues": [
-  "mesh detached in the two central zones: zone 3 (connectors 5-6, hex 5.93 mm) and zone 4 (connectors 7-8, hex 4.91 mm); the rest looks good (user, 15 Dec)"
+  "mesh detached in the two central zones: zone 3 (connectors 5-6, hex 5.93 mm) and zone 4 (connectors 7-8, hex 4.91 mm); the rest looks good (user, 15 Dec)",
+  "smaller lifted-mesh patches also in zones 2 and 5 (faint rings in the integration video; efficiency 29-62 % there, stage 68, 17 Dec)"
  ],
  "events": [
   {
@@ -130,6 +131,17 @@
    ],
    "source": "std QA + cosmic_bench_analysis/65_zone_scans.py, 17 Dec 2026",
    "added": "2026-12-17 11:54 ak271430"
+  },
+  {
+   "date": "2026-12-17",
+   "type": "analysis",
+   "title": "Pillar zones: loss follows the pillar area; lifted-mesh patches are the main loss (provisional, 10 h of the 24 h run)",
+   "details": "Loss from the small pillars, measured inside each pad (pillar strength k = 1.12 +- 0.10 for zones 2, 4, 5 at 0.5 mm spot size; k moves 0.87-1.37 for 0.4-0.6 mm): z2 (hex 3.47) 2.2 +- 0.3 points, z4 (hex 4.91) 0.9 +- 0.2, z5 (hex 4.11) 1.6 +- 0.2; z1 (square 2.00) 9.1 +- 1.8 but not reliable (depends on the spot size). Same loss in z2, z4, z5 disfavoured: chi2 12.2 for 2. Lifted-mesh patches seen in the integration video (filmed before the drift was mounted) coincide with low signal and low efficiency: z4 outer 27 %, three rings in z5 29-52 %, two rings in z2 51-62 %; zone 3 not read out. Efficiency without patches and low-signal places: z2 91.0, z4 86.1, z5 94.0 %. Good scan points at 410 V included; dead-pad list provisional.",
+   "runs": [
+    "p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26"
+   ],
+   "source": "cosmic_bench_analysis/67_pillar_strength.py, 68_mesh_detachment_video.py, 17 Dec 2026; video and filming date from the user",
+   "added": "2026-12-17 19:18 ak271430"
   }
  ]
 }
