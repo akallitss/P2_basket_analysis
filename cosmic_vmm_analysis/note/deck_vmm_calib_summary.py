@@ -1019,5 +1019,6 @@ for i in list(sldIdLst):
     sldIdLst.remove(i)
 for i in order + [bd] + bk:
     sldIdLst.append(i)
+prs.core_properties.title = 'The VMM Cosmic Stand: Calibration and Efficiency Limits'
 prs.save(OUT)
 print('saved', OUT, len(prs.slides), 'slides')
