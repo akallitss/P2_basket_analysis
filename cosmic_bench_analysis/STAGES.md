@@ -89,6 +89,7 @@ response away from the pillar either; FEU 6 ch 248, bad on det5 and det2 between
 | 65 | efficiency per pillar-mask zone vs mesh and drift voltage + 2-min timeline of one scan point (V3B_final chambers, det6; 17 Dec) | `<long run>/65_zone_scans/` |
 | 66 | dead area per zone from the Gerbers (V3B_final, Saclay V1 drawn / measured 3.0 mm, CERN), sliding map with zones, pillar search at the drawn positions, loss per pillar, same-connector controls (det6; 17 Dec) | `<long run>/66_zone_pillars/` |
 | 67 | pillar strength k = within-pad slope of the misses on the drawn pillar coverage (pad background free, so gain patches / detachment drop out); det6 zones, det2, det5; closure in 67b (17 Dec) | `<det6 long run>/67_pillar_strength/` |
+| 68 | lifted-mesh patches marked on the det6 integration video (registered to the pad frame) against efficiency and signal; loss per pad against pillar area (17 Dec) | `<det6 long run>/68_mesh_detachment_video/` |
 | `hv_live_monitor.py`, `hv_trainer.py` | DAQ-side HV tools | not analysis |
 | `m3_comparison.py`, `m3_signal_diagnostic.py`, `run_m3_pipeline.sh` | one-off M3 zero-suppression test of 17 Jun | OLD |
 
