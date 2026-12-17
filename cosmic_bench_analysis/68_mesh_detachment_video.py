@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """68_mesh_detachment_video.py -- mesh detachment seen by eye (integration video) against the muon losses of det6, and the per-pad
 loss against the pillar area.
+Video filmed BEFORE the drift was mounted (user, 17 Dec 2026).
 Marks: polygons in the pad frame drawn on the rectified video frames (video_det6/register_video.py: homography on the 4 walls and the
 5 big pillars) BEFORE looking at the muon maps. 'dimples' = rows of mesh dimples around a lifted patch, 'ring' = faint reflection ring.
 1 efficiency and signal inside the marks against the rest of the SAME zone; p-value = same polygon moved / turned at random in the zone.
