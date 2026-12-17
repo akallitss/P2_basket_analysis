@@ -86,6 +86,20 @@ def gain_fit(df):
     return a, (np.log(2) / a if a > 0 else np.nan), span
 
 
+# free text for this run, shown in the observations box (--note=...)
+NOTE = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--note=')), '')
+
+
+def plateau_text(dp):
+    """Plateau statement from the points themselves (replaces the det1 numbers hard-coded until 17 Dec 2026)."""
+    top = dp.sort_values('hv').iloc[-3:]
+    x, y = top['hv'].to_numpy(float), top['eff_reco'].to_numpy(float)
+    slope = np.polyfit(x, y, 1)[0] * 1000 if len(top) > 1 else np.nan      # points per 10 V
+    state = 'still rising' if slope > 0.5 else 'flat'
+    return (f'Top of the scan: {state}, {slope:+.1f} points per 10 V over the last {len(top)} voltages '
+            f'({x[0]:.0f}–{x[-1]:.0f} V).')
+
+
 def build(cfg, df, csv, out):
     dp = df
     ipk = dp['eff_reco'].idxmax()
@@ -96,7 +110,9 @@ def build(cfg, df, csv, out):
     gap = drift_gap(dp)
     gap_lbl = f'drift = mesh + {gap} V' if gap is not None else 'drift stepped in tandem'
     # detect gaps in the nominal 5 V grid (e.g. the empty 365 V m3 file)
-    grid = set(range(lo, hi + 1, 5))
+    hvs = sorted(int(v) for v in dp['hv'])
+    step = min((b - a for a, b in zip(hvs, hvs[1:]) if b > a), default=5)
+    grid = set(range(lo, hi + 1, step))
     missing = sorted(grid - set(int(v) for v in dp['hv']))
 
     with PdfPages(out) as pdf:
@@ -104,12 +120,12 @@ def build(cfg, df, csv, out):
         gs = GridSpec(2, 1, figure=fig, height_ratios=[1, 1],
                       hspace=0.42, left=0.11, right=0.90, top=0.73, bottom=0.36)
 
-        fig.text(0.06, 0.965, 'P2 BASKET — Detector 1', fontsize=27, fontweight='bold',
+        fig.text(0.06, 0.965, f'P2 BASKET — {cfg.DET_TAG} ({cfg.DET_NAME})', fontsize=27, fontweight='bold',
                  color=INK, va='top')
         fig.text(0.06, 0.923, 'Mesh-HV scan — efficiency & resolution', fontsize=14,
                  color='#555555', va='top')
         conn_lbl = ('connectors ' + ' & '.join(str(c) for c in cfg.DEAD_CONNECTORS)
-                    + ' dropped') if cfg.DEAD_CONNECTORS else 'all connectors live'
+                    + ' dropped') if cfg.DEAD_CONNECTORS else 'connectors as cabled (see run_config)'
         fig.text(0.06, 0.898,
                  f'{cfg.RUN}     {gap_lbl}     {conn_lbl}',
                  fontsize=9.5, color='#333333', va='top', family='monospace')
@@ -151,27 +167,27 @@ def build(cfg, df, csv, out):
         # observations box ------------------------------------------------- #
         e_lo = dp['eff_reco'].iloc[0]; e_hi = dp['eff_reco'].iloc[-1]
         a_lo = dp['eff_anyhit'].iloc[0]; a_hi = dp['eff_anyhit'].iloc[-1]
-        miss = (f'  ⚠ {", ".join(f"{m} V" for m in missing)} dropped '
-                '(m3 tracking file transferred empty — re-fetch pending).'
+        miss = (f'  ⚠ {", ".join(f"{m} V" for m in missing)} missing from the scan '
+                '(not taken, or no hits / M3 files).'
                 if missing else '')
         sig_lo = dp['sigma_x_mm'].dropna()
         sig_txt = (f'{sig_lo.min():.1f}–{sig_lo.max():.1f} mm'
                    if len(sig_lo) else '—')
         obs = (
             'OBSERVATIONS\n'
-            f'• Mesh scanned {lo}→{hi} V in 5 V steps ({gap_lbl}), one sub_run per point. '
+            f'• Mesh scanned {lo}→{hi} V in {step} V steps ({gap_lbl}), one sub_run per point. '
             + (conn_lbl.capitalize() + ' from the active area.\n' if cfg.DEAD_CONNECTORS
-               else 'All connectors are live.\n')
+               else 'Pads that are not cabled are outside the active area.\n')
+            + (f'• NOTE: {NOTE}\n' if NOTE else '')
             + '• A single pad→M3 rigid transform is fit on the POOLED matched events across all HV '
             'and the transformed pad footprint is frozen, so every HV point shares an identical '
             'efficiency denominator region.\n'
             f'• Per-sub_run HV spark veto is applied (mesh ch {cfg.SPARK_CHANNEL}); '
             'auto-flagged hot pads are dropped.\n'
-            f'• Clean turn-on: reco ≤{cfg.MATCH_R:g} mm {e_lo:.2f}→{e_hi:.2f}, any-pad '
+            f'• Turn-on: reco ≤{cfg.MATCH_R:g} mm {e_lo:.2f}→{e_hi:.2f}, any-pad '
             f'{a_lo:.2f}→{a_hi:.2f} over {lo}→{hi} V. Core residual σ {sig_txt} (pad-pitch limited).'
             + miss + '\n'
-            f'• Plateau reached by ~415 V (98% of the fitted asymptote at ≈419 V); below ~405 V the '
-            'efficiency drops onto the turn-on slope. See page 2 for the gain (amplitude) curve.'
+            f'• {plateau_text(dp)} See page 2 for the gain (amplitude) curve.'
         )
         fig.text(0.06, 0.30, obs, fontsize=9.2, color='#1a1a1a', va='top', ha='left',
                  wrap=True, linespacing=1.5,
@@ -201,7 +217,7 @@ def _amplitude_page(pdf, cfg, dp, csv, gap_lbl, lo, hi):
     gs = GridSpec(2, 1, figure=fig, height_ratios=[1, 1],
                   hspace=0.48, left=0.11, right=0.90, top=0.70, bottom=0.36)
 
-    fig.text(0.06, 0.965, 'P2 BASKET — Detector 1', fontsize=27,
+    fig.text(0.06, 0.965, f'P2 BASKET — {cfg.DET_TAG} ({cfg.DET_NAME})', fontsize=27,
              fontweight='bold', color=INK, va='top')
     fig.text(0.06, 0.923, 'Mesh-HV scan — gas gain (mean pad amplitude)',
              fontsize=14, color='#555555', va='top')

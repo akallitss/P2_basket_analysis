@@ -36,6 +36,9 @@ from matplotlib.gridspec import GridSpec
 
 import p2_qa_config as qa
 
+# free text for this run, shown in the observations box (--note=...)
+NOTE = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--note=')), '')
+
 INK = '#1f3a5f'
 C_RECO = '#1f77b4'
 C_ANY = '#d62728'
@@ -89,7 +92,7 @@ def _header(fig, subtitle, cfg, mesh_v):
              fontweight='bold', color=INK, va='top')
     fig.text(0.06, 0.923, subtitle, fontsize=14, color='#555555', va='top')
     conn = ('connectors ' + ' & '.join(str(c) for c in cfg.DEAD_CONNECTORS)
-            + ' dropped') if cfg.DEAD_CONNECTORS else 'all connectors live'
+            + ' dropped') if cfg.DEAD_CONNECTORS else 'connectors as cabled'
     mesh_lbl = f'mesh {mesh_v:.0f} V fixed' if mesh_v is not None else 'mesh fixed'
     fig.text(0.06, 0.898, f'{cfg.RUN}     {mesh_lbl}     {conn}',
              fontsize=9.5, color='#333333', va='top', family='monospace')
@@ -211,6 +214,7 @@ def _page_eff_timing(pdf, cfg, df, csv, mesh_v):
         '• σ$_t$ rises on BOTH sides of the optimum: low field is limited by '
         'diffusion and poor charge collection, high field by the slower drift '
         'velocity. See page 2 for charge collection and the drift velocity.'
+        + (f'\n• NOTE: {NOTE}' if NOTE else '')
     )
     _obs_box(fig, obs)
     _footer(fig, csv)
