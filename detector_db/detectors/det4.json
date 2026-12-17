@@ -4,7 +4,7 @@
  "aliases": {
   "sps": "P2_IN (24-26 Jul)",
   "dream_bench": "P2_4",
-  "vmm_stand": "P2_IN (from Dec 2026)"
+  "vmm_stand": "P2_IN (from 15 Dec 2026)"
  },
  "bulk": {
   "site": "Saclay",
@@ -199,14 +199,13 @@
    "added": "2026-12-15 11:15 ak271430"
   },
   {
-   "date": "2026-12-17",
+   "date": "2026-12-15",
    "type": "status_change",
-   "title": "Moved from the DREAM bench to the VMM stand, P2_IN (in det3's place)",
-   "date_approx": true,
-   "details": "Connected to the same electronics det3 had at P2_IN. Day of the move not given; recorded 17 Dec.",
+   "title": "Moved from the DREAM bench to the VMM stand, P2_IN (swapped with det3)",
+   "details": "In gas, HV off. Connected to the same electronics det3 had at P2_IN.",
    "location": "VMM cosmic stand, P2_IN",
    "source": "user, 17 Dec 2026",
-   "added": "2026-12-17 10:22 ak271430"
+   "added": "2026-12-17 10:35 ak271430"
   }
  ]
 }

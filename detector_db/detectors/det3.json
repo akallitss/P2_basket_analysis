@@ -3,7 +3,7 @@
  "name": "P2_3",
  "aliases": {
   "sps": "P2_OUT",
-  "vmm_stand": "P2_IN (until Dec 2026)",
+  "vmm_stand": "P2_IN (until 15 Dec 2026)",
   "dream_bench": "P2_3"
  },
  "bulk": {
@@ -196,14 +196,13 @@
    "added": "2026-12-07 16:59 ak271430"
   },
   {
-   "date": "2026-12-17",
+   "date": "2026-12-15",
    "type": "status_change",
    "title": "Moved from the VMM stand (P2_IN) to the DREAM cosmic bench, gas flow only",
-   "date_approx": true,
-   "details": "Bottom shelf. In gas flow, not connected to electronics yet. det4 took its place at P2_IN. Day of the move not given; recorded 17 Dec.",
+   "details": "Bottom shelf. In gas flow, not connected to electronics yet. Swapped with det4, which took its place at P2_IN.",
    "location": "DREAM cosmic bench, bottom shelf",
    "source": "user, 17 Dec 2026",
-   "added": "2026-12-17 10:34 ak271430"
+   "added": "2026-12-17 10:35 ak271430"
   }
  ]
 }
