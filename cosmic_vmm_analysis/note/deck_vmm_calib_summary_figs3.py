@@ -53,15 +53,15 @@ ax.plot(xx, ic + sl * xx, color=LGREY, lw=3, zorder=1)
 for gg, c in ((3.0, TEAL), (4.5, NAVY), (6.0, AMBER), (9.0, GREY)):
     q = g[(g.gain == gg) & (g.lab != 'g4.5 REF')]
     ax.plot(q['T'], q.e, 'o', color=c, ms=9, label=f'gain {gg:g} mV/fC')
-ax.plot(ref['T'], ref.e, '*', color=RED, ms=20, label='REF', zorder=5)
+ax.plot(ref['T'], ref.e, '*', color=RED, ms=20, label='our setting', zorder=5)
 ax.plot(0, ped, 's', color=DARK, ms=11, zorder=5, clip_on=False)
-ax.annotate(f'pedestal from the test pulser: {ped:.0f} ADC\n(a separate measurement, not in the line)', xy=(1, ped),
+ax.annotate(f'zero signal, from the test pulser: {ped:.0f} ADC\n(a separate measurement, not in the line)', xy=(1, ped),
             xytext=(22, 46), fontsize=13, color=DARK, va='center', arrowprops=dict(arrowstyle='->', color=DARK))
 ax.text(50, 88, f'+1 mV set = +{sl:.1f} ADC seen', color=GREY, fontsize=15, fontweight='bold')
 ax.set_xlim(0, 85)
 ax.set_ylim(30, 145)
 ax.set_xlabel('what we SET: threshold above the baseline [mV, monitor]')
-ax.set_ylabel('what we SEE: smallest recorded\npulse height [ADC]', fontsize=14)
+ax.set_ylabel('what we SEE: position of\nthe wall [ADC]', fontsize=14)
 ax.legend(fontsize=13, frameon=False, loc='upper left')
 save(fig, 'rulers.png')
 
@@ -131,18 +131,16 @@ def low_frame(k):
     ax.set_xlabel('threshold above the baseline [mV]')
     ax.set_ylabel('noise hits per second')
     t2 = ax.secondary_xaxis('top', functions=(lambda v: v / s0, lambda v: v * s0))
-    t2.set_xlabel(f'the same distance in sigma (1 sigma = {s0:.1f} mV)', color=GREY, labelpad=8)
+    t2.set_xlabel(f'the same distance counted in sigmas (1 sigma = {s0:.1f} mV)', color=GREY, labelpad=8)
     if k >= 2:
         ax.axhline(50, color=RED, lw=1.6, ls='--')
         ax.text(5.2, 21, 'limit: 50 noise hits/s', color=RED, fontsize=14)
         ax.axvline(dref, color=RED, lw=2.4)
-        ax.text(dref - 0.25, 2.0e4, f'REF: {dref} mV\n= {dref / s0:.1f} sigma', color=RED, ha='right', fontsize=15,
+        ax.text(dref - 0.25, 2.0e4, f'our threshold: {dref} mV\n= {dref / s0:.1f} x sigma', color=RED, ha='right', fontsize=15,
                 fontweight='bold')
-        r3 = rate(d50 - s0, s0)
-        ax.annotate('', xy=(d50 - s0, r3), xytext=(d50, 50), arrowprops=dict(arrowstyle='->', color=AMBER, lw=2.5))
-        ax.text(d50 - s0 - 0.6, r3 * 0.42, f'1 sigma lower:\n{r3 / 50:.0f}x more noise', color=AMBER, ha='right',
-                fontsize=14, fontweight='bold', va='top')
-        NUM['one_sigma_factor'] = r3 / 50
+        NUM['one_sigma_factor'] = rate(d50 - s0, s0) / 50
+        ax.annotate('', xy=(d50, 50), xytext=(dref, 50), arrowprops=dict(arrowstyle='<->', color=AMBER, lw=3, shrinkA=0, shrinkB=0), zorder=6)
+        ax.text((d50 + dref) / 2 + 0.15, 75, f'{dref - d50:.0f} mV margin', color=AMBER, ha='center', va='bottom', fontsize=14, fontweight='bold')
     save(fig, f'low_{k}.png')
 
 
@@ -182,16 +180,26 @@ info = EQ['info']['8']
 lift, stp = info['sdt_change'] * info['mv_per_sdt'], info['mv_per_trim']
 CC = [41, 3, 2]
 ttl = {1: 'Measured: one chip threshold, three distances',
-       2: f'Raise the chip threshold: +{info["sdt_change"]} counts = +{lift:.1f} mV for everybody',
-       3: f'Trim each channel down, {stp:.2f} mV per step'}
+       2: f'Raise the chip threshold: +{info["sdt_change"]} sdt counts x {info["mv_per_sdt"]:.2f} mV = +{lift:.1f} mV for everybody',
+       3: f'Lift: {info["sdt_change"]} sdt counts x {info["mv_per_sdt"]:.2f} = {lift:.1f} mV.  Then trim down: {stp:.2f} mV per trim step'}
 NUM.update(eq_lift=lift, eq_step=stp, eq_three=[])
 
 
 def three(k):
+    """Three levels per channel, side by side: 1 start (measured), 2 chip lifted (computed), 3 trimmed (computed)."""
     fig, ax = plt.subplots(figsize=(10, 5.5))
     fig.subplots_adjust(left=0.1, right=0.97, top=0.91, bottom=0.15)
     ax.axhline(0, color=NAVY, lw=3)
-    ax.text(-0.46, -2.6, 'own baseline of each channel = 0', color=NAVY, fontsize=12)
+    ax.text(-0.46, -3.4, 'own baseline of each channel = 0', color=NAVY, fontsize=12)
+    W, X = 0.12, (-0.27, 0.0, 0.27)
+
+    def level(i, j, v, col):
+        ax.hlines(v, i + X[j] - W, i + X[j] + W, color=col, lw=5, zorder=5)
+        ax.text(i + X[j], v + (1.4 if j == 1 else -1.6), f'{v:.0f} mV', ha='center', va='bottom' if j == 1 else 'top',
+                color=col, fontsize=14, fontweight='bold')
+
+    if k == 3:
+        ax.axhspan(19, 20.6, color=RED, alpha=0.12, lw=0)
     for i, ch in enumerate(CC):
         s = str(ch)
         d = B['threshold']['8'][s] - B['baseline']['8'][s]
@@ -202,28 +210,26 @@ def three(k):
             NUM['eq_three'].append([ch, d, tr, round(d2, 1), round(d3, 1),
                                     E1['threshold']['8'][s] - E1['baseline']['8'][s],
                                     E2['threshold']['8'][s] - E2['baseline']['8'][s], E2['trims']['8'][s]])
-        ax.hlines(d, i - 0.22, i + 0.22, color=RED if k == 1 else LGREY, lw=5)
-        ax.text(i + 0.25, d, f'{d} mV', va='center', color=RED if k == 1 else GREY, fontsize=14,
-                fontweight='bold' if k == 1 else 'normal')
+        level(i, 0, d, GREY)
         if k >= 2:
-            ax.hlines(d2, i - 0.22, i + 0.22, color=RED if k == 2 else LGREY, lw=5)
-            ax.text(i + 0.25, d2, f'{d2:.0f} mV', va='center', color=RED if k == 2 else GREY, fontsize=14,
-                    fontweight='bold' if k == 2 else 'normal')
-            if k == 2:
-                ax.annotate('', xy=(i, d2 - 0.6), xytext=(i, d + 0.6), arrowprops=dict(arrowstyle='->', color=AMBER, lw=2.5))
+            level(i, 1, d2, AMBER)
+            ax.annotate('', xy=(i + X[1] - 0.07, d2 - 0.6), xytext=(i + X[0], d + 0.6),
+                        arrowprops=dict(arrowstyle='->', color=AMBER, lw=2.2))
+            ax.text(i + X[0] - 0.02, (d + d2) / 2 + 2, f'+{lift:.0f}', color=AMBER, ha='right', fontsize=14, fontweight='bold')
         if k == 3:
-            ax.annotate('', xy=(i - 0.1, d3 + 0.6), xytext=(i - 0.1, d2 - 0.6),
-                        arrowprops=dict(arrowstyle='->', color=TEAL, lw=2.5))
-            ax.text(i - 0.14, (d2 + d3) / 2 - (2.4 if i == 0 else -3), f'trim {tr}\n-{tr * stp:.0f} mV', color=TEAL, ha='right', fontsize=14,
-                    fontweight='bold')
-            ax.hlines(d3, i - 0.22, i + 0.22, color=RED, lw=5, zorder=5)
-    if k == 3:
-        ax.axhspan(19, 20.6, color=RED, alpha=0.12, lw=0)
-        ax.text(2.47, 16.2, 'all at ~20 mV', color=RED, ha='right', fontsize=14, fontweight='bold')
+            level(i, 2, d3, RED)
+            ax.annotate('', xy=(i + X[2], d3 + 0.6), xytext=(i + X[1] + 0.07, d2 - 0.6),
+                        arrowprops=dict(arrowstyle='->', color=TEAL, lw=2.2))
+            ax.text(i + X[2] - 0.06, (d2 + d3) / 2 + 2, f'trim {tr}\n\u2212{tr * stp:.0f} mV', color=TEAL, ha='left',
+                    va='center', fontsize=13, fontweight='bold')
+    for j, (x, txt, col) in enumerate(((-0.46, '1. start (measured)', GREY), (0.5, f'2. chip lifted +{lift:.0f} mV', AMBER),
+                                       (1.6, '3. trimmed to ~20 mV', RED))):
+        if j < k:
+            ax.text(x, 64.5, txt, color=col, fontsize=15, fontweight='bold', va='center')
     ax.set_xticks(range(3))
     ax.set_xticklabels([f'ch {CC[0]}\n(lowest of the chip)', f'ch {CC[1]}\n(typical)', f'ch {CC[2]}\n(highest of the chip)'])
-    ax.set_xlim(-0.5, 2.5)
-    ax.set_ylim(-5, 60)
+    ax.set_xlim(-0.5, 2.6)
+    ax.set_ylim(-5, 69)
     ax.grid(axis='x', visible=False)
     ax.set_ylabel('threshold above own baseline [mV]')
     ax.set_title(ttl[k], fontsize=15, loc='left', color=DARK)
@@ -232,6 +238,48 @@ def three(k):
 
 for k in (1, 2, 3):
     three(k)
+
+
+def why(k):
+    """Why the whole chip is lifted first: a trim only goes down, so the lowest channel needs the chip threshold."""
+    d = [B['threshold']['8'][str(c)] - B['baseline']['8'][str(c)] for c in CC]
+    up = 20 - d[0]
+    fig, axs = plt.subplots(1, 2, figsize=(12.4, 5.0), sharey=True)
+    fig.subplots_adjust(left=0.065, right=0.985, top=0.91, bottom=0.14, wspace=0.07)
+    for n, ax in enumerate(axs):
+        if n >= k:
+            ax.axis('off')
+            continue
+        ax.axhline(0, color=NAVY, lw=3)
+        ax.axhline(20, color=RED, lw=2.5, ls='--')
+        ax.text(2.55, 18.6, '20 mV: where we want them', color=RED, fontsize=12, ha='right', va='top')
+        for i, v0 in enumerate(d):
+            v = v0 + n * up
+            col = AMBER if n else GREY
+            ax.hlines(v, i - 0.22, i + 0.22, color=col, lw=6, zorder=5)
+            ax.text(i - 0.26, v + (1.8 if v == 20 else 0), f'{v}', color=col, fontsize=15, fontweight='bold', ha='right', va='center')
+            need = 20 - v
+            if need:
+                c = RED if need > 0 else TEAL
+                ax.annotate('', xy=(i, 20), xytext=(i, v), arrowprops=dict(arrowstyle='->', color=c, lw=3), zorder=6)
+            if n == 0:
+                lab, c, yy = ((f'+{up} mV: up\na trim cannot', RED, 4.6), ('0: fine', GREY, 23.5), (f'\u2212{v0 - 20} mV: down\na trim can', TEAL, 33.5))[i]
+            else:
+                lab, c, yy = (('0: fine', GREY, 23.5), (f'\u2212{v - 20} mV\na trim can', TEAL, v + 4.5), (f'\u2212{v - 20} mV\na trim can', TEAL, v + 4.5))[i]
+            ax.text(i, yy, lab, color=c, fontsize=14, fontweight='bold', ha='center', va='center', linespacing=1.0)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels([f'ch {c}' for c in CC])
+        ax.set_xlim(-0.6, 2.6)
+        ax.set_ylim(-3, 50)
+        ax.grid(axis='x', visible=False)
+        ax.set_title(('1. Directly to 20 mV? Not possible for ch 41', f'2. Lift all by {up} mV: now everybody can')[n], fontsize=15,
+                     loc='left', color=DARK, fontweight='bold')
+    axs[0].set_ylabel('threshold above own baseline [mV]')
+    save(fig, f'why_{k}.png')
+
+
+why(1)
+why(2)
 
 # =========================================================================== 5. the noise of all 64 channels of VMM 8
 fig, ax = plt.subplots(figsize=(11, 5.4))
