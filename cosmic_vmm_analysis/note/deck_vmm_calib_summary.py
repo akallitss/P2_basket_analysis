@@ -223,28 +223,26 @@ title_slide.notes_slide.notes_text_frame.text = (
     'electronics. Numbers: det2 audit of 29 Nov (pedestals measured), stage 60 outlook, drift-400 test of 1 Dec, '
     'calibration re-check of 1 Dec and the v3 trim test of 14 Dec.')
 
-# ================================================================ answer in one slide
-s = new_slide('The Answer in One Slide',
-              'det2 at P2_MID, weekend 19-22 Nov, REF configuration (gain 4.5 mV/fC, 200 ns, trims v1_hvm), compared '
-              'with det2 on the DREAM bench (25 Nov) muon by muon. Pedestals measured 29 Nov. Ladder: stage 60 '
-              '(STUDY_vmm_efficiency_outlook_20261129.md).')
-stat(s, 0.7, 1.35, 3.9, '86.2 %', 'det2 on the VMM stand\n(DREAM bench: 95.9 %)', color=NAVY)
-stat(s, 4.75, 1.35, 3.9, '6.2 pts', 'lost to the threshold:\nthe biggest single term', color=RED)
-stat(s, 8.8, 1.35, 3.9, '~1.3 pts', 'to win from read-out repairs\n(+~1 from lower thresholds)', color=GREY)
-for i, (h, b) in enumerate([
-        ('Calibration: done and repeatable',
-         'Every channel at the same distance above its own baseline, loud ones lifted to < 50 noise hits/s. '
-         'Baselines stable; pedestals measured.'),
-        ('The limit is signal over noise',
-         'The threshold is set by the noise. Muons smaller than ~0.14 of a typical muon are lost. Measured: pads '
-         'with more avalanche gain lose half as many.'),
-        ('Every electronics knob tried',
-         'Threshold 3 mV lower: ~1 point. More VMM gain: noise grows too. Re-trim: same answer. Drift 830 V: no '
-         'gain.'),
-        ('What would move it',
-         'More charge on the pad (new board, thicker gap): up to ~94-95 %. Or less noise: the one test not yet '
-         'done.')]):
-    card(s, 0.6 + i * 3.08, 3.3, 2.95, 3.25, h, [b], size=13)
+# ================================================================ where we stand (no boxes)
+s = new_slide('Where We Stand',
+              'Status of 18 Dec 2026. det2 at P2_MID, weekend 19-22 Nov, REF configuration (gain 4.5 mV/fC, 200 ns, trims '
+              'v1_hvm), compared muon by muon with det2 on the DREAM bench (25 Nov); pedestals measured 29 Nov. Outlook: '
+              'stage 60. v1/v3 test: runs 466-494, 14-15 Dec. Low-gain noise scan: 15 Dec, HV off, preliminary.')
+G = lambda t: dict(t=t, head=True, size=17, c=NAVY, sa=2)
+text(s, 0.6, 1.3, 12.1, 4.4, [
+    G('Calibration: done'),
+    dict(t='Every channel at the same distance above its own baseline; loud ones lifted below 50 noise hits/s'),
+    dict(t='Re-done on 14 Dec (v3): same muons lost, much less noise'),
+    G('Efficiency today (det2)'),
+    dict(t=[('86.2 %', {'b': True, 'c': NAVY}), (' on the VMM stand, 95.9 % on the DREAM bench', {})]),
+    dict(t=[('Threshold: 6.2 points', {'b': True, 'c': RED}), (', the biggest loss', {})]),
+    dict(t='The threshold sits at 0.14 of a typical muon, set by the noise'),
+    G('Electronics knobs: all tried'),
+    dict(t='Lower threshold ~1 point; VMM gain, re-trim, drift 830 V: nothing'),
+    dict(t='Read-out repairs: +1.3 points, to 87.5 %'),
+], size=15, space=5)
+text(s, 0.6, 5.75, 12.1, 0.7, [dict(t='The electronics are within 1-2 points of their limit at today\'s noise. The next points must '
+                                      'come from the chamber (more charge) or from less noise.', bullet=False, b=True, c=DARK, size=16)])
 
 # ================================================================ part 1
 import json as _json
@@ -273,6 +271,32 @@ side(s, [dict(t='What we see', head=True, size=16),
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'The VMM threshold is not set in mV on the muon: it is measured as a fraction of '
        'the typical muon signal, 0.14.')
 click_groups(s, groups)
+
+s = new_slide('The 0.14 in Numbers', notes=
+              f'det2 at P2_MID, REF (gain 4.5, trims v1_hvm), weekend 19-22 Nov, {NUMS["n_ch"]} channels of VMM 8-13; '
+              'medians over the channels. Edge: centre of the noise spike in each channel\'s spectrum of all hits (real '
+              'muon hits switch on within +-1 ADC of it). Pedestal: test-pulser run of 29 Nov, same gain, per channel. '
+              'Muon: median recorded pulse height of the muons on that channel, pedestal subtracted. Range 0.131-0.150 = '
+              'pedestal +-1.5 ADC. Sources: AUDIT_det2_vmm_missed_muons_20261129.md sec. 2 and 11, calib/x_channels.csv, '
+              'pedestal/pedestal_direct.csv.')
+table(s, 0.45, 1.3, 8.2, [0.4, 5.2, 2.6], [
+    ['', 'Step (all in the VMM\'s own units)', 'Value (median)'],
+    ['1', 'Set on the chip: threshold above the baseline (monitor, mV)', f'{NUMS["set_mV"]:.0f} mV'],
+    ['2', 'Where the wall is in the pulse height', f'{NUMS["edge_adc"]:.1f} ADC'],
+    ['3', 'minus the pedestal (measured with the test pulser)', f'- {NUMS["ped_adc"]:.1f} ADC'],
+    ['4', [('= threshold above zero signal', {'b': True})], [(f'{NUMS["thr_adc"]:.1f} ADC', {'b': True})]],
+    ['5', 'Typical recorded muon, same channels, minus pedestal', f'{NUMS["muon_adc"]:.0f} ADC'],
+    ['6', [('threshold / typical muon', {'b': True})],
+     [(f'{NUMS["thr_adc"]:.1f} / {NUMS["muon_adc"]:.0f} = 0.14', {'b': True, 'c': RED})]],
+], size=13, row_h=0.55, first_col_bold=True)
+side(s, [dict(t='How to read it', head=True, size=16),
+         dict(t='Steps 2-4: the smallest pulse we record, counted from the true zero'),
+         dict(t='Step 1 in ADC: 17 x 1.2 = 20. It agrees with the 21 of step 4'),
+         dict(t='Why a ratio', head=True, size=16),
+         dict(t='It does not depend on the gain of the chain: the same 0.14 is drawn on the DREAM pulse'),
+         dict(t='The pedestal matters: 3 ADC = 1 point of silent muons')], x=8.9, y=1.3, w=4.0, h=4.5)
+keybox(s, 0.6, 5.95, 12.1, 0.62, '21 ADC for the threshold, 148 ADC for a typical muon: 0.14. This is the red line on the pulse of '
+       'the previous slide.')
 
 s = new_slide('What Makes a Channel Fire?',
               'Each channel has a comparator: it compares two voltages, all the time. Channel output = baseline + noise + '
@@ -765,7 +789,7 @@ s = new_slide('How Big Is a Muon Compared With the Threshold?',
               f'({NUMS["mu_n"]} muons, median {NUMS["mu_med"]:.0f} ADC; plot cut at 600). The {NUMS["muon_adc"]:.0f} ADC is the median over the '
               f'channels of the channel medians, the same way as the {NUMS["thr_adc"]:.1f} ADC of the threshold. Channels have slightly different thresholds, so a '
               'few entries lie below the red line. Muons below threshold are not in the plot: the VMM never recorded them. All steps of the 0.14 in the '
-              'backup "The 0.14 in Numbers"; range 0.131-0.150.')
+              'slide 5 "The 0.14 in Numbers"; range 0.131-0.150.')
 pic(s, FIG + 'muon_adc.png', 0.3, 1.25, w=8.5)
 side(s, [dict(t='The same scale as before', head=True, size=16),
          dict(t='ADC, with zero signal now at 0'),
@@ -776,32 +800,6 @@ side(s, [dict(t='The same scale as before', head=True, size=16),
          dict(t='What it means', head=True, size=16),
          dict(t='A muon smaller than 14 % of a typical one is lost. This is the red line of slide 4')], x=9.0, w=3.95, h=4.6, size=14)
 keybox(s, 0.6, 5.95, 12.1, 0.62, 'The threshold is 0.14 of a typical muon. How many muons are smaller than that? (part 4)')
-
-s = new_slide('The 0.14 in Numbers', backup=True, notes=
-              f'det2 at P2_MID, REF (gain 4.5, trims v1_hvm), weekend 19-22 Nov, {NUMS["n_ch"]} channels of VMM 8-13; '
-              'medians over the channels. Edge: centre of the noise spike in each channel\'s spectrum of all hits (real '
-              'muon hits switch on within +-1 ADC of it). Pedestal: test-pulser run of 29 Nov, same gain, per channel. '
-              'Muon: median recorded pulse height of the muons on that channel, pedestal subtracted. Range 0.131-0.150 = '
-              'pedestal +-1.5 ADC. Sources: AUDIT_det2_vmm_missed_muons_20261129.md sec. 2 and 11, calib/x_channels.csv, '
-              'pedestal/pedestal_direct.csv.')
-table(s, 0.45, 1.3, 8.2, [0.4, 5.2, 2.6], [
-    ['', 'Step (all in the VMM\'s own units)', 'Value (median)'],
-    ['1', 'Set on the chip: threshold above the baseline (monitor, mV)', f'{NUMS["set_mV"]:.0f} mV'],
-    ['2', 'Where the wall is in the pulse height', f'{NUMS["edge_adc"]:.1f} ADC'],
-    ['3', 'minus the pedestal (measured with the test pulser)', f'- {NUMS["ped_adc"]:.1f} ADC'],
-    ['4', [('= threshold above zero signal', {'b': True})], [(f'{NUMS["thr_adc"]:.1f} ADC', {'b': True})]],
-    ['5', 'Typical recorded muon, same channels, minus pedestal', f'{NUMS["muon_adc"]:.0f} ADC'],
-    ['6', [('threshold / typical muon', {'b': True})],
-     [(f'{NUMS["thr_adc"]:.1f} / {NUMS["muon_adc"]:.0f} = 0.14', {'b': True, 'c': RED})]],
-], size=13, row_h=0.55, first_col_bold=True)
-side(s, [dict(t='How to read it', head=True, size=16),
-         dict(t='Steps 2-4: the smallest pulse we record, counted from the true zero'),
-         dict(t='Step 1 in ADC: 17 x 1.2 = 20. It agrees with the 21 of step 4'),
-         dict(t='Why a ratio', head=True, size=16),
-         dict(t='It does not depend on the gain of the chain: the same 0.14 is drawn on the DREAM pulse'),
-         dict(t='The pedestal matters: 3 ADC = 1 point of silent muons')], x=8.9, y=1.3, w=4.0, h=4.5)
-keybox(s, 0.6, 5.95, 12.1, 0.62, '21 ADC for the threshold, 148 ADC for a typical muon: 0.14. This is the red line on the pulse of '
-       'slide 4.')
 
 TN = _json.load(open(FIG + 'teach_numbers.json'))
 
