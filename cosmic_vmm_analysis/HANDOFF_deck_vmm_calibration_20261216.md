@@ -3,6 +3,11 @@
 Session of 14-16 Dec. Teaching deck: how the VMM thresholds are calibrated (REF recipe), where the threshold sits on a
 muon, and what limits the efficiency. 44 slides. Nothing was changed on the stand, the chips or the DAQ boxes.
 
+> **18 Dec: slide 2 is now "Where We Stand"** (plain text, no boxes, one column: calibration, efficiency of det2, electronics knobs,
+> bottom line). **"The 0.14 in Numbers" moved from the backup to slide 5**, right after the muon pulse: 34 main slides, every main slide
+> after 4 is one number higher than in the 17 Dec list below. Slide 5 uses the wall, the pedestal and 1.2 ADC/mV before part 3 explains
+> them. The CERN site page still shows the 17 Dec version (re-export needed). The low-gain noise scan is still not in the deck.
+>
 > **17 Dec revision: 48 slides, 33 main + backup. Sections 1-5 below describe the 16 Dec version and use its slide numbers.**
 > Current order:
 > - 11 why the whole chip is lifted first (11 mV needed + 14 mV spare = 25 mV = 31 sdt counts); 12 the recipe, same rules and own numbers
