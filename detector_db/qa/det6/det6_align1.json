@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-17 11:50",
+ "made": "2026-12-18 16:38",
  "code": {
-  "commit": "f8bce46",
+  "commit": "326905c",
   "dirty": true
  },
  "run_key": "det6_align1",
@@ -43,7 +43,7 @@
   "min_amp": 0.0,
   "hot_pad_ratio": 5.0,
   "dead_connectors": [],
-  "n_dead_channels": 20,
+  "n_dead_channels": 37,
   "n_shorted_channels": 0,
   "strategy_overrides": {},
   "m3_cut": {
@@ -56,11 +56,11 @@
  "denominator": {
   "n_pads_total": 1280,
   "n_wired": 768,
-  "n_live": 745,
-  "n_excluded": 535,
-  "excluded_fraction": 0.418,
-  "n_excluded_wired": 23,
-  "excluded_wired_fraction": 0.0299,
+  "n_live": 728,
+  "n_excluded": 552,
+  "excluded_fraction": 0.4313,
+  "n_excluded_wired": 40,
+  "excluded_wired_fraction": 0.0521,
   "connectors_read": [
    1,
    2,
@@ -75,19 +75,19 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/alignment_det6_410_710/06_efficiency/efficiency_summary_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.882,
-  "eff_any_pad": 0.896,
+  "eff_within": 0.907,
+  "eff_any_pad": 0.921,
   "rays_total": 4016,
-  "rays_active": 1470,
+  "rays_active": 1415,
   "fired_not_reco": 0.014,
-  "no_hit": 0.104,
+  "no_hit": 0.079,
   "rotation_deg": 84.39,
   "scale": 1.0,
   "fit_rmse_mm": 4.9,
   "median_residual_mm": 4.3,
   "eff_vs_time_range": [
-   88.2,
-   88.2
+   90.7,
+   90.7
   ]
  },
  "validation": {
@@ -95,7 +95,7 @@
   "n_flags": 0,
   "n_tests": 7,
   "core_sigma_mm": [
-   3.7,
+   3.6,
    3.8
   ],
   "flags": []
@@ -119,8 +119,8 @@
  },
  "occupancy": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/alignment_det6_410_710/05_detector_deep_qa/deep_qa_summary_spark_vetoed.txt",
-  "hits_per_event": 1.61,
-  "frac_gt10_pads": 0.0099,
+  "hits_per_event": 1.59,
+  "frac_gt10_pads": 0.009,
   "dropouts": false
  },
  "census": {
@@ -178,8 +178,8 @@
  },
  "reports": [],
  "flags": [
-  "live-area efficiency: 0.882 worse than every reference chamber (worst 0.928, median 0.961)",
-  "any pad fired: 0.896 worse than every reference chamber (worst 0.938, median 0.971)"
+  "live-area efficiency: 0.907 worse than every reference chamber (worst 0.928, median 0.961)",
+  "any pad fired: 0.921 worse than every reference chamber (worst 0.938, median 0.971)"
  ],
  "flag_rules": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
@@ -195,13 +195,13 @@
  ],
  "acceptance": {
   "eff_live": {
-   "value": 0.882,
+   "value": 0.907,
    "median": 0.961,
    "worst": 0.928,
    "level": "attention"
   },
   "eff_any_pad": {
-   "value": 0.896,
+   "value": 0.921,
    "median": 0.971,
    "worst": 0.938,
    "level": "attention"
@@ -239,7 +239,7 @@
  },
  "verdict": "attention",
  "attribution_channels": [],
- "ingested": "2026-12-17 11:53",
+ "ingested": "2026-12-18 16:38",
  "thumbs": {
   "census": "det6_align1/census.jpg",
   "efficiency_map": "det6_align1/efficiency_map.jpg",

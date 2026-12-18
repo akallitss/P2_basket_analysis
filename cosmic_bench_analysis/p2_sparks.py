@@ -175,13 +175,26 @@ class SparkVeto:
 
     @classmethod
     def from_cfg(cls, cfg):
-        return cls.from_csv(cfg.hv_monitor_csv, cfg)
+        """Veto for the run's own hv_monitor.csv, restricted to the analysis
+        window cfg.T_MIN_H/T_MAX_H (hours since run start = HV t=0, see the
+        module docstring) so spark counts, rates and live time describe the
+        same period as the hits (18 Dec 2026: det6 sparks/h had included the
+        charging-up after t_max_h and the trip)."""
+        return cls.from_csv(cfg.hv_monitor_csv, cfg,
+                            t_min_h=getattr(cfg, 'T_MIN_H', None),
+                            t_max_h=getattr(cfg, 'T_MAX_H', None))
 
     @classmethod
-    def from_csv(cls, hv_csv, cfg):
+    def from_csv(cls, hv_csv, cfg, t_min_h=None, t_max_h=None):
         """Build a veto from an explicit hv_monitor.csv path using cfg's spark
-        parameters (for multi-subrun scans, each with its own HV monitor)."""
+        parameters (for multi-subrun scans, each with its own HV monitor).
+        t_min_h/t_max_h keep only that window of the HV record (t stays
+        relative to the first sample, so event times still line up)."""
         hv = load_hv(hv_csv, cfg.SPARK_CHANNEL)
+        if t_min_h is not None:
+            hv = hv[hv['t'] >= t_min_h * 3600.0].reset_index(drop=True)
+        if t_max_h is not None:
+            hv = hv[hv['t'] <= t_max_h * 3600.0].reset_index(drop=True)
         sparks = detect_sparks(hv, cfg.SPARK_IMON_THR)
         intervals = veto_intervals(sparks, cfg.SPARK_GUARD_BEFORE,
                                    cfg.SPARK_GUARD_AFTER)

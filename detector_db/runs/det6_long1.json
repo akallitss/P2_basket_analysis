@@ -8,11 +8,16 @@
  "mask": "v3b_final",
  "registered": "2026-12-17 10:27",
  "config": {
-  "plane_z": 716.0
+  "plane_z": 716.0,
+  "t_max_h": 14.75
  },
  "defects": {
   "dead_connectors": [],
   "dead_channels": [
+   [
+    6,
+    64
+   ],
    [
     6,
     65
@@ -23,11 +28,7 @@
    ],
    [
     6,
-    85
-   ],
-   [
-    6,
-    86
+    129
    ],
    [
     6,
@@ -35,7 +36,35 @@
    ],
    [
     6,
+    146
+   ],
+   [
+    6,
+    162
+   ],
+   [
+    6,
     166
+   ],
+   [
+    6,
+    403
+   ],
+   [
+    6,
+    413
+   ],
+   [
+    6,
+    434
+   ],
+   [
+    6,
+    443
+   ],
+   [
+    6,
+    463
    ],
    [
     6,
@@ -47,7 +76,23 @@
    ],
    [
     7,
+    130
+   ],
+   [
+    7,
+    133
+   ],
+   [
+    7,
+    137
+   ],
+   [
+    7,
     146
+   ],
+   [
+    7,
+    148
    ],
    [
     7,
@@ -67,7 +112,35 @@
    ],
    [
     7,
+    175
+   ],
+   [
+    7,
+    176
+   ],
+   [
+    7,
+    177
+   ],
+   [
+    7,
     187
+   ],
+   [
+    7,
+    188
+   ],
+   [
+    7,
+    191
+   ],
+   [
+    7,
+    235
+   ],
+   [
+    7,
+    253
    ],
    [
     7,
@@ -87,10 +160,6 @@
    ],
    [
     7,
-    489
-   ],
-   [
-    7,
     502
    ]
   ],
@@ -101,9 +170,112 @@
    511,
    996
   ],
-  "accepted": "2026-12-17 11:47",
-  "from": "std_census 2026-12-17 11:47",
-  "weak_pads_kept": [],
-  "note": "provisional: 3.6 h of the 24 h run, redo at the end"
- }
+  "accepted": "2026-12-18 16:21",
+  "from": "std_census 2026-12-18 16:20",
+  "weak_pads_kept": [
+   {
+    "channel_id": 107,
+    "feu": 6,
+    "channel": 84,
+    "resp": 0.125
+   },
+   {
+    "channel_id": 185,
+    "feu": 6,
+    "channel": 134,
+    "resp": 0.118
+   },
+   {
+    "channel_id": 319,
+    "feu": 6,
+    "channel": 256,
+    "resp": 0.15
+   },
+   {
+    "channel_id": 327,
+    "feu": 6,
+    "channel": 376,
+    "resp": 0.176
+   },
+   {
+    "channel_id": 456,
+    "feu": 6,
+    "channel": 503,
+    "resp": 0.342
+   },
+   {
+    "channel_id": 479,
+    "feu": 6,
+    "channel": 480,
+    "resp": 0.136
+   },
+   {
+    "channel_id": 905,
+    "feu": 7,
+    "channel": 182,
+    "resp": 0.353
+   },
+   {
+    "channel_id": 908,
+    "feu": 7,
+    "channel": 179,
+    "resp": 0.442
+   },
+   {
+    "channel_id": 934,
+    "feu": 7,
+    "channel": 153,
+    "resp": 0.357
+   },
+   {
+    "channel_id": 943,
+    "feu": 7,
+    "channel": 144,
+    "resp": 0.436
+   },
+   {
+    "channel_id": 974,
+    "feu": 7,
+    "channel": 241,
+    "resp": 0.404
+   },
+   {
+    "channel_id": 987,
+    "feu": 7,
+    "channel": 228,
+    "resp": 0.306
+   },
+   {
+    "channel_id": 1106,
+    "feu": 7,
+    "channel": 365,
+    "resp": 0.273
+   },
+   {
+    "channel_id": 1111,
+    "feu": 7,
+    "channel": 360,
+    "resp": 0.4
+   },
+   {
+    "channel_id": 1136,
+    "feu": 7,
+    "channel": 335,
+    "resp": 0.286
+   },
+   {
+    "channel_id": 1173,
+    "feu": 7,
+    "channel": 426,
+    "resp": 0.382
+   },
+   {
+    "channel_id": 1238,
+    "feu": 7,
+    "channel": 489,
+    "resp": 0.194
+   }
+  ]
+ },
+ "config_note": "t_max_h 14.75 = 22:00 on 17 Dec (long run DAQ start 07:14:19 + ~10 s to first trigger): after 22:00 the mesh current rose (hourly median 0.3-0.5 uA -> 1.35 uA at 22h, 3-4 uA from 00h) until the 10 uA trip at 02:00 18 Dec; user 18 Dec: trust only the data up to 22:00 (charging up)"
 }

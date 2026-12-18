@@ -61,53 +61,53 @@
    "added": "2026-12-17 10:34 ak271430"
   },
   {
-   "id": "qa:det6_align1",
-   "date": "2026-12-16",
-   "type": "qa",
-   "title": "Standard QA det6_align1: 88.2% live area at 410/710 V [attention]",
-   "runs": [
-    "det6_align1"
-   ],
-   "numbers": {
-    "eff": 0.882,
-    "eff_any": 0.896,
-    "mesh_V": 410,
-    "drift_V": 710
-   },
-   "details": "live-area efficiency: 0.882 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.896 worse than every reference chamber (worst 0.938, median 0.971)",
-   "links": [
-    {
-     "label": "QA page",
-     "href": "qa/det6_align1.html"
-    }
-   ],
-   "source": "std_qa/qa_summary.json of det6_align1 (2026-12-17 11:50)",
-   "added": "2026-12-17 11:53"
-  },
-  {
    "id": "qa:det6_long1",
    "date": "2026-12-16",
    "type": "qa",
-   "title": "Standard QA det6_long1: 84.9% live area at 410/710 V [attention]",
+   "title": "Standard QA det6_long1: 87.8% live area at 410/710 V [attention]",
    "runs": [
     "det6_long1"
    ],
    "numbers": {
-    "eff": 0.849,
-    "eff_any": 0.862,
-    "eff_corr": 0.8479,
+    "eff": 0.878,
+    "eff_any": 0.889,
+    "eff_corr": 0.8773,
     "mesh_V": 410,
     "drift_V": 710
    },
-   "details": "live-area efficiency: 0.849 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.862 worse than every reference chamber (worst 0.938, median 0.971); sparks per hour: 84.7 worse than every reference chamber (worst 35.2, median 3.4)",
+   "details": "live-area efficiency: 0.878 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.889 worse than every reference chamber (worst 0.938, median 0.971); defective pads not on the bench: 0.07031 worse than every reference chamber (worst 0.02441, median 0.01562); sparks per hour: 94.8 worse than every reference chamber (worst 35.2, median 3.4)",
    "links": [
     {
      "label": "QA page",
      "href": "qa/det6_long1.html"
     }
    ],
-   "source": "std_qa/qa_summary.json of det6_long1 (2026-12-17 11:53)",
-   "added": "2026-12-17 11:53"
+   "source": "std_qa/qa_summary.json of det6_long1 (2026-12-18 16:34)",
+   "added": "2026-12-18 16:34"
+  },
+  {
+   "id": "qa:det6_align1",
+   "date": "2026-12-16",
+   "type": "qa",
+   "title": "Standard QA det6_align1: 90.7% live area at 410/710 V [attention]",
+   "runs": [
+    "det6_align1"
+   ],
+   "numbers": {
+    "eff": 0.907,
+    "eff_any": 0.921,
+    "mesh_V": 410,
+    "drift_V": 710
+   },
+   "details": "live-area efficiency: 0.907 worse than every reference chamber (worst 0.928, median 0.961); any pad fired: 0.921 worse than every reference chamber (worst 0.938, median 0.971)",
+   "links": [
+    {
+     "label": "QA page",
+     "href": "qa/det6_align1.html"
+    }
+   ],
+   "source": "std_qa/qa_summary.json of det6_align1 (2026-12-18 16:38)",
+   "added": "2026-12-18 16:38"
   },
   {
    "date": "2026-12-16",

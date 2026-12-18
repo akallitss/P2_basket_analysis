@@ -1,8 +1,8 @@
 {
  "schema": "p2-std-qa/1",
- "made": "2026-12-17 11:53",
+ "made": "2026-12-18 16:34",
  "code": {
-  "commit": "f8bce46",
+  "commit": "326905c",
   "dirty": true
  },
  "run_key": "det6_long1",
@@ -38,12 +38,12 @@
   "pillar_lattice": "NOT measured -- pillar overlays use the Gerber",
   "t_window_h": [
    null,
-   null
+   14.75
   ],
   "min_amp": 0.0,
   "hot_pad_ratio": 5.0,
   "dead_connectors": [],
-  "n_dead_channels": 20,
+  "n_dead_channels": 37,
   "n_shorted_channels": 0,
   "strategy_overrides": {},
   "m3_cut": {
@@ -56,11 +56,11 @@
  "denominator": {
   "n_pads_total": 1280,
   "n_wired": 768,
-  "n_live": 745,
-  "n_excluded": 535,
-  "excluded_fraction": 0.418,
-  "n_excluded_wired": 23,
-  "excluded_wired_fraction": 0.0299,
+  "n_live": 728,
+  "n_excluded": 552,
+  "excluded_fraction": 0.4313,
+  "n_excluded_wired": 40,
+  "excluded_wired_fraction": 0.0521,
   "connectors_read": [
    1,
    2,
@@ -75,33 +75,33 @@
  "efficiency": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/06_efficiency/efficiency_summary_spark_vetoed.txt",
   "match_r_mm": 20.0,
-  "eff_within": 0.849,
-  "eff_any_pad": 0.862,
-  "rays_total": 22501,
-  "rays_active": 8303,
-  "fired_not_reco": 0.013,
-  "no_hit": 0.138,
-  "rotation_deg": 84.39,
+  "eff_within": 0.878,
+  "eff_any_pad": 0.889,
+  "rays_total": 88121,
+  "rays_active": 31008,
+  "fired_not_reco": 0.011,
+  "no_hit": 0.111,
+  "rotation_deg": 84.36,
   "scale": 1.0,
   "fit_rmse_mm": 5.0,
   "median_residual_mm": 4.3,
   "eff_vs_time_range": [
-   83.7,
-   86.9
+   85.6,
+   89.4
   ]
  },
  "accidentals": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/34_clustering_matching/summary.txt",
-  "n": 8336,
-  "eff": 0.8488,
-  "accidental_rate": 0.0065,
-  "eff_corrected": 0.8479
+  "n": 30913,
+  "eff": 0.8782,
+  "accidental_rate": 0.0075,
+  "eff_corrected": 0.8773
  },
  "pointing_sigma_mm": 0.95,
  "alignment_robust": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/34_clustering_matching/summary.txt",
-  "plane_z": 716.26,
-  "scale": 1.0003
+  "plane_z": 716.51,
+  "scale": 1.0001
  },
  "validation": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/12_validation/validation_summary_spark_vetoed.txt",
@@ -115,11 +115,11 @@
  },
  "sparks": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/07_hv_spark_qa/spark_qa_summary.txt",
-  "run_h": 4.54,
-  "n": 384,
-  "per_h": 84.7,
-  "vetoed_fraction": 0.3006,
-  "peak_imon_uA": 7.12
+  "run_h": 14.75,
+  "n": 1398,
+  "per_h": 94.8,
+  "vetoed_fraction": 0.3341,
+  "peak_imon_uA": 8.4
  },
  "pedestal": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/09_pedestal_qa/pedestal_qa_summary.txt",
@@ -132,25 +132,25 @@
  },
  "occupancy": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/05_detector_deep_qa/deep_qa_summary_spark_vetoed.txt",
-  "hits_per_event": 1.76,
-  "frac_gt10_pads": 0.0116,
+  "hits_per_event": 1.71,
+  "frac_gt10_pads": 0.0107,
   "dropouts": false
  },
  "census": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/std_census/summary.json",
   "status": "ok",
   "counts": {
-   "ok_no_tracks": 721,
    "unwired": 512,
-   "ok": 24,
-   "dead_low_rate": 18,
-   "hot": 3,
-   "silent": 1,
-   "dead_noisy": 1
+   "ok": 455,
+   "ok_no_tracks": 256,
+   "dead_noisy": 20,
+   "weak": 17,
+   "dead_low_rate": 17,
+   "hot": 3
   },
   "n_wired_pads": 768,
   "dead_connectors": [],
-  "n_dead_channels": 20,
+  "n_dead_channels": 37,
   "n_shorted_groups": 0,
   "strategy_overrides": {},
   "cabling_moved": [],
@@ -159,14 +159,117 @@
    511,
    996
   ],
-  "weak_pads": [],
+  "weak_pads": [
+   {
+    "channel_id": 107,
+    "feu": 6,
+    "channel": 84,
+    "resp": 0.125
+   },
+   {
+    "channel_id": 185,
+    "feu": 6,
+    "channel": 134,
+    "resp": 0.118
+   },
+   {
+    "channel_id": 319,
+    "feu": 6,
+    "channel": 256,
+    "resp": 0.15
+   },
+   {
+    "channel_id": 327,
+    "feu": 6,
+    "channel": 376,
+    "resp": 0.176
+   },
+   {
+    "channel_id": 456,
+    "feu": 6,
+    "channel": 503,
+    "resp": 0.342
+   },
+   {
+    "channel_id": 479,
+    "feu": 6,
+    "channel": 480,
+    "resp": 0.136
+   },
+   {
+    "channel_id": 905,
+    "feu": 7,
+    "channel": 182,
+    "resp": 0.353
+   },
+   {
+    "channel_id": 908,
+    "feu": 7,
+    "channel": 179,
+    "resp": 0.442
+   },
+   {
+    "channel_id": 934,
+    "feu": 7,
+    "channel": 153,
+    "resp": 0.357
+   },
+   {
+    "channel_id": 943,
+    "feu": 7,
+    "channel": 144,
+    "resp": 0.436
+   },
+   {
+    "channel_id": 974,
+    "feu": 7,
+    "channel": 241,
+    "resp": 0.404
+   },
+   {
+    "channel_id": 987,
+    "feu": 7,
+    "channel": 228,
+    "resp": 0.306
+   },
+   {
+    "channel_id": 1106,
+    "feu": 7,
+    "channel": 365,
+    "resp": 0.273
+   },
+   {
+    "channel_id": 1111,
+    "feu": 7,
+    "channel": 360,
+    "resp": 0.4
+   },
+   {
+    "channel_id": 1136,
+    "feu": 7,
+    "channel": 335,
+    "resp": 0.286
+   },
+   {
+    "channel_id": 1173,
+    "feu": 7,
+    "channel": 426,
+    "resp": 0.382
+   },
+   {
+    "channel_id": 1238,
+    "feu": 7,
+    "channel": 489,
+    "resp": 0.194
+   }
+  ],
   "alignment": {
    "plane_z": 716.0,
    "plane_z_configured": 716.0,
-   "rotation_deg": 84.38864,
-   "scale": 1.00011,
-   "rms_trimmed": 5.17496,
-   "n_used": 8140
+   "rotation_deg": 84.36433,
+   "scale": 0.99998,
+   "rms_trimmed": 5.18111,
+   "n_used": 31448
   },
   "defects_proposed": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/std_census/defects_proposed.json",
   "compare_config": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/std_census/compare_config.txt"
@@ -174,8 +277,8 @@
  "attribution": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/data/Cosmic_Bench/Analysis/det6/p2_det6_alignment_mesh_drift_scan_long_run_410_12-16-26/long_run_det6_410_710/std_census/attribution.json",
   "counts": {
-   "open": 22,
-   "bench": 1
+   "open": 54,
+   "bench": 3
   },
   "halves": [],
   "shorted": []
@@ -199,9 +302,10 @@
  },
  "reports": [],
  "flags": [
-  "live-area efficiency: 0.849 worse than every reference chamber (worst 0.928, median 0.961)",
-  "any pad fired: 0.862 worse than every reference chamber (worst 0.938, median 0.971)",
-  "sparks per hour: 84.7 worse than every reference chamber (worst 35.2, median 3.4)"
+  "live-area efficiency: 0.878 worse than every reference chamber (worst 0.928, median 0.961)",
+  "any pad fired: 0.889 worse than every reference chamber (worst 0.938, median 0.971)",
+  "defective pads not on the bench: 0.07031 worse than every reference chamber (worst 0.02441, median 0.01562)",
+  "sparks per hour: 94.8 worse than every reference chamber (worst 35.2, median 3.4)"
  ],
  "flag_rules": {
   "source": "/local/home/ak271430/Documents/PostDocSaclay/P2_basket_analysis/detector_db/acceptance.json",
@@ -215,31 +319,31 @@
  "missing": [],
  "acceptance": {
   "eff_live": {
-   "value": 0.849,
+   "value": 0.878,
    "median": 0.961,
    "worst": 0.928,
    "level": "attention"
   },
   "eff_any_pad": {
-   "value": 0.862,
+   "value": 0.889,
    "median": 0.971,
    "worst": 0.938,
    "level": "attention"
   },
   "readout_defect_fraction": {
-   "value": 0.026041666666666668,
+   "value": 0.0703125,
    "median": 0.06884765625,
    "worst": 0.1328125,
    "level": "ok"
   },
   "chamber_defect_fraction": {
-   "value": 0.028645833333333332,
+   "value": 0.0703125,
    "median": 0.015625,
    "worst": 0.0244140625,
-   "level": "watch"
+   "level": "attention"
   },
   "sparks_per_h": {
-   "value": 84.7,
+   "value": 94.8,
    "median": 3.4000000000000004,
    "worst": 35.2,
    "level": "attention"
@@ -261,16 +365,9 @@
  "attribution_channels": [
   {
    "feu": 6,
-   "channel": 86,
-   "channel_id": 105,
-   "cls": "dead_low_rate",
-   "attribution": "open"
-  },
-  {
-   "feu": 6,
-   "channel": 85,
-   "channel_id": 106,
-   "cls": "dead_low_rate",
+   "channel": 84,
+   "channel_id": 107,
+   "cls": "weak",
    "attribution": "open"
   },
   {
@@ -289,9 +386,30 @@
   },
   {
    "feu": 6,
+   "channel": 64,
+   "channel_id": 127,
+   "cls": "dead_low_rate",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
    "channel": 166,
    "channel_id": 153,
-   "cls": "silent",
+   "cls": "dead_low_rate",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 162,
+   "channel_id": 157,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 146,
+   "channel_id": 173,
+   "cls": "dead_noisy",
    "attribution": "open"
   },
   {
@@ -303,9 +421,72 @@
   },
   {
    "feu": 6,
+   "channel": 134,
+   "channel_id": 185,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 129,
+   "channel_id": 190,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 256,
+   "channel_id": 319,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 376,
+   "channel_id": 327,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 443,
+   "channel_id": 388,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 434,
+   "channel_id": 397,
+   "cls": "dead_noisy",
+   "attribution": "bench"
+  },
+  {
+   "feu": 6,
    "channel": 421,
    "channel_id": 410,
    "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 413,
+   "channel_id": 418,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 403,
+   "channel_id": 428,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 503,
+   "channel_id": 456,
+   "cls": "weak",
    "attribution": "open"
   },
   {
@@ -317,9 +498,23 @@
   },
   {
    "feu": 6,
+   "channel": 480,
+   "channel_id": 479,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
    "channel": 469,
    "channel_id": 490,
    "cls": "dead_low_rate",
+   "attribution": "open"
+  },
+  {
+   "feu": 6,
+   "channel": 463,
+   "channel_id": 496,
+   "cls": "dead_noisy",
    "attribution": "open"
   },
   {
@@ -331,8 +526,57 @@
   },
   {
    "feu": 7,
+   "channel": 191,
+   "channel_id": 896,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 188,
+   "channel_id": 899,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
    "channel": 187,
    "channel_id": 900,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 182,
+   "channel_id": 905,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 179,
+   "channel_id": 908,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 177,
+   "channel_id": 910,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 176,
+   "channel_id": 911,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 175,
+   "channel_id": 912,
    "cls": "dead_noisy",
    "attribution": "open"
   },
@@ -347,7 +591,7 @@
    "feu": 7,
    "channel": 166,
    "channel_id": 921,
-   "cls": "dead_low_rate",
+   "cls": "dead_noisy",
    "attribution": "open"
   },
   {
@@ -366,9 +610,51 @@
   },
   {
    "feu": 7,
+   "channel": 153,
+   "channel_id": 934,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 148,
+   "channel_id": 939,
+   "cls": "dead_low_rate",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
    "channel": 146,
    "channel_id": 941,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 144,
+   "channel_id": 943,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 137,
+   "channel_id": 950,
    "cls": "dead_low_rate",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 133,
+   "channel_id": 954,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 130,
+   "channel_id": 957,
+   "cls": "dead_noisy",
    "attribution": "open"
   },
   {
@@ -380,9 +666,58 @@
   },
   {
    "feu": 7,
+   "channel": 253,
+   "channel_id": 962,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 241,
+   "channel_id": 974,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 235,
+   "channel_id": 980,
+   "cls": "dead_noisy",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 228,
+   "channel_id": 987,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
    "channel": 219,
    "channel_id": 996,
    "cls": "hot",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 365,
+   "channel_id": 1106,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 360,
+   "channel_id": 1111,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
+   "channel": 335,
+   "channel_id": 1136,
+   "cls": "weak",
    "attribution": "open"
   },
   {
@@ -408,6 +743,13 @@
   },
   {
    "feu": 7,
+   "channel": 426,
+   "channel_id": 1173,
+   "cls": "weak",
+   "attribution": "open"
+  },
+  {
+   "feu": 7,
    "channel": 502,
    "channel_id": 1225,
    "cls": "dead_low_rate",
@@ -417,11 +759,11 @@
    "feu": 7,
    "channel": 489,
    "channel_id": 1238,
-   "cls": "dead_low_rate",
+   "cls": "weak",
    "attribution": "open"
   }
  ],
- "ingested": "2026-12-17 11:53",
+ "ingested": "2026-12-18 16:34",
  "thumbs": {
   "census": "det6_long1/census.jpg",
   "efficiency_map": "det6_long1/efficiency_map.jpg",
